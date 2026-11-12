@@ -1,0 +1,39 @@
+﻿{
+    "model":  "C:\\Users\\lambo\\AppData\\Local\\BeamNG\\BeamNG.drive\\current\\mods\\unpacked\\G8 1800 DD\\marcopolo-paradiso-g8-1800-dd-scania\\CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6\\modelo\\G8 Scania Princesa.3ds",
+    "tex_dir":  "C:\\Users\\lambo\\AppData\\Local\\BeamNG\\BeamNG.drive\\current\\mods\\unpacked\\G8 1800 DD\\marcopolo-paradiso-g8-1800-dd-scania\\CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6\\texturas",
+    "skin_dir":  "C:\\Users\\lambo\\AppData\\Local\\BeamNG\\BeamNG.drive\\current\\mods\\unpacked\\G8 1800 DD\\marcopolo-paradiso-g8-1800-dd-scania\\CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6\\texturas\\pinturas",
+    "lights_script":  "C:\\Users\\lambo\\AppData\\Local\\BeamNG\\BeamNG.drive\\current\\mods\\unpacked\\G8 1800 DD\\marcopolo-paradiso-g8-1800-dd-scania\\CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6\\scripts\\Script - Luzes.txt",
+    "alpha_json":  "C:\\Users\\lambo\\AppData\\Local\\Temp\\claude\\C--Users-lambo-AppData-Local-BeamNG-BeamNG-drive-current-mods-unpacked-G8-1800-DD\\c2dd525b-e58b-445a-805c-82487f08992e\\scratchpad\\tex_alpha.json",
+    "veh_dir":  "C:\\Users\\lambo\\AppData\\Local\\BeamNG\\BeamNG.drive\\current\\mods\\unpacked\\G8 1800 DD\\vehicles\\g8_1800dd",
+    "meta_out":  "C:\\Users\\lambo\\AppData\\Local\\Temp\\claude\\C--Users-lambo-AppData-Local-BeamNG-BeamNG-drive-current-mods-unpacked-G8-1800-DD\\c2dd525b-e58b-445a-805c-82487f08992e\\scratchpad\\mesh_meta.json",
+    "blend_out":  "C:\\Users\\lambo\\AppData\\Local\\Temp\\claude\\C--Users-lambo-AppData-Local-BeamNG-BeamNG-drive-current-mods-unpacked-G8-1800-DD\\c2dd525b-e58b-445a-805c-82487f08992e\\scratchpad\\g8dd_build.blend",
+    "vehicle":  "g8_1800dd",
+    "prefix":  "g8dd",
+    "default_skin":  "Princesa 0241402.png",
+    "prop_pivots":  {
+                        "steer":  {
+                                      "unity":  [
+                                                    -0.606693,
+                                                    1.19418,
+                                                    5.32052
+                                                ],
+                                      "tilt":  35
+                                  },
+                        "needle_speed":  {
+                                             "unity":  [
+                                                           -0.710082,
+                                                           1.27094,
+                                                           5.53575
+                                                       ],
+                                             "tilt":  70
+                                         },
+                        "needle_rpm":  {
+                                           "unity":  [
+                                                         -0.511247,
+                                                         1.26882,
+                                                         5.53559
+                                                     ],
+                                           "tilt":  70
+                                       }
+                    }
+}

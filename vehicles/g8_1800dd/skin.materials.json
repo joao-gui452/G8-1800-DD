@@ -1,0 +1,452 @@
+{
+  "g8dd_paint.skin.princesa_0241402": {
+    "name": "g8dd_paint.skin.princesa_0241402",
+    "mapTo": "g8dd_paint.skin.princesa_0241402",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241402.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.princesa_0241403": {
+    "name": "g8dd_paint.skin.princesa_0241403",
+    "mapTo": "g8dd_paint.skin.princesa_0241403",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241403.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.princesa_0241404": {
+    "name": "g8dd_paint.skin.princesa_0241404",
+    "mapTo": "g8dd_paint.skin.princesa_0241404",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241404.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.princesa_0241405": {
+    "name": "g8dd_paint.skin.princesa_0241405",
+    "mapTo": "g8dd_paint.skin.princesa_0241405",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241405.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.princesa_0241502": {
+    "name": "g8dd_paint.skin.princesa_0241502",
+    "mapTo": "g8dd_paint.skin.princesa_0241502",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241502.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.princesa_0241503": {
+    "name": "g8dd_paint.skin.princesa_0241503",
+    "mapTo": "g8dd_paint.skin.princesa_0241503",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241503.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.princesa_0241504": {
+    "name": "g8dd_paint.skin.princesa_0241504",
+    "mapTo": "g8dd_paint.skin.princesa_0241504",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241504.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.princesa_0241505": {
+    "name": "g8dd_paint.skin.princesa_0241505",
+    "mapTo": "g8dd_paint.skin.princesa_0241505",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241505.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.princesa_0241506": {
+    "name": "g8dd_paint.skin.princesa_0241506",
+    "mapTo": "g8dd_paint.skin.princesa_0241506",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241506.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint.skin.base_6x2": {
+    "name": "g8dd_paint.skin.base_6x2",
+    "mapTo": "g8dd_paint.skin.base_6x2",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_base_6x2.color.png",
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_paint_glass.skin.princesa_0241402": {
+    "name": "g8dd_paint_glass.skin.princesa_0241402",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241402",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241402.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241402_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.princesa_0241403": {
+    "name": "g8dd_paint_glass.skin.princesa_0241403",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241403",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241403.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241403_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.princesa_0241404": {
+    "name": "g8dd_paint_glass.skin.princesa_0241404",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241404",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241404.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241404_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.princesa_0241405": {
+    "name": "g8dd_paint_glass.skin.princesa_0241405",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241405",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241405.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241405_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.princesa_0241502": {
+    "name": "g8dd_paint_glass.skin.princesa_0241502",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241502",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241502.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241502_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.princesa_0241503": {
+    "name": "g8dd_paint_glass.skin.princesa_0241503",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241503",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241503.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241503_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.princesa_0241504": {
+    "name": "g8dd_paint_glass.skin.princesa_0241504",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241504",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241504.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241504_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.princesa_0241505": {
+    "name": "g8dd_paint_glass.skin.princesa_0241505",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241505",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241505.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241505_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.princesa_0241506": {
+    "name": "g8dd_paint_glass.skin.princesa_0241506",
+    "mapTo": "g8dd_paint_glass.skin.princesa_0241506",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241506.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241506_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  },
+  "g8dd_paint_glass.skin.base_6x2": {
+    "name": "g8dd_paint_glass.skin.base_6x2",
+    "mapTo": "g8dd_paint_glass.skin.base_6x2",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/skin_base_6x2.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_base_6x2_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "PreMulAlpha",
+    "translucentRecvShadows": true,
+    "castShadows": false,
+    "doubleSided": true
+  }
+}

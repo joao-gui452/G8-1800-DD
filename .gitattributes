@@ -1,2 +1,20 @@
-# Auto detect text files and perform LF normalization
+# Texto: normaliza fim de linha (LF no repositório)
 * text=auto
+
+# Binários: sem conversão de fim de linha e sem diff de texto.
+# Sem Git LFS de propósito: o maior arquivo (g8dd.dae, ~78 MB) cabe no limite de 100 MB do GitHub,
+# o repositório não gasta a cota de LFS da conta e quem baixa não precisa do LFS.
+# Se um .dae passar de 100 MB, divida a malha ou passe esse tipo para o LFS.
+*.dae   binary
+*.png   binary
+*.dds   binary
+*.jpg   binary
+*.jpeg  binary
+*.ogg   binary
+*.wav   binary
+*.blend binary
+*.zip   binary
+*.3ds   binary
+
+# LEIA-ME: cada tarefa (branch) acrescenta uma seção; union junta as duas sem conflito
+**/LEIA-ME.md merge=union

@@ -1,0 +1,3676 @@
+{
+ "stats": {
+  "kept": 234,
+  "dropped": 418,
+  "faces": 518686
+ },
+ "meshes": [
+  {
+   "name": "g8dd_body_00",
+   "verts": 33187,
+   "faces": 37983,
+   "min": [
+    -1.3046499490737915,
+    -6.080075263977051,
+    0.2649492025375366
+   ],
+   "max": [
+    1.3128365278244019,
+    7.773589611053467,
+    3.9718728065490723
+   ],
+   "materials": [
+    "g8dd_bake_instrumentos",
+    "g8dd_black_piano",
+    "g8dd_bolsas_alpha",
+    "g8dd_cinzapd_emissive",
+    "g8dd_correias",
+    "g8dd_cortinas",
+    "g8dd_motor_om457la_polias",
+    "g8dd_paint",
+    "g8dd_paint_glass",
+    "g8dd_pecas",
+    "g8dd_placa_alpha",
+    "g8dd_suspensao",
+    "g8dd_szore",
+    "g8dd_toalate"
+   ],
+   "objects": [
+    "_skin001_ref001_.009",
+    "Object.001",
+    "_skin001_ref001_.005",
+    "_anim005_off_",
+    "Carroceria_03.235",
+    "_anim004_off_.001",
+    "Cabin_base_03.003",
+    "_display_front_emissive_",
+    "Object.197",
+    "_wipers2_00_",
+    "_wipers1_00_",
+    "Object.076",
+    "Object.000",
+    "Object.059",
+    "Object.178",
+    "_ecam_.004",
+    "_ecam_.003"
+   ]
+  },
+  {
+   "name": "g8dd_body_01",
+   "verts": 56676,
+   "faces": 58032,
+   "min": [
+    -1.2997499704360962,
+    -6.082560062408447,
+    0.05226130783557892
+   ],
+   "max": [
+    1.2997499704360962,
+    7.766970157623291,
+    4.051421165466309
+   ],
+   "materials": [
+    "g8dd_adesivos_avisos",
+    "g8dd_apoio_piso",
+    "g8dd_bagag_int",
+    "g8dd_botoes_o500",
+    "g8dd_crome",
+    "g8dd_crome_fosco",
+    "g8dd_friso_escada",
+    "g8dd_glass_glass",
+    "g8dd_lamp_lowbeam_crome_farol",
+    "g8dd_motor_om457la",
+    "g8dd_paflon",
+    "g8dd_painel_cinza_claro",
+    "g8dd_painel_parede",
+    "g8dd_paint_glass",
+    "g8dd_pecas",
+    "g8dd_piso",
+    "g8dd_plastico_leito",
+    "g8dd_teto",
+    "g8dd_teto_frente",
+    "g8dd_teto_tras"
+   ],
+   "objects": [
+    "_ecam_.001",
+    "_parking_brake_off_",
+    "Object.048",
+    "_btlowbeam_off_",
+    "Carroceria_03.140",
+    "Carroceria_03.000",
+    "Carroceria_03.525",
+    "Carroceria_03.450",
+    "Carroceria_03.449",
+    "Carroceria_03.448",
+    "Carroceria_03.446",
+    "Carroceria_03.445",
+    "Carroceria_03.444",
+    "Carroceria_03.443",
+    "Carroceria_03.157",
+    "Carroceria_03.156",
+    "Carroceria_03.155",
+    "Carroceria_03.153",
+    "Carroceria_03.152",
+    "Carroceria_03.151",
+    "Carroceria_03.150",
+    "Carroceria_03.149",
+    "Carroceria_03.148",
+    "Carroceria_03.147",
+    "Carroceria_03.146",
+    "Carroceria_03.145",
+    "Carroceria_03.144",
+    "Carroceria_03.143",
+    "Carroceria_03.142",
+    "Carroceria_03.141",
+    "Carroceria_03.138",
+    "_skin001_.429",
+    "Cabin_base_28",
+    "_tex_high_beam_.001",
+    "_ref001_.000",
+    "Cabin_base_08",
+    "Defaultpart_03.042_skin003_.004",
+    "Defaultpart_03.002",
+    "Carroceria_04.001_ref001_.001",
+    "Carroceria_03.552",
+    "Carroceria_03.551",
+    "Carroceria_03.550",
+    "Carroceria_03.549",
+    "Carroceria_03.548",
+    "Carroceria_03.547",
+    "Carroceria_03.546",
+    "Carroceria_03.545",
+    "Carroceria_03.544",
+    "Carroceria_03.543",
+    "Carroceria_03.542",
+    "Cabin_base_27.001",
+    "Cabin_base_26.001",
+    "Cabin_base_25.001",
+    "Cabin_base_13.001",
+    "Cabin_base_12.001",
+    "Cabin_base_10.001",
+    "Cabin_base_07.001",
+    "Cabin_base_05.001",
+    "Cabin_base_03.008",
+    "Cabin_base_03.007",
+    "Cabin_base_03.006"
+   ]
+  },
+  {
+   "name": "g8dd_body_02",
+   "verts": 59702,
+   "faces": 88363,
+   "min": [
+    -1.4910999536514282,
+    -6.249878883361816,
+    0.27614927291870117
+   ],
+   "max": [
+    1.4730000495910645,
+    7.802540302276611,
+    4.062679767608643
+   ],
+   "materials": [
+    "g8dd_bake_instrumentos",
+    "g8dd_banco_motor",
+    "g8dd_black_piano",
+    "g8dd_brushed_metal",
+    "g8dd_crome",
+    "g8dd_difusor_ar",
+    "g8dd_geladeira",
+    "g8dd_glass_glass",
+    "g8dd_luzes_interior_led_emissive",
+    "g8dd_metal_detail",
+    "g8dd_multiplex",
+    "g8dd_multiplexfundo_alpha",
+    "g8dd_painel_base",
+    "g8dd_painel_faixa_prata",
+    "g8dd_painel_parede",
+    "g8dd_painel_plastico",
+    "g8dd_pecas"
+   ],
+   "objects": [
+    "Cabin_base_03.005",
+    "Cabin_base_02.001",
+    "Cabin_base_01.001",
+    "_tex_light_1_",
+    "_rdoor_5x1__glass001_.001",
+    "_rdoor_5x1_.001",
+    "_emissive_.003",
+    "Carroceria_04.002",
+    "Carroceria_03.541",
+    "Carroceria_03.540",
+    "_anim003_off_.001",
+    "_ref001_.024",
+    "_ref001_.023",
+    "_ref001_.022",
+    "_ref001_.021",
+    "_ref001_.020",
+    "_ref001_.019",
+    "_ref001_.018",
+    "_ref001_.017",
+    "_ref001_.009",
+    "_ref001_.008",
+    "_ref001_.007_anim001_off_.001",
+    "_ref001_.007",
+    "_ref001_.006",
+    "_ref001_.001",
+    "_rdoor_3x1_.00_transparent_.001",
+    "_rdoor_3x1_.007_ref001_.001",
+    "_rdoor_3x1_.007",
+    "_rdoor_3x1_.006",
+    "_rdoor_3x1_.004",
+    "_rdoor_3x1_.000",
+    "_rdoor_2x1_.007",
+    "_rdoor_2x1_.006_ref001_.001"
+   ]
+  },
+  {
+   "name": "g8dd_body_03",
+   "verts": 59855,
+   "faces": 69714,
+   "min": [
+    -1.502060055732727,
+    -6.241387844085693,
+    0.2648150324821472
+   ],
+   "max": [
+    1.473000168800354,
+    7.799530029296875,
+    4.160891532897949
+   ],
+   "materials": [
+    "g8dd_bagag_int",
+    "g8dd_black_piano",
+    "g8dd_crome",
+    "g8dd_glass_glass",
+    "g8dd_lamp_highbeam_crome_farol",
+    "g8dd_lamp_highbeam_foco",
+    "g8dd_lamp_lowbeam_crome_farol",
+    "g8dd_lamp_lowbeam_foco",
+    "g8dd_lamp_signal_L_lanterna",
+    "g8dd_lamp_signal_R_lanterna",
+    "g8dd_lamp_tail_foco",
+    "g8dd_lamp_tail_lanterna",
+    "g8dd_lamp_tailbrake_foco",
+    "g8dd_lamp_tailbrake_lanterna",
+    "g8dd_paflon",
+    "g8dd_painel_parede",
+    "g8dd_paint",
+    "g8dd_paint_glass",
+    "g8dd_pecas",
+    "g8dd_plastico",
+    "g8dd_tecido_03"
+   ],
+   "objects": [
+    "_rdoor_2x1_.006",
+    "_rdoor_2x1_.002_transparent_.001",
+    "_rdoor_2x1_.002",
+    "_rdoor_2x1_.000",
+    "_rdoor_1x1_.00_glass001_.001",
+    "_rdoor_1x1_.005",
+    "_rdoor_1x1_.003",
+    "_rdoor_1x1_.002_transparent_.001",
+    "_rdoor_1x1_.002",
+    "_mirror1_anim001_off_.000",
+    "_anim001_off_.000",
+    "_ref001_.002",
+    "_ref001_.003",
+    "_ref001_.004",
+    "_ref001_.005",
+    "_ref001_.010",
+    "_tex_high_beam_.000",
+    "_tex_high_beam_.002",
+    "_tex_high_beam_.003",
+    "_skin001_.000",
+    "Defaultpart_03.000",
+    "_rdoor_2x1_.002_glass001_.001",
+    "_rdoor_1x1_.006_skin001_.001",
+    "_rdoor_3x1_.00_glass001_.000",
+    "_rdoor_2x1_.007_skin001_ref001_.001",
+    "_rdoor_3x1_.006_skin001_ref001_.001",
+    "_rdoor_1x1_.003_skin001_ref001_.001",
+    "_rdoor_6x1_.003_skin001_ref001_.000",
+    "_anim002_off_skin001_ref001_.000",
+    "_tex_right_blinker_.001",
+    "_tex_left_blinker_.001",
+    "Defaultpart_03.003",
+    "Cabin_base_07.000",
+    "_skin001_ref001_.000",
+    "_skin001_ref001_.001",
+    "_skin001_ref001_.003",
+    "Defaultpart_03.001",
+    "Defaultpart_03.004",
+    "Defaultpart_03.005"
+   ]
+  },
+  {
+   "name": "g8dd_body_04",
+   "verts": 55396,
+   "faces": 76229,
+   "min": [
+    -1.5131200551986694,
+    -6.299398899078369,
+    0.30362173914909363
+   ],
+   "max": [
+    1.5006500482559204,
+    6.270860195159912,
+    3.8206238746643066
+   ],
+   "materials": [
+    "g8dd_crome",
+    "g8dd_lamp_lowbeam_crome_farol",
+    "g8dd_lamp_lowbeam_foco",
+    "g8dd_lamp_marker_foco",
+    "g8dd_paint",
+    "g8dd_pecas",
+    "g8dd_piso_int",
+    "g8dd_plastico",
+    "g8dd_plastico_leito",
+    "g8dd_tecido_03"
+   ],
+   "objects": [
+    "Defaultpart_03.006",
+    "Defaultpart_03.007",
+    "Defaultpart_03.008",
+    "Defaultpart_03.009",
+    "Defaultpart_03.010",
+    "Defaultpart_03.011",
+    "Defaultpart_03.012",
+    "Defaultpart_03.013",
+    "Defaultpart_03.014",
+    "_anim001_off_skin001_",
+    "_ref001_.011",
+    "_ref001_.012",
+    "_rdoor_6x1_.003_skin001_ref001_.001",
+    "_ref001_.013",
+    "_ref001_.014",
+    "_ref001_.015",
+    "_ref001_.016",
+    "_ref001_.025",
+    "Defaultpart_03.042_skin003_.000",
+    "_anim001_off_.001",
+    "_ref001_.026",
+    "_ref001_.027",
+    "_ref001_.028"
+   ]
+  },
+  {
+   "name": "g8dd_body_05",
+   "verts": 58074,
+   "faces": 93400,
+   "min": [
+    -1.2912801504135132,
+    -6.099301815032959,
+    0.4908314347267151
+   ],
+   "max": [
+    1.478330135345459,
+    7.802021503448486,
+    3.2066681385040283
+   ],
+   "materials": [
+    "g8dd_bake_instrumentos",
+    "g8dd_crome",
+    "g8dd_pecas"
+   ],
+   "objects": [
+    "_ref001_.029",
+    "_ref001_.030",
+    "_ref001_.031",
+    "_ref001_.032",
+    "_ref001_.033",
+    "_ref001_.034",
+    "_ref001_.035",
+    "_ref001_.036",
+    "Plane",
+    "_key_off_",
+    "_ref001_"
+   ]
+  },
+  {
+   "name": "g8dd_body_06",
+   "verts": 18013,
+   "faces": 21380,
+   "min": [
+    -1.4908115863800049,
+    -6.2341389656066895,
+    0.2649492025375366
+   ],
+   "max": [
+    1.3096421957015991,
+    7.779327392578125,
+    3.9718728065490723
+   ],
+   "materials": [
+    "g8dd_bake_instrumentos",
+    "g8dd_bolsas_alpha",
+    "g8dd_chave_seta_scania",
+    "g8dd_cinzapd",
+    "g8dd_coluna_direcao_scania",
+    "g8dd_crome",
+    "g8dd_instrumental_scania_euro_6",
+    "g8dd_instrumentos_scania",
+    "g8dd_paint",
+    "g8dd_paint_glass",
+    "g8dd_pecas",
+    "g8dd_porta_banheiro",
+    "g8dd_szore"
+   ],
+   "objects": [
+    "Plane.001",
+    "_rdoor_4x1_",
+    "fundo",
+    "_anim004_off_",
+    "fundo pretao",
+    "_mirror2_anim001_off_.000",
+    "_skin001_ref001_.008",
+    "_transparent_glass001_skin001_",
+    "_skin001_ref001_.002",
+    "_skin001_ref001__anim003_off_",
+    "_autogear_n_on_alavanca_",
+    "_blinkers_button_off_.002",
+    "_key_off_chave_",
+    "alavanca",
+    "base.001",
+    "Object.961",
+    "Object.962",
+    "pastico 2.000",
+    "_anim002_off_"
+   ]
+  },
+  {
+   "name": "g8dd_needle_rpm",
+   "verts": 118,
+   "faces": 104,
+   "min": [
+    -0.0007228462905883859,
+    -0.0019857217407226457,
+    -0.0012038472366333597
+   ],
+   "max": [
+    0.037498334148406975,
+    0.018864459838867198,
+    0.0029280659484862692
+   ],
+   "materials": [
+    "g8dd_instrumental_scania_euro_6_on"
+   ],
+   "objects": [
+    "_rpm_"
+   ]
+  },
+  {
+   "name": "g8dd_needle_speed",
+   "verts": 118,
+   "faces": 104,
+   "min": [
+    -0.0010646040267944246,
+    -0.0015834884643552982,
+    -0.001197153511047322
+   ],
+   "max": [
+    0.03607564617919923,
+    0.01907214355468767,
+    0.0017184672927856859
+   ],
+   "materials": [
+    "g8dd_instrumental_scania_euro_6_on"
+   ],
+   "objects": [
+    "_speed_"
+   ]
+  },
+  {
+   "name": "g8dd_steer",
+   "verts": 6363,
+   "faces": 6241,
+   "min": [
+    -0.2188270394020081,
+    -0.21926967666625963,
+    -0.060779440574646015
+   ],
+   "max": [
+    0.21882709820938107,
+    0.21926935150146498,
+    0.060779583282470684
+   ],
+   "materials": [
+    "g8dd_volantel3d"
+   ],
+   "objects": [
+    "_anim001_off__steering_wheel_.001"
+   ]
+  },
+  {
+   "name": "g8dd_wheel_FL",
+   "verts": 6868,
+   "faces": 10254,
+   "min": [
+    0.8860724568367004,
+    -3.8459601402282715,
+    -0.058877646923065186
+   ],
+   "max": [
+    1.2621984481811523,
+    -2.775609016418457,
+    1.011474370956421
+   ],
+   "materials": [
+    "g8dd_aro_f",
+    "g8dd_pirelli_fr01"
+   ],
+   "objects": [
+    "_wheel_fl_.003",
+    "_wheel_fl_ _skin003_ _ref002_.00",
+    "_wheel_fl_ _skin003_ _ref002_",
+    "_wheel_fl_ _ref004_.001",
+    "_wheel_fl_ _ref004_"
+   ]
+  },
+  {
+   "name": "g8dd_wheel_FR",
+   "verts": 6868,
+   "faces": 10254,
+   "min": [
+    -1.256371259689331,
+    -3.8459601402282715,
+    -0.05887767672538757
+   ],
+   "max": [
+    -0.8802452683448792,
+    -2.775609016418457,
+    1.011474370956421
+   ],
+   "materials": [
+    "g8dd_aro_f",
+    "g8dd_pirelli_fr01"
+   ],
+   "objects": [
+    "_wheel_fr_.003",
+    "_wheel_fr_ _ref004_.001",
+    "_wheel_fr_ _ref004_",
+    "_wheel_fr_ _skin003_ _ref002_",
+    "_wheel_fr_ _skin003_ _ref002_.00"
+   ]
+  },
+  {
+   "name": "g8dd_wheel_RL",
+   "verts": 8658,
+   "faces": 13060,
+   "min": [
+    0.6136119961738586,
+    2.927259922027588,
+    -0.06070113182067871
+   ],
+   "max": [
+    1.2329750061035156,
+    3.9976110458374023,
+    1.0096508264541626
+   ],
+   "materials": [
+    "g8dd_aro_t",
+    "g8dd_pirelli_fr01"
+   ],
+   "objects": [
+    "_wheel_rl_ _skin004_ _ref002_.00",
+    "_wheel_rl_ _skin004_ _ref002_",
+    "_wheel_rl_ _ref004_.001",
+    "_wheel_rl_ _ref004_"
+   ]
+  },
+  {
+   "name": "g8dd_wheel_RR",
+   "verts": 8658,
+   "faces": 13060,
+   "min": [
+    -1.2329750061035156,
+    2.927259922027588,
+    -0.06070113182067871
+   ],
+   "max": [
+    -0.6136119961738586,
+    3.9976110458374023,
+    1.0096508264541626
+   ],
+   "materials": [
+    "g8dd_aro_t",
+    "g8dd_pirelli_fr01"
+   ],
+   "objects": [
+    "_wheel_rr_ _skin004_ _ref002_.00",
+    "_wheel_rr_ _skin004_ _ref002_",
+    "_wheel_rr_ _ref004_.001",
+    "_wheel_rr_ _ref004_"
+   ]
+  },
+  {
+   "name": "g8dd_wheel_TL",
+   "verts": 6868,
+   "faces": 10254,
+   "min": [
+    0.8796460032463074,
+    4.340213298797607,
+    -0.06070065498352051
+   ],
+   "max": [
+    1.2557719945907593,
+    5.410564422607422,
+    1.0096514225006104
+   ],
+   "materials": [
+    "g8dd_aro_f",
+    "g8dd_pirelli_fr01"
+   ],
+   "objects": [
+    "_wheel_rl2_.003",
+    "_wheel_rl2_ _skin003_ _ref002_.0",
+    "_wheel_rl2_ _skin003_ _ref002_",
+    "_wheel_rl2_ _ref004_.001",
+    "_wheel_rl2_ _ref004_"
+   ]
+  },
+  {
+   "name": "g8dd_wheel_TR",
+   "verts": 6868,
+   "faces": 10254,
+   "min": [
+    -1.2557719945907593,
+    4.340213298797607,
+    -0.06070062518119812
+   ],
+   "max": [
+    -0.8796460032463074,
+    5.410564422607422,
+    1.0096514225006104
+   ],
+   "materials": [
+    "g8dd_aro_f",
+    "g8dd_pirelli_fr01"
+   ],
+   "objects": [
+    "_wheel_rr2_ _skin003_ _ref002_.0",
+    "_wheel_rr2_ _skin003_ _ref002_",
+    "_wheel_rr2_ _ref004_.001",
+    "_wheel_rr2_ _ref004_",
+    "_wheel_rr2_ _ref002_"
+   ]
+  }
+ ],
+ "materials": {
+  "g8dd_paint_glass": {
+   "kind": "paint",
+   "mode": "glass"
+  },
+  "g8dd_paint": {
+   "kind": "paint",
+   "mode": "opaque"
+  },
+  "g8dd_szore": {
+   "kind": "tex",
+   "tex": "szore.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_cortinas": {
+   "kind": "tex",
+   "tex": "cortinas.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_pecas": {
+   "kind": "tex",
+   "tex": "pecas.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_bolsas_alpha": {
+   "kind": "tex",
+   "tex": "bolsas.png",
+   "mode": "alpha",
+   "twosided": false
+  },
+  "g8dd_cinzapd_emissive": {
+   "kind": "emissive",
+   "tex": "cinzapd.png",
+   "mode": "opaque"
+  },
+  "g8dd_placa_alpha": {
+   "kind": "tex",
+   "tex": "placa.png",
+   "mode": "alpha",
+   "twosided": false
+  },
+  "g8dd_black_piano": {
+   "kind": "tex",
+   "tex": "black_piano.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_toalate": {
+   "kind": "tex",
+   "tex": "toalate.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_bake_instrumentos": {
+   "kind": "tex",
+   "tex": "Bake Instrumentos.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_suspensao": {
+   "kind": "tex",
+   "tex": "suspensao.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_aro_t": {
+   "kind": "tex",
+   "tex": "aro t.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_pirelli_fr01": {
+   "kind": "tex",
+   "tex": "PIRELLI FR01.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_aro_f": {
+   "kind": "tex",
+   "tex": "aro f.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_motor_om457la_polias": {
+   "kind": "tex",
+   "tex": "motor om457la polias.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_correias": {
+   "kind": "tex",
+   "tex": "correias.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_motor_om457la": {
+   "kind": "tex",
+   "tex": "motor om457la.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_botoes_o500": {
+   "kind": "tex",
+   "tex": "botoes o500.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_painel_cinza_claro": {
+   "kind": "tex",
+   "tex": "painel_cinza_claro.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_crome": {
+   "kind": "tex",
+   "tex": "crome.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_lamp_lowbeam_crome_farol": {
+   "kind": "lamp",
+   "lamp": "lowbeam",
+   "tex": "crome_farol.png",
+   "mode": "opaque"
+  },
+  "g8dd_apoio_piso": {
+   "kind": "tex",
+   "tex": "apoio_piso.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_piso": {
+   "kind": "tex",
+   "tex": "piso.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_plastico_leito": {
+   "kind": "tex",
+   "tex": "plastico_leito.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_crome_fosco": {
+   "kind": "tex",
+   "tex": "crome_fosco.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_painel_parede": {
+   "kind": "tex",
+   "tex": "painel_parede.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_teto_frente": {
+   "kind": "tex",
+   "tex": "teto_frente.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_teto_tras": {
+   "kind": "tex",
+   "tex": "teto_tras.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_adesivos_avisos": {
+   "kind": "tex",
+   "tex": "adesivos_avisos.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_glass_glass": {
+   "kind": "tex",
+   "tex": "glass.png",
+   "mode": "glass",
+   "twosided": false
+  },
+  "g8dd_friso_escada": {
+   "kind": "tex",
+   "tex": "friso_escada.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_paflon": {
+   "kind": "tex",
+   "tex": "paflon.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_bagag_int": {
+   "kind": "tex",
+   "tex": "bagag_int.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_teto": {
+   "kind": "tex",
+   "tex": "teto.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_banco_motor": {
+   "kind": "tex",
+   "tex": "banco_motor.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_geladeira": {
+   "kind": "tex",
+   "tex": "geladeira.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_luzes_interior_led_emissive": {
+   "kind": "emissive",
+   "tex": "luzes_interior_led.png",
+   "mode": "opaque"
+  },
+  "g8dd_metal_detail": {
+   "kind": "tex",
+   "tex": "metal_detail.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_painel_plastico": {
+   "kind": "tex",
+   "tex": "painel_plastico.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_painel_faixa_prata": {
+   "kind": "tex",
+   "tex": "painel_faixa_prata.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_brushed_metal": {
+   "kind": "tex",
+   "tex": "brushed_metal.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_difusor_ar": {
+   "kind": "tex",
+   "tex": "difusor_ar.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_multiplex": {
+   "kind": "tex",
+   "tex": "multiplex.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_painel_base": {
+   "kind": "tex",
+   "tex": "painel_base.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_multiplexfundo_alpha": {
+   "kind": "tex",
+   "tex": "multiplexfundo.png",
+   "mode": "alpha",
+   "twosided": false
+  },
+  "g8dd_lamp_tail_foco": {
+   "kind": "lamp",
+   "lamp": "tail",
+   "tex": "foco.png",
+   "mode": "opaque"
+  },
+  "g8dd_lamp_tailbrake_lanterna": {
+   "kind": "lamp",
+   "lamp": "tailbrake",
+   "tex": "lanterna.png",
+   "mode": "alpha"
+  },
+  "g8dd_lamp_tail_lanterna": {
+   "kind": "lamp",
+   "lamp": "tail",
+   "tex": "lanterna.png",
+   "mode": "alpha"
+  },
+  "g8dd_lamp_signal_R_lanterna": {
+   "kind": "lamp",
+   "lamp": "signal_R",
+   "tex": "lanterna.png",
+   "mode": "alpha"
+  },
+  "g8dd_lamp_signal_L_lanterna": {
+   "kind": "lamp",
+   "lamp": "signal_L",
+   "tex": "lanterna.png",
+   "mode": "alpha"
+  },
+  "g8dd_lamp_lowbeam_foco": {
+   "kind": "lamp",
+   "lamp": "lowbeam",
+   "tex": "foco.png",
+   "mode": "opaque"
+  },
+  "g8dd_lamp_highbeam_foco": {
+   "kind": "lamp",
+   "lamp": "highbeam",
+   "tex": "foco.png",
+   "mode": "opaque"
+  },
+  "g8dd_lamp_tailbrake_foco": {
+   "kind": "lamp",
+   "lamp": "tailbrake",
+   "tex": "foco.png",
+   "mode": "opaque"
+  },
+  "g8dd_lamp_highbeam_crome_farol": {
+   "kind": "lamp",
+   "lamp": "highbeam",
+   "tex": "crome_farol.png",
+   "mode": "opaque"
+  },
+  "g8dd_tecido_03": {
+   "kind": "tex",
+   "tex": "tecido_03.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_plastico": {
+   "kind": "tex",
+   "tex": "plastico.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_lamp_marker_foco": {
+   "kind": "lamp",
+   "lamp": "marker",
+   "tex": "foco.png",
+   "mode": "opaque"
+  },
+  "g8dd_piso_int": {
+   "kind": "tex",
+   "tex": "piso_int.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_porta_banheiro": {
+   "kind": "tex",
+   "tex": "porta banheiro.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_cinzapd": {
+   "kind": "tex",
+   "tex": "cinzapd.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_volantel3d": {
+   "kind": "tex",
+   "tex": "volanteL3D.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_chave_seta_scania": {
+   "kind": "tex",
+   "tex": "chave seta scania.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_coluna_direcao_scania": {
+   "kind": "tex",
+   "tex": "coluna direcao scania.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_instrumental_scania_euro_6_on": {
+   "kind": "tex",
+   "tex": "Instrumental Scania Euro 6 On.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_instrumental_scania_euro_6": {
+   "kind": "tex",
+   "tex": "Instrumental Scania Euro 6.png",
+   "mode": "opaque",
+   "twosided": false
+  },
+  "g8dd_instrumentos_scania": {
+   "kind": "tex",
+   "tex": "instrumentos scania.png",
+   "mode": "opaque",
+   "twosided": false
+  }
+ },
+ "textures": {
+  "Bake Instrumentos.png": "bake_instrumentos.color.png",
+  "Instrumental Scania Euro 6 On.png": "instrumental_scania_euro_6_on.color.png",
+  "Instrumental Scania Euro 6.png": "instrumental_scania_euro_6.color.png",
+  "PIRELLI FR01.png": "pirelli_fr01.color.png",
+  "adesivos_avisos.png": "adesivos_avisos.color.png",
+  "apoio_piso.png": "apoio_piso.color.png",
+  "aro f.png": "aro_f.color.png",
+  "aro t.png": "aro_t.color.png",
+  "bagag_int.png": "bagag_int.color.png",
+  "banco_motor.png": "banco_motor.color.png",
+  "black_piano.png": "black_piano.color.png",
+  "bolsas.png": "bolsas.color.png",
+  "botoes o500.png": "botoes_o500.color.png",
+  "brushed_metal.png": "brushed_metal.color.png",
+  "chave seta scania.png": "chave_seta_scania.color.png",
+  "cinzapd.png": "cinzapd.color.png",
+  "coluna direcao scania.png": "coluna_direcao_scania.color.png",
+  "correias.png": "correias.color.png",
+  "cortinas.png": "cortinas.color.png",
+  "crome.png": "crome.color.png",
+  "crome_farol.png": "crome_farol.color.png",
+  "crome_fosco.png": "crome_fosco.color.png",
+  "difusor_ar.png": "difusor_ar.color.png",
+  "foco.png": "foco.color.png",
+  "friso_escada.png": "friso_escada.color.png",
+  "geladeira.png": "geladeira.color.png",
+  "glass.png": "glass.color.png",
+  "instrumentos scania.png": "instrumentos_scania.color.png",
+  "lanterna.png": "lanterna.color.png",
+  "luzes_interior_led.png": "luzes_interior_led.color.png",
+  "metal_detail.png": "metal_detail.color.png",
+  "motor om457la polias.png": "motor_om457la_polias.color.png",
+  "motor om457la.png": "motor_om457la.color.png",
+  "multiplex.png": "multiplex.color.png",
+  "multiplexfundo.png": "multiplexfundo.color.png",
+  "paflon.png": "paflon.color.png",
+  "painel_base.png": "painel_base.color.png",
+  "painel_cinza_claro.png": "painel_cinza_claro.color.png",
+  "painel_faixa_prata.png": "painel_faixa_prata.color.png",
+  "painel_parede.png": "painel_parede.color.png",
+  "painel_plastico.png": "painel_plastico.color.png",
+  "pecas.png": "pecas.color.png",
+  "piso.png": "piso.color.png",
+  "piso_int.png": "piso_int.color.png",
+  "placa.png": "placa.color.png",
+  "plastico.png": "plastico.color.png",
+  "plastico_leito.png": "plastico_leito.color.png",
+  "porta banheiro.png": "porta_banheiro.color.png",
+  "suspensao.png": "suspensao.color.png",
+  "szore.png": "szore.color.png",
+  "tecido_03.png": "tecido_03.color.png",
+  "teto.png": "teto.color.png",
+  "teto_frente.png": "teto_frente.color.png",
+  "teto_tras.png": "teto_tras.color.png",
+  "toalate.png": "toalate.color.png",
+  "volanteL3D.png": "volantel3d.color.png",
+  "focoN.png": "focon.color.png",
+  "lanternaon.png": "lanternaon.color.png"
+ },
+ "skins": {
+  "Princesa 0241402.png": "skin_princesa_0241402.color.png",
+  "Princesa 0241403.png": "skin_princesa_0241403.color.png",
+  "Princesa 0241404.png": "skin_princesa_0241404.color.png",
+  "Princesa 0241405.png": "skin_princesa_0241405.color.png",
+  "Princesa 0241502.png": "skin_princesa_0241502.color.png",
+  "Princesa 0241503.png": "skin_princesa_0241503.color.png",
+  "Princesa 0241504.png": "skin_princesa_0241504.color.png",
+  "Princesa 0241505.png": "skin_princesa_0241505.color.png",
+  "Princesa 0241506.png": "skin_princesa_0241506.color.png",
+  "base 6x2.png": "skin_base_6x2.color.png"
+ },
+ "default_skin": "Princesa 0241402.png",
+ "props": {
+  "steer": {
+   "pivot": [
+    0.606693,
+    -5.32052,
+    1.19418
+   ],
+   "tilt": 35
+  },
+  "needle_speed": {
+   "pivot": [
+    0.710082,
+    -5.53575,
+    1.27094
+   ],
+   "tilt": 70
+  },
+  "needle_rpm": {
+   "pivot": [
+    0.511247,
+    -5.53559,
+    1.26882
+   ],
+   "tilt": 70
+  }
+ },
+ "profile": [
+  {
+   "y": -6.375,
+   "xmax": 1.3580700159072876,
+   "zmin": 2.0382251739501953,
+   "zmax": 2.4475748538970947,
+   "n": 121
+  },
+  {
+   "y": -6.125,
+   "xmax": 1.355251431465149,
+   "zmin": 0.29122835397720337,
+   "zmax": 2.610804796218872,
+   "n": 17035
+  },
+  {
+   "y": -5.875,
+   "xmax": 1.3340400457382202,
+   "zmin": 0.26721835136413574,
+   "zmax": 2.70493483543396,
+   "n": 6981
+  },
+  {
+   "y": -5.625,
+   "xmax": 1.3359299898147583,
+   "zmin": 0.26481515169143677,
+   "zmax": 3.211700916290283,
+   "n": 11084
+  },
+  {
+   "y": -5.375,
+   "xmax": 1.3402299880981445,
+   "zmin": 0.2984483242034912,
+   "zmax": 3.475311040878296,
+   "n": 21408
+  },
+  {
+   "y": -5.125,
+   "xmax": 1.34266996383667,
+   "zmin": 0.264815092086792,
+   "zmax": 3.8018903732299805,
+   "n": 20824
+  },
+  {
+   "y": -4.875,
+   "xmax": 1.3289999961853027,
+   "zmin": 0.29844820499420166,
+   "zmax": 3.9279301166534424,
+   "n": 15512
+  },
+  {
+   "y": -4.625,
+   "xmax": 1.3501100540161133,
+   "zmin": 0.2648150324821472,
+   "zmax": 3.985490083694458,
+   "n": 7026
+  },
+  {
+   "y": -4.375,
+   "xmax": 1.3579100370407104,
+   "zmin": 0.2649492025375366,
+   "zmax": 4.023839950561523,
+   "n": 3231
+  },
+  {
+   "y": -4.125,
+   "xmax": 1.3054399490356445,
+   "zmin": 0.2649492025375366,
+   "zmax": 4.044010162353516,
+   "n": 5714
+  },
+  {
+   "y": -3.875,
+   "xmax": 1.3088899850845337,
+   "zmin": 0.2650163173675537,
+   "zmax": 4.034010887145996,
+   "n": 3019
+  },
+  {
+   "y": -3.625,
+   "xmax": 1.3088899850845337,
+   "zmin": 0.6506749987602234,
+   "zmax": 4.062679767608643,
+   "n": 4880
+  },
+  {
+   "y": -3.375,
+   "xmax": 1.3108099699020386,
+   "zmin": 0.3906789720058441,
+   "zmax": 4.077271461486816,
+   "n": 2062
+  },
+  {
+   "y": -3.125,
+   "xmax": 1.3158600330352783,
+   "zmin": 0.4139919579029083,
+   "zmax": 2.9044034481048584,
+   "n": 1986
+  },
+  {
+   "y": -2.875,
+   "xmax": 1.3159099817276,
+   "zmin": 0.5783668756484985,
+   "zmax": 3.628901243209839,
+   "n": 2360
+  },
+  {
+   "y": -2.625,
+   "xmax": 1.313378930091858,
+   "zmin": 0.05226130783557892,
+   "zmax": 4.144620418548584,
+   "n": 4657
+  },
+  {
+   "y": -2.375,
+   "xmax": 1.3128365278244019,
+   "zmin": 0.275638222694397,
+   "zmax": 4.160891532897949,
+   "n": 1996
+  },
+  {
+   "y": -2.125,
+   "xmax": 1.3091347217559814,
+   "zmin": 0.324282169342041,
+   "zmax": 4.005381107330322,
+   "n": 4106
+  },
+  {
+   "y": -1.875,
+   "xmax": 1.3128365278244019,
+   "zmin": 0.3557393550872803,
+   "zmax": 3.8841304779052734,
+   "n": 2081
+  },
+  {
+   "y": -1.625,
+   "xmax": 1.3134355545043945,
+   "zmin": 0.27496665716171265,
+   "zmax": 4.160890579223633,
+   "n": 5028
+  },
+  {
+   "y": -1.375,
+   "xmax": 1.3046501874923706,
+   "zmin": 0.3677811622619629,
+   "zmax": 4.077269554138184,
+   "n": 591
+  },
+  {
+   "y": -1.125,
+   "xmax": 1.3096421957015991,
+   "zmin": 0.27563774585723877,
+   "zmax": 3.960439682006836,
+   "n": 1987
+  },
+  {
+   "y": -0.875,
+   "xmax": 1.3134355545043945,
+   "zmin": 0.9356931447982788,
+   "zmax": 3.6289000511169434,
+   "n": 3448
+  },
+  {
+   "y": -0.625,
+   "xmax": 1.3134355545043945,
+   "zmin": 0.27563774585723877,
+   "zmax": 3.9755795001983643,
+   "n": 4276
+  },
+  {
+   "y": -0.375,
+   "xmax": 1.304649829864502,
+   "zmin": 0.684605062007904,
+   "zmax": 3.8841302394866943,
+   "n": 1064
+  },
+  {
+   "y": -0.125,
+   "xmax": 1.3046401739120483,
+   "zmin": 0.7226840257644653,
+   "zmax": 3.5884199142456055,
+   "n": 806
+  },
+  {
+   "y": 0.125,
+   "xmax": 1.3096421957015991,
+   "zmin": 0.275637149810791,
+   "zmax": 3.839820146560669,
+   "n": 3394
+  },
+  {
+   "y": 0.375,
+   "xmax": 1.3046401739120483,
+   "zmin": 0.6844839453697205,
+   "zmax": 4.077269554138184,
+   "n": 2822
+  },
+  {
+   "y": 0.625,
+   "xmax": 1.313435673713684,
+   "zmin": 0.2756369113922119,
+   "zmax": 3.4233291149139404,
+   "n": 2009
+  },
+  {
+   "y": 0.875,
+   "xmax": 1.3046499490737915,
+   "zmin": 0.6968829035758972,
+   "zmax": 3.8841300010681152,
+   "n": 1266
+  },
+  {
+   "y": 1.125,
+   "xmax": 1.29489004611969,
+   "zmin": 0.6844838857650757,
+   "zmax": 3.8841300010681152,
+   "n": 3643
+  },
+  {
+   "y": 1.375,
+   "xmax": 1.3096421957015991,
+   "zmin": 0.27563655376434326,
+   "zmax": 3.974189281463623,
+   "n": 3768
+  },
+  {
+   "y": 1.625,
+   "xmax": 1.313435673713684,
+   "zmin": 0.27563631534576416,
+   "zmax": 3.4198837280273438,
+   "n": 2570
+  },
+  {
+   "y": 1.875,
+   "xmax": 1.2821500301361084,
+   "zmin": 0.6846047639846802,
+   "zmax": 3.83981990814209,
+   "n": 1003
+  },
+  {
+   "y": 2.125,
+   "xmax": 1.2980302572250366,
+   "zmin": 0.6842331886291504,
+   "zmax": 4.077268600463867,
+   "n": 1956
+  },
+  {
+   "y": 2.375,
+   "xmax": 1.2951799631118774,
+   "zmin": 0.6842329502105713,
+   "zmax": 3.9604382514953613,
+   "n": 4370
+  },
+  {
+   "y": 2.625,
+   "xmax": 1.313435673713684,
+   "zmin": 0.2756359577178955,
+   "zmax": 3.884129762649536,
+   "n": 4575
+  },
+  {
+   "y": 2.875,
+   "xmax": 1.3051700592041016,
+   "zmin": 0.2756359577178955,
+   "zmax": 3.717958450317383,
+   "n": 1886
+  },
+  {
+   "y": 3.125,
+   "xmax": 1.308480143547058,
+   "zmin": 0.9198137521743774,
+   "zmax": 3.8398187160491943,
+   "n": 720
+  },
+  {
+   "y": 3.375,
+   "xmax": 1.3090003728866577,
+   "zmin": 0.3613426685333252,
+   "zmax": 3.8398184776306152,
+   "n": 5405
+  },
+  {
+   "y": 3.625,
+   "xmax": 1.2970099449157715,
+   "zmin": 0.3859201669692993,
+   "zmax": 2.922485828399658,
+   "n": 2280
+  },
+  {
+   "y": 3.875,
+   "xmax": 1.3134361505508423,
+   "zmin": 0.377169132232666,
+   "zmax": 4.077268600463867,
+   "n": 2330
+  },
+  {
+   "y": 4.125,
+   "xmax": 1.2997081279754639,
+   "zmin": 0.34270811080932617,
+   "zmax": 4.144617557525635,
+   "n": 2893
+  },
+  {
+   "y": 4.375,
+   "xmax": 1.3134361505508423,
+   "zmin": 0.34270811080932617,
+   "zmax": 4.160888671875,
+   "n": 2328
+  },
+  {
+   "y": 4.625,
+   "xmax": 1.3134461641311646,
+   "zmin": 0.3819410800933838,
+   "zmax": 4.005378246307373,
+   "n": 3320
+  },
+  {
+   "y": 4.875,
+   "xmax": 1.3092702627182007,
+   "zmin": 0.3906940221786499,
+   "zmax": 3.7179582118988037,
+   "n": 4884
+  },
+  {
+   "y": 5.125,
+   "xmax": 1.304650068283081,
+   "zmin": 0.3906940221786499,
+   "zmax": 4.160887718200684,
+   "n": 1506
+  },
+  {
+   "y": 5.375,
+   "xmax": 1.304650068283081,
+   "zmin": 0.275631308555603,
+   "zmax": 3.8398056030273438,
+   "n": 684
+  },
+  {
+   "y": 5.625,
+   "xmax": 1.3046499490737915,
+   "zmin": 0.052789345383644104,
+   "zmax": 4.077267646789551,
+   "n": 3587
+  },
+  {
+   "y": 5.875,
+   "xmax": 1.2912802696228027,
+   "zmin": 0.9575751423835754,
+   "zmax": 3.8841285705566406,
+   "n": 3061
+  },
+  {
+   "y": 6.125,
+   "xmax": 1.3042302131652832,
+   "zmin": 0.2756309509277344,
+   "zmax": 3.7179582118988037,
+   "n": 1653
+  },
+  {
+   "y": 6.375,
+   "xmax": 1.3046501874923706,
+   "zmin": 0.2756308913230896,
+   "zmax": 3.8398184776306152,
+   "n": 915
+  },
+  {
+   "y": 6.625,
+   "xmax": 1.304650068283081,
+   "zmin": 0.2846658229827881,
+   "zmax": 2.9554953575134277,
+   "n": 4236
+  },
+  {
+   "y": 6.875,
+   "xmax": 1.304650068283081,
+   "zmin": 0.5201778411865234,
+   "zmax": 4.077266693115234,
+   "n": 5608
+  },
+  {
+   "y": 7.125,
+   "xmax": 1.3046501874923706,
+   "zmin": 0.5370825529098511,
+   "zmax": 4.070776462554932,
+   "n": 6555
+  },
+  {
+   "y": 7.375,
+   "xmax": 1.3270000219345093,
+   "zmin": 0.3811897039413452,
+   "zmax": 4.063145637512207,
+   "n": 20300
+  },
+  {
+   "y": 7.625,
+   "xmax": 1.3028899431228638,
+   "zmin": 0.4055870771408081,
+   "zmax": 4.035305500030518,
+   "n": 11048
+  },
+  {
+   "y": 7.875,
+   "xmax": 1.0358099937438965,
+   "zmin": 0.4751250743865967,
+   "zmax": 3.227748155593872,
+   "n": 19650
+  }
+ ],
+ "lights": [
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.0,
+    7.78809,
+    0.638908
+   ],
+   "pic": "Luz placa_z.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.05174,
+    7.6449,
+    3.91917
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.05174,
+    7.6449,
+    3.91917
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.08331,
+    7.7471,
+    0.553865
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.08331,
+    7.7471,
+    0.553865
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.0341,
+    -5.90747,
+    0.82135
+   ],
+   "pic": "led direito.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.0541,
+    -5.88747,
+    0.82135
+   ],
+   "pic": "led esquerdo.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.12132,
+    -5.7752,
+    0.93038
+   ],
+   "pic": "farol.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.12132,
+    -5.7752,
+    0.93135
+   ],
+   "pic": "farol.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.0041,
+    -5.88367,
+    0.85038
+   ],
+   "pic": "farol.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.0061,
+    -5.88367,
+    0.85038
+   ],
+   "pic": "farol.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.30127,
+    -0.81589,
+    0.710846
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.30127,
+    -0.81589,
+    0.710846
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.30213,
+    1.67279,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.30213,
+    1.67279,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.30213,
+    4.1381,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.30213,
+    4.1381,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.30213,
+    6.92895,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.30213,
+    6.92895,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.28497,
+    -4.0069,
+    0.710846
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.28497,
+    -4.0069,
+    0.710846
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.25,
+    -0.81589,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.25,
+    -0.81589,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.25,
+    1.67279,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.25,
+    1.67279,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.25,
+    4.1381,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.25,
+    4.1381,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.25,
+    6.92895,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.25,
+    6.92895,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.25,
+    -4.0069,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.25,
+    -4.0069,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.18283,
+    7.68024,
+    1.05189
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.18283,
+    7.68024,
+    1.05189
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.15232,
+    7.69604,
+    1.02212
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.15232,
+    7.69604,
+    1.02212
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.12451,
+    7.70915,
+    1.00519
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.12451,
+    7.70915,
+    1.00519
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.09138,
+    7.72374,
+    0.981935
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.09138,
+    7.72374,
+    0.981935
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.06554,
+    7.73027,
+    0.967654
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.06554,
+    7.73027,
+    0.967654
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.03711,
+    7.73314,
+    0.953659
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.03711,
+    7.73314,
+    0.953659
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.01338,
+    7.74983,
+    0.938653
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.01338,
+    7.74983,
+    0.938653
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.00552,
+    7.74024,
+    0.938653
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.00552,
+    7.74024,
+    0.938653
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.989367,
+    7.74024,
+    0.921605
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.989367,
+    7.74024,
+    0.921605
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.970525,
+    7.74024,
+    0.909043
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.970525,
+    7.74024,
+    0.909043
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.937326,
+    7.74024,
+    0.918016
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.937326,
+    7.74024,
+    0.918016
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.912203,
+    7.74316,
+    0.936858
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.912203,
+    7.74316,
+    0.936858
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.936762,
+    7.74316,
+    0.968115
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.974717,
+    7.74316,
+    1.00161
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.974717,
+    7.74316,
+    1.00161
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.993021,
+    7.74316,
+    1.01776
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.993021,
+    7.74316,
+    1.01776
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.02015,
+    7.74316,
+    1.03455
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.02015,
+    7.74316,
+    1.03455
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.03954,
+    7.74316,
+    1.05135
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.03954,
+    7.74316,
+    1.05135
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.06021,
+    7.74316,
+    1.06944
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.06021,
+    7.74316,
+    1.06944
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.077,
+    7.74316,
+    1.08236
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.077,
+    7.74316,
+    1.08236
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.09639,
+    7.74316,
+    1.09528
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.09639,
+    7.74316,
+    1.09528
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.1106,
+    7.74316,
+    1.11078
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.1106,
+    7.74316,
+    1.11078
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.1261,
+    7.74316,
+    1.125
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.1261,
+    7.69632,
+    1.125
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.17649,
+    7.69632,
+    1.27358
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.17649,
+    7.69632,
+    1.27358
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.16032,
+    7.71607,
+    1.17219
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.256056,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.192276,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.13168,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.072795,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.009015,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.05158,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.117376,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.181156,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.257654,
+    7.65983,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.193874,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.133278,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.074393,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    0.010613,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.049982,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.115779,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.179559,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -0.241752,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.6,
+    7.62988,
+    0.06
+   ],
+   "pic": "refletor 2.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.6,
+    7.62988,
+    0.06
+   ],
+   "pic": "refletor 2.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.17132,
+    7.69632,
+    1.30588
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.17132,
+    7.69632,
+    1.30588
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.17262,
+    7.69632,
+    1.32655
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.17262,
+    7.69632,
+    1.32655
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    1.17649,
+    7.69632,
+    1.24257
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "low_beam",
+   "pos": [
+    -1.17649,
+    7.69632,
+    1.24257
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "high_beam",
+   "pos": [
+    1.14392,
+    -5.85462,
+    0.509246
+   ],
+   "pic": "lanterna re.png"
+  },
+  {
+   "kind": "high_beam",
+   "pos": [
+    -1.16321,
+    -5.85462,
+    0.509246
+   ],
+   "pic": "lanterna re.png"
+  },
+  {
+   "kind": "high_beam",
+   "pos": [
+    1.14952,
+    -5.80493,
+    0.214784
+   ],
+   "pic": "refletor 4.png"
+  },
+  {
+   "kind": "high_beam",
+   "pos": [
+    -1.17299,
+    -5.80493,
+    0.214784
+   ],
+   "pic": "refletor 4.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.27861
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.27861
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.17363
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.17363
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.14121
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.16885,
+    7.70668,
+    1.0902
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.13013,
+    7.73005,
+    1.06543
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.05579,
+    7.73005,
+    1.00981
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.24378,
+    7.65625,
+    1.27861
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.24378,
+    7.66865,
+    1.27861
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.24378,
+    7.65625,
+    1.17363
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.24378,
+    7.65625,
+    1.17363
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.24378,
+    7.62988,
+    1.14121
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.16885,
+    7.70668,
+    1.0902
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.13013,
+    7.73005,
+    1.06543
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.05579,
+    7.73005,
+    1.00981
+   ],
+   "pic": "lanterna re 2.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    1.6,
+    7.62988,
+    0.06
+   ],
+   "pic": "refletor 3.png"
+  },
+  {
+   "kind": "reverse",
+   "pos": [
+    -1.6,
+    7.62988,
+    0.06
+   ],
+   "pic": "refletor 3.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.30127,
+    -0.81589,
+    0.710846
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.30127,
+    -0.81589,
+    0.710846
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.30213,
+    1.67279,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.30213,
+    1.67279,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.30213,
+    4.1381,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.30213,
+    4.1381,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.30213,
+    6.92895,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.30213,
+    6.92895,
+    0.708638
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.28497,
+    -4.0069,
+    0.710846
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.28497,
+    -4.0069,
+    0.710846
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.24378,
+    7.65625,
+    1.27861
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.24378,
+    7.66865,
+    1.27861
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.24378,
+    7.65625,
+    1.17363
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.24378,
+    7.65625,
+    1.17363
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.24378,
+    7.62988,
+    1.14121
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.16885,
+    7.70668,
+    1.0902
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.13013,
+    7.73005,
+    1.06543
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.05579,
+    7.73005,
+    1.00981
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.24378,
+    7.65625,
+    1.21363
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.27861
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.24378,
+    7.66865,
+    1.27861
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.17363
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.17363
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.24378,
+    7.62988,
+    1.14121
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.16885,
+    7.70668,
+    1.0902
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.13013,
+    7.73005,
+    1.06543
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.05579,
+    7.73005,
+    1.00981
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.0341,
+    -5.90667,
+    0.82135
+   ],
+   "pic": "seta direita.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.0341,
+    -5.90667,
+    0.82038
+   ],
+   "pic": "seta esquerda.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.25,
+    -5.74503,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.24378,
+    7.65625,
+    1.18363
+   ],
+   "pic": "seta.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.25,
+    4.1381,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.25,
+    6.92895,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.25,
+    6.92895,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.25,
+    -4.0069,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.25,
+    -4.0069,
+    0.03
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "left_blinker",
+   "pos": [
+    1.6,
+    -5.90667,
+    0.06
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "right_blinker",
+   "pos": [
+    -1.6,
+    -5.90667,
+    0.06
+   ],
+   "pic": "refletor.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.18283,
+    7.68024,
+    1.05189
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.18283,
+    7.68024,
+    1.05189
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.15232,
+    7.69604,
+    1.02212
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.15232,
+    7.69604,
+    1.02212
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.12451,
+    7.70915,
+    1.00519
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.12451,
+    7.70915,
+    1.00519
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.09138,
+    7.72374,
+    0.981935
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.09138,
+    7.72374,
+    0.981935
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.06554,
+    7.73027,
+    0.967654
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.06554,
+    7.73027,
+    0.967654
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.03711,
+    7.73314,
+    0.953659
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.03711,
+    7.73314,
+    0.953659
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.01338,
+    7.74983,
+    0.938653
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.01338,
+    7.74983,
+    0.938653
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.00552,
+    7.74024,
+    0.938653
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.00552,
+    7.74024,
+    0.938653
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.989367,
+    7.74024,
+    0.921605
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.989367,
+    7.74024,
+    0.921605
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.970525,
+    7.74024,
+    0.909043
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.970525,
+    7.74024,
+    0.909043
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.937326,
+    7.74024,
+    0.918016
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.937326,
+    7.74024,
+    0.918016
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.912203,
+    7.74316,
+    0.936858
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.912203,
+    7.74316,
+    0.936858
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.936762,
+    7.74316,
+    0.968115
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.974717,
+    7.74316,
+    1.00161
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.974717,
+    7.74316,
+    1.00161
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.993021,
+    7.74316,
+    1.01776
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.993021,
+    7.74316,
+    1.01776
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.02015,
+    7.74316,
+    1.03455
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.02015,
+    7.74316,
+    1.03455
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.03954,
+    7.74316,
+    1.05135
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.03954,
+    7.74316,
+    1.05135
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.06021,
+    7.74316,
+    1.06944
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.06021,
+    7.74316,
+    1.06944
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.077,
+    7.74316,
+    1.08236
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.077,
+    7.74316,
+    1.08236
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.09639,
+    7.74316,
+    1.09528
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.09639,
+    7.74316,
+    1.09528
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.1106,
+    7.74316,
+    1.11078
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.1106,
+    7.74316,
+    1.11078
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.1261,
+    7.74316,
+    1.125
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.1261,
+    7.69632,
+    1.125
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.17649,
+    7.69632,
+    1.27358
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.17649,
+    7.69632,
+    1.27358
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.16032,
+    7.71607,
+    1.17219
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.256056,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.192276,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.13168,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.072795,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.009015,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.05158,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.117376,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.181156,
+    7.80501,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.257654,
+    7.65983,
+    2.43999
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.193874,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.133278,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.074393,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    0.010613,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.049982,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.115779,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.179559,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -0.241752,
+    7.65983,
+    3.97256
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.6,
+    7.62988,
+    0.06
+   ],
+   "pic": "refletor 2.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.6,
+    7.62988,
+    0.06
+   ],
+   "pic": "refletor 2.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.17132,
+    7.69632,
+    1.30588
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.17132,
+    7.69632,
+    1.30588
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.17262,
+    7.69632,
+    1.32655
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.17262,
+    7.69632,
+    1.32655
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    1.17649,
+    7.69632,
+    1.24257
+   ],
+   "pic": "Z_Led_Freio.png"
+  },
+  {
+   "kind": "brake",
+   "pos": [
+    -1.17649,
+    7.69632,
+    1.24257
+   ],
+   "pic": "Z_Led_Freio.png"
+  }
+ ],
+ "bbox": [
+  [
+   -1.5131200551986694,
+   -6.299398899078369,
+   0.05226130783557892
+  ],
+  [
+   1.5006500482559204,
+   7.802540302276611,
+   4.160891532897949
+  ]
+ ]
+}

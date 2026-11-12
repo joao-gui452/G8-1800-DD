@@ -1,0 +1,65 @@
+{
+ "g8dd_lamp_highbeam_crome_farol": {
+  "off": "g8dd_lamp_highbeam_crome_farol",
+  "on": "g8dd_lamp_highbeam_crome_farol_on",
+  "simpleFunction": "highbeam"
+ },
+ "g8dd_lamp_highbeam_foco": {
+  "off": "g8dd_lamp_highbeam_foco",
+  "on": "g8dd_lamp_highbeam_foco_on",
+  "simpleFunction": "highbeam"
+ },
+ "g8dd_lamp_lowbeam_crome_farol": {
+  "off": "g8dd_lamp_lowbeam_crome_farol",
+  "on": "g8dd_lamp_lowbeam_crome_farol_on",
+  "simpleFunction": "lowhighbeam"
+ },
+ "g8dd_lamp_lowbeam_foco": {
+  "off": "g8dd_lamp_lowbeam_foco",
+  "on": "g8dd_lamp_lowbeam_foco_on",
+  "simpleFunction": "lowhighbeam"
+ },
+ "g8dd_lamp_marker_foco": {
+  "off": "g8dd_lamp_marker_foco",
+  "on": "g8dd_lamp_marker_foco_on",
+  "simpleFunction": "lowhighbeam"
+ },
+ "g8dd_lamp_signal_L_lanterna": {
+  "off": "g8dd_lamp_signal_L_lanterna",
+  "on": "g8dd_lamp_signal_L_lanterna_on",
+  "simpleFunction": "signal_L"
+ },
+ "g8dd_lamp_signal_R_lanterna": {
+  "off": "g8dd_lamp_signal_R_lanterna",
+  "on": "g8dd_lamp_signal_R_lanterna_on",
+  "simpleFunction": "signal_R"
+ },
+ "g8dd_lamp_tail_foco": {
+  "off": "g8dd_lamp_tail_foco",
+  "on": "g8dd_lamp_tail_foco_on",
+  "simpleFunction": "lowhighbeam"
+ },
+ "g8dd_lamp_tail_lanterna": {
+  "off": "g8dd_lamp_tail_lanterna",
+  "on": "g8dd_lamp_tail_lanterna_on",
+  "simpleFunction": "lowhighbeam"
+ },
+ "g8dd_lamp_tailbrake_foco": {
+  "off": "g8dd_lamp_tailbrake_foco",
+  "on": "g8dd_lamp_tailbrake_foco_on",
+  "simpleFunction": {
+   "lowhighbeam": 0.4,
+   "brakelights": 0.6
+  },
+  "on_intense": "g8dd_lamp_tailbrake_foco_on_intense"
+ },
+ "g8dd_lamp_tailbrake_lanterna": {
+  "off": "g8dd_lamp_tailbrake_lanterna",
+  "on": "g8dd_lamp_tailbrake_lanterna_on",
+  "simpleFunction": {
+   "lowhighbeam": 0.4,
+   "brakelights": 0.6
+  },
+  "on_intense": "g8dd_lamp_tailbrake_lanterna_on_intense"
+ }
+}

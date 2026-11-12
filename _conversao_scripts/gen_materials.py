@@ -1,0 +1,119 @@
+"""Write main.materials.json / skin.materials.json from the mesh metadata and list opacity-map jobs."""
+import sys, os, json, re
+
+meta_path, veh_dir, veh, jobs_out = sys.argv[1:5]
+meta = json.load(open(meta_path, encoding="utf-8"))
+P = "g8dd"
+TEXP = "/vehicles/%s/textures/" % veh
+tex_dir = os.path.join(veh_dir, "textures")
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "_", os.path.splitext(s)[0].lower()).strip("_")
+
+
+jobs = []
+
+
+def opacity_map(color_png):
+    """color_png = file name inside textures/. Returns published path of its opacity map."""
+    dst = color_png.replace(".color.png", "_o.data.png")
+    jobs.append([os.path.join(tex_dir, color_png), os.path.join(tex_dir, dst)])
+    return TEXP + dst
+
+
+METAL = {"crome": (1.0, 0.12), "crome_farol": (1.0, 0.1), "crome_fosco": (1.0, 0.35), "brushed_metal": (1.0, 0.3),
+         "aro_f": (0.85, 0.3), "aro_t": (0.85, 0.3), "calotas": (0.9, 0.25)}
+ROUGH = {"pirelli_fr01": 0.85, "black_piano": 0.15, "tecido_03": 0.9, "cortinas": 0.9, "piso": 0.7,
+         "piso_int": 0.7, "painel_plastico": 0.55, "plastico": 0.6}
+
+# lamp: (electric/function, emissive tint, nits) ; tailbrake gets an extra intense layer for the brakes
+LAMP = {"lowbeam": ("lowhighbeam", [1, 1, 1], 2500), "highbeam": ("highbeam", [1, 1, 1], 4000),
+        "tail": ("lowhighbeam", [1, 0.08, 0.04], 400), "tailbrake": (None, [1, 0.08, 0.04], 400),
+        "signal_L": ("signal_L", [1, 0.5, 0.03], 1500), "signal_R": ("signal_R", [1, 0.5, 0.03], 1500),
+        "reverse": ("reverse", [1, 1, 1], 1500), "marker": ("lowhighbeam", [1, 0.6, 0.1], 300)}
+
+
+def stage0(**kw):
+    return {k: v for k, v in kw.items() if v is not None}
+
+
+def material(name, st, **extra):
+    m = {"name": name, "mapTo": name, "class": "Material", "Stages": [st, {}, {}, {}],
+         "dynamicCubemap": True, "materialTag0": "beamng", "materialTag1": "vehicle", "version": 1.5}
+    m.update(extra)
+    return m
+
+
+def apply_mode(m, mode, color_png, two_sided=False):
+    if mode == "alpha":
+        m["Stages"][0]["opacityMap"] = opacity_map(color_png)
+        m.update({"alphaTest": True, "alphaRef": 100})
+        two_sided = True
+    elif mode == "glass":
+        m["Stages"][0]["opacityMap"] = opacity_map(color_png)
+        m.update({"translucent": True, "translucentBlendOp": "PreMulAlpha", "translucentRecvShadows": True,
+                  "castShadows": False})
+        two_sided = True
+    if two_sided:
+        m["doubleSided"] = True
+    return m
+
+
+main, skins, glow = {}, {}, {}
+for name, d in sorted(meta["materials"].items()):
+    kind, mode = d["kind"], d.get("mode", "opaque")
+    if kind == "color":
+        main[name] = material(name, stage0(baseColorFactor=d["color"] + [1], roughnessFactor=0.6, metallicFactor=0))
+        continue
+    if kind == "paint":
+        png = "skin_" + slug(meta["default_skin"]) + ".color.png"
+        st = stage0(baseColorMap=TEXP + png, roughnessFactor=0.25 if mode == "opaque" else 0.05,
+                    metallicFactor=0.0 if mode == "opaque" else 1.0, clearCoatFactor=1 if mode == "opaque" else None)
+        main[name] = apply_mode(material(name, st), mode, png)
+        for f, spng in meta["skins"].items():
+            skin = slug(f)
+            sn = "%s.skin.%s" % (name, skin)
+            st = dict(st, baseColorMap=TEXP + spng)
+            skins[sn] = apply_mode(material(sn, st), mode, spng)
+        continue
+    png = meta["textures"][d["tex"]]
+    s = slug(d["tex"])
+    metal, rough = METAL.get(s, (0.0, ROUGH.get(s, 0.65)))
+    if kind == "emissive":
+        st = stage0(baseColorMap=TEXP + png, emissiveMap=TEXP + png, emissiveFactor=[1, 1, 1],
+                    emissiveIntensityNits=60, roughnessFactor=0.4, metallicFactor=0)
+        main[name] = apply_mode(material(name, st), mode, png)
+        continue
+    if kind == "lamp":
+        func, tint, nits = LAMP[d["lamp"]]
+        base = stage0(baseColorMap=TEXP + png, roughnessFactor=0.1, metallicFactor=metal)
+        main[name] = apply_mode(material(name, dict(base)), mode, png, True)
+        emap = TEXP + meta["textures"].get("focoN.png", png) if s == "foco" else TEXP + png
+        on = dict(base, emissiveMap=emap, emissiveFactor=tint, emissiveIntensityNits=nits)
+        main[name + "_on"] = apply_mode(material(name + "_on", on), mode, png, True)
+        g = {"off": name, "on": name + "_on"}
+        if d["lamp"] == "tailbrake":
+            main[name + "_on_intense"] = apply_mode(
+                material(name + "_on_intense", dict(on, emissiveIntensityNits=2000)), mode, png, True)
+            g.update({"simpleFunction": {"lowhighbeam": 0.4, "brakelights": 0.6}, "on_intense": name + "_on_intense"})
+        else:
+            g["simpleFunction"] = func
+        glow[name] = g
+        continue
+    if mode == "glass":
+        metal, rough = 1.0, 0.05
+    st = stage0(baseColorMap=TEXP + png, roughnessFactor=rough, metallicFactor=metal)
+    main[name] = apply_mode(material(name, st), mode, png, d.get("twosided", False))
+
+# dedupe opacity jobs
+seen, uj = set(), []
+for j in jobs:
+    if j[1] not in seen:
+        seen.add(j[1])
+        uj.append(j)
+json.dump(main, open(os.path.join(veh_dir, "main.materials.json"), "w", encoding="utf-8"), indent=2)
+json.dump(skins, open(os.path.join(veh_dir, "skin.materials.json"), "w", encoding="utf-8"), indent=2)
+json.dump(uj, open(jobs_out, "w", encoding="utf-8"), indent=1)
+json.dump(glow, open(jobs_out.replace(".json", "_glow.json"), "w", encoding="utf-8"), indent=1)
+print("materials", len(main), "skins", len(skins), "opacity jobs", len(uj), "glow", len(glow))

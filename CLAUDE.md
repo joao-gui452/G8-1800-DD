@@ -1,0 +1,27 @@
+# G8 1800 DD: regras para o Claude Code
+
+Mod do Marcopolo Paradiso G8 1800 DD (Scania 6x2) para o BeamNG.drive. A raiz do repositório é a pasta do mod, `mods/unpacked/G8 1800 DD`. O remoto é `github.com/joao-gui452/MARCOPOLO-G8-Beamng.Drive-mod`, na branch `main`. O README explica o repo para quem chega. Este arquivo tem só as regras de trabalho.
+
+## Fluxo e git
+- Use a skill `beamng-mod` em qualquer alteração: worktree e branch `tarefa/<id>` em `C:\tmp\mt`, teste no jogo isolado e entrega por commit na branch. O usuário revisa e mescla no `main`. Ninguém commita no `main` nem faz push.
+- Sem Git LFS, de propósito (veja o `.gitattributes`). O `g8dd.dae` tem ~78 MB, e cada versão nova custa ~17 MB comprimida no histórico. Não regenere o `.dae` sem necessidade. Se ele passar de 100 MB, o GitHub recusa o push.
+- Fora do git: `marcopolo-paradiso-g8-1800-dd-scania/` (o mod original do Proton, de terceiros, fonte do `.dae`) e `_build/` (saídas do Blender). Num worktree, essas pastas só existem se forem trazidas com `--ligar`/`--incluir`.
+
+## Arquivos gerados: mude o gerador, não o arquivo
+Todos ficam em `_conversao_scripts/`. Rode da raiz, com o Python do Blender (`PY="C:/Program Files/Blender Foundation/Blender 4.5/4.5/python/bin/python.exe"`; o `python` do sistema é um atalho da Store):
+
+| Saída em `vehicles/g8_1800dd/` | Comando |
+|---|---|
+| `g8dd.jbeam`, `g8dd_suspension.jbeam`, `g8dd_powertrain.jbeam`, `g8dd_skins.jbeam` | `"$PY" -I _conversao_scripts/gen_jbeam.py _conversao_scripts/mesh_meta.json _conversao_scripts/opacity_jobs_glow.json vehicles/g8_1800dd g8_1800dd` |
+| `main.materials.json`, `skin.materials.json` (+ `_conversao_scripts/opacity_jobs*.json`) | `"$PY" -I _conversao_scripts/gen_materials.py _conversao_scripts/mesh_meta.json vehicles/g8_1800dd g8_1800dd _conversao_scripts/opacity_jobs.json` |
+| `g8dd.dae`, `mesh_meta.json`, build `.blend` | `blender -b --factory-startup --python _conversao_scripts/build_mesh.py -- _conversao_scripts/build_cfg.json` |
+| `textures/*_o.data.png` | `blender -b --python _conversao_scripts/gen_opacity.py -- <jobs.json>` |
+
+Em 11/11/2026 o `gen_jbeam.py` e o `gen_materials.py` reproduziam byte a byte os arquivos do mod. Confira isso de novo antes de mexer: se não reproduzirem mais, alguém editou à mão.
+
+## Caminhos quebrados
+- `build_cfg.json` tem caminhos absolutos. Os de `model`, `tex_dir`, `skin_dir` e `lights_script` apontam para o mod original, e `veh_dir` aponta para o **mod real**. Já `alpha_json`, `meta_out` e `blend_out` apontam para a scratchpad de uma sessão antiga, que não existe mais. Antes de rodar o `build_mesh.py`, faça uma cópia do cfg com `veh_dir` no worktree, `alpha_json` = `_conversao_scripts/tex_alpha.json`, `meta_out` = `_conversao_scripts/mesh_meta.json` e `blend_out` em `_build/`.
+- O `.blend` de build da conversão original se perdeu junto com a scratchpad. Para editar a malha, gere de novo pelo `build_mesh.py`.
+
+## Verificação
+`jbeam_check.py` da skill, `_conversao_scripts/physcheck.py vehicles/g8_1800dd g8_1800dd` (estabilidade a 2000 Hz) e `selfcol_check.py vehicles/g8_1800dd`. No jogo, os testes da skill. Mudança no jbeam vale para todas as configs.

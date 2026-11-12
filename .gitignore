@@ -1,0 +1,18 @@
+# O que entra no git: o mod (vehicles/), o pipeline de conversão (_conversao_scripts/) e a documentação.
+# O mod original do Proton Bus Simulator (fonte de terceiros, ~70 MB) fica só no disco.
+# Sem "/" no fim de propósito: assim os padrões também pegam as junctions que as
+# cópias de trabalho (C:\tmp\mt) criam para as pastas grandes de leitura.
+
+/marcopolo-paradiso-g8-1800-dd-scania
+/_build
+
+# Lixo de execução
+__pycache__
+*.pyc
+*.blend1
+*.cdae
+*.mt_tmp
+*.conflito
+*.orig
+Thumbs.db
+desktop.ini

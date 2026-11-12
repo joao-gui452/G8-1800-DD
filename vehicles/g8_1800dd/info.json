@@ -1,0 +1,21 @@
+{
+  "Author": "Possato Jr, DOIDIN MODS, LC3D Mods, EdsonV12 (modelo PBSU) / conversao BeamNG",
+  "Body Style": "Bus",
+  "Brand": "Marcopolo",
+  "Country": "Brazil",
+  "Derby Class": "Heavy Truck",
+  "Description": "Marcopolo Paradiso G8 1800 DD sobre chassi Scania 6x2, convertido do Proton Bus Simulator.",
+  "Name": "Paradiso G8 1800 DD",
+  "Type": "Truck",
+  "InsuranceClass": "commercial",
+  "Region": "southAmerica",
+  "Commercial Class": "Coach",
+  "Years": {
+    "min": 2021,
+    "max": 2026
+  },
+  "default_pc": "princesa",
+  "paints": {},
+  "multiPaintSetups": [],
+  "libraryPaints": ["white"]
+}
