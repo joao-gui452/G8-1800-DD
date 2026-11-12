@@ -435,15 +435,16 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/glass.color.png",
-        "roughnessFactor": 0.05,
+        "roughnessFactor": 0.06,
         "metallicFactor": 1.0,
-        "opacityMap": "/vehicles/g8_1800dd/textures/glass_o.data.png"
+        "opacityMap": "/vehicles/g8_1800dd/textures/glass_o.data.png",
+        "pixelSpecular": true
       },
       {},
       {},
       {}
     ],
-    "dynamicCubemap": true,
+    "dynamicCubemap": false,
     "materialTag0": "beamng",
     "materialTag1": "vehicle",
     "version": 1.5,
@@ -451,6 +452,8 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
+    "cubemap": "global_cubemap_metalblurred",
+    "alphaRef": 0,
     "doubleSided": true
   },
   "g8dd_instrumental_scania_euro_6": {
@@ -470,7 +473,8 @@
     "dynamicCubemap": true,
     "materialTag0": "beamng",
     "materialTag1": "vehicle",
-    "version": 1.5
+    "version": 1.5,
+    "doubleSided": true
   },
   "g8dd_instrumental_scania_euro_6_on": {
     "name": "g8dd_instrumental_scania_euro_6_on",
@@ -1374,15 +1378,16 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241402.color.png",
-        "roughnessFactor": 0.05,
+        "roughnessFactor": 0.06,
         "metallicFactor": 1.0,
-        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241402_o.data.png"
+        "opacityMap": "/vehicles/g8_1800dd/textures/skin_princesa_0241402_o.data.png",
+        "pixelSpecular": true
       },
       {},
       {},
       {}
     ],
-    "dynamicCubemap": true,
+    "dynamicCubemap": false,
     "materialTag0": "beamng",
     "materialTag1": "vehicle",
     "version": 1.5,
@@ -1390,6 +1395,8 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
+    "cubemap": "global_cubemap_metalblurred",
+    "alphaRef": 0,
     "doubleSided": true
   },
   "g8dd_pecas": {

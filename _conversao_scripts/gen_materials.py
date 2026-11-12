@@ -28,6 +28,8 @@ ROUGH = {"pirelli_fr01": 0.85, "black_piano": 0.15, "tecido_03": 0.9, "cortinas"
          "piso_int": 0.7, "painel_plastico": 0.55, "plastico": 0.6}
 
 # lamp: (electric/function, emissive tint, nits) ; tailbrake gets an extra intense layer for the brakes
+# cabin parts whose PBSU faces point away from the driver (seen as holes in the cab)
+TWO_SIDED = {"instrumental_scania_euro_6"}
 LAMP = {"lowbeam": ("lowhighbeam", [1, 1, 1], 2500), "highbeam": ("highbeam", [1, 1, 1], 4000),
         "tail": ("lowhighbeam", [1, 0.08, 0.04], 400), "tailbrake": (None, [1, 0.08, 0.04], 400),
         "signal_L": ("signal_L", [1, 0.5, 0.03], 1500), "signal_R": ("signal_R", [1, 0.5, 0.03], 1500),
@@ -52,8 +54,13 @@ def apply_mode(m, mode, color_png, two_sided=False):
         two_sided = True
     elif mode == "glass":
         m["Stages"][0]["opacityMap"] = opacity_map(color_png)
+        # Glass: the camera sits inside the bus, and the dynamic cubemap captured there sprinkled the
+        # reflections with black dots ("vidro com chuva", 11/2026). A static blurred cubemap keeps a clean
+        # reflection from both sides. The doubled PBSU glass layers are removed by fix_vidros_dae.py.
+        m["Stages"][0].update({"metallicFactor": 1.0, "roughnessFactor": 0.06, "pixelSpecular": True})
         m.update({"translucent": True, "translucentBlendOp": "PreMulAlpha", "translucentRecvShadows": True,
-                  "castShadows": False})
+                  "castShadows": False, "dynamicCubemap": False, "cubemap": "global_cubemap_metalblurred",
+                  "alphaRef": 0})
         two_sided = True
     if two_sided:
         m["doubleSided"] = True
@@ -104,7 +111,7 @@ for name, d in sorted(meta["materials"].items()):
     if mode == "glass":
         metal, rough = 1.0, 0.05
     st = stage0(baseColorMap=TEXP + png, roughnessFactor=rough, metallicFactor=metal)
-    main[name] = apply_mode(material(name, st), mode, png, d.get("twosided", False))
+    main[name] = apply_mode(material(name, st), mode, png, d.get("twosided", False) or s in TWO_SIDED)
 
 # dedupe opacity jobs
 seen, uj = set(), []
