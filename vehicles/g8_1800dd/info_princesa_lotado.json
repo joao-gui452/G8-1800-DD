@@ -1,0 +1,15 @@
+{
+  "Configuration": "Princesa 6x2 Automatico (lotado)",
+  "Description": "Scania 6x2 com passageiros e bagagem: 21,5 t no total.",
+  "Drivetrain": "RWD",
+  "Fuel Type": "Diesel",
+  "Induction Type": "Turbo",
+  "Transmission": "Automatic",
+  "Power": 450,
+  "Torque": 2350,
+  "Weight": 21500,
+  "Value": 950000,
+  "Top Speed": 33.3,
+  "Config Type": "Factory",
+  "Population": 0
+}
