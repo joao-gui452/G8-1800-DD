@@ -477,7 +477,7 @@
     ],
     "powertrain": [
         ["type", "name", "inputName", "inputIndex"],
-        ["differential", "differential_R", "driveshaft", 1, {"diffType": ["open", "locked"], "lockTorque": 1500000, "gearRatio": 4.88, "uiName": "Diferencial traseiro", "defaultVirtualInertia": 4, "friction": 20, "dynamicFriction": 0.008, "torqueLossCoef": 0.03}],
+        ["differential", "differential_R", "driveshaft", 1, {"diffType": ["open", "locked"], "lockTorque": 1500000, "gearRatio": 2.92, "uiName": "Diferencial traseiro", "defaultVirtualInertia": 4, "friction": 20, "dynamicFriction": 0.008, "torqueLossCoef": 0.03}],
         ["differential", "differential_RL", "differential_R", 1, {"diffType": "dually", "gearRatio": 1, "lockTorque": 2000000, "friction": 16, "dynamicFriction": 0.027, "uiName": "Rodado duplo esquerdo", "defaultVirtualInertia": 2}],
         ["differential", "differential_RR", "differential_R", 2, {"diffType": "dually", "gearRatio": 1, "lockTorque": 2000000, "friction": 16, "dynamicFriction": 0.027, "uiName": "Rodado duplo direito", "defaultVirtualInertia": 2}],
         ["shaft", "wheelaxle_RL1", "differential_RL", 1, {"connectedWheel": "RL1", "uiName": "Semi-eixo RL1", "friction": 1}],

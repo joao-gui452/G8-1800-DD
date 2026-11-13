@@ -1,0 +1,23 @@
+{
+  "fileversion": 2,
+  "actions": {
+    "g8dd_retarder_up": {
+      "order": 1.1,
+      "onChange": "controller.getControllerSafe('retarderControl').retarderInput(VALUE)",
+      "title": "Retarder +",
+      "desc": "Sobe um estagio do retarder Scania (segure para subir mais)"
+    },
+    "g8dd_retarder_down": {
+      "order": 1.2,
+      "onChange": "controller.getControllerSafe('retarderControl').retarderInput(-VALUE)",
+      "title": "Retarder -",
+      "desc": "Desce um estagio do retarder Scania (segure para descer mais)"
+    },
+    "g8dd_retarder_modo": {
+      "order": 1.3,
+      "onDown": "controller.getControllerSafe('retarderControl').toggleMode()",
+      "title": "Retarder: modo auto/manual",
+      "desc": "Automatico: o pedal de freio tambem aciona o retarder. Manual: so a alavanca"
+    }
+  }
+}

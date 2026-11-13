@@ -504,7 +504,7 @@ for key, groups in (("F", {"FL": ["wheel_FL", "tire_FL", "wheelhub_FL"], "FR": [
 axle_parts["D"].sec("powertrain", ["type", "name", "inputName", "inputIndex"])
 pt = axle_parts["D"].secs["powertrain"]
 pt.add("differential", "differential_R", "driveshaft", 1,
-       {"diffType": ["open", "locked"], "lockTorque": 1500000, "gearRatio": 4.88, "uiName": "Diferencial traseiro",
+       {"diffType": ["open", "locked"], "lockTorque": 1500000, "gearRatio": 2.92, "uiName": "Diferencial traseiro",
         "defaultVirtualInertia": 4, "friction": 20, "dynamicFriction": 0.008, "torqueLossCoef": 0.03})
 pt.add("differential", "differential_RL", "differential_R", 1, {"diffType": "dually", "gearRatio": 1, "lockTorque": 2000000,
        "friction": 16, "dynamicFriction": 0.027, "uiName": "Rodado duplo esquerdo", "defaultVirtualInertia": 2})
@@ -555,57 +555,146 @@ for e, ts_ in (("en1l", ["f13l", "f12ll", "f13ll"]), ("en1r", ["f13r", "f12rr", 
 for t, ts_ in (("tra2l", ["f11l", "f10l"]), ("tra2r", ["f11r", "f10r"]), ("tra1", ["f11l", "f11r"])):
     attach(eng, t, ts_)
 
+# ---- Scania K 450 6x2 Euro 6: DC13 164 (450 cv) + Opticruise GRS895R + retarder R4100 (pesquisa 12/11/2026)
+# Curva liquida no volante (Nm), oficial de 900 a 1800 rpm (grafico Scania K-chassis HF Travel), resto estimado.
+DC13_TORQUE = [(600, 1250), (700, 1650), (800, 2050), (900, 2350), (1000, 2350), (1100, 2350), (1200, 2350),
+               (1300, 2350), (1400, 2255), (1500, 2105), (1600, 1975), (1700, 1860), (1800, 1755), (1900, 1640),
+               (2000, 1450), (2100, 1100), (2200, 600), (2300, 150)]
+ENG_FRICTION, ENG_DYN_FRICTION = 37, 0.1          # Nm e Nm/(rad/s): o jogo desconta isso da tabela
+TURBO_WG = (33, 34)                                # psi; alvo do wastegate = media = 33,5 psi
+# turbo: rpm -> (eficiencia, fator de exaustao); o torque com turbo = tabela x (1 + 0,06 x psi x eficiencia)
+TURBO_DEF = [(0, 0.17, 0.10), (250, 0.17, 0.10), (500, 0.63, 0.46), (650, 0.78, 0.77), (800, 0.84, 0.89),
+             (1000, 0.86, 0.90), (1200, 0.86, 0.90), (1400, 0.86, 0.91), (1600, 0.86, 0.92), (1800, 0.86, 0.93),
+             (2000, 0.86, 0.94), (2200, 0.86, 0.94), (2400, 0.80, 0.94)]
+# pressao do turbo medida no jogo a plena carga em regime (psi por rpm); calibrada em 12/11/2026
+TURBO_PSI_MEDIDO = [(600, 33.5), (2400, 33.5)]
+
+
+def _interp(tab, x):
+    if x <= tab[0][0]:
+        return tab[0][1]
+    for (x0, y0), (x1, y1) in zip(tab, tab[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return tab[-1][1]
+
+
+def _base_torque():
+    """Tabela 'torque' do jbeam (antes do turbo) que reproduz a curva DC13_TORQUE liquida no jogo."""
+    eff = [(r, e) for r, e, _ in TURBO_DEF]
+    rows = [["rpm", "torque"], [0, 0], [300, 450]]
+    for rpm, t in DC13_TORQUE + [(2400, 0)]:
+        fr = ENG_FRICTION + ENG_DYN_FRICTION * rpm * math.pi / 30 if t > 0 else 0
+        mult = 1 + 0.06 * _interp(TURBO_PSI_MEDIDO, rpm) * _interp(eff, rpm)
+        rows.append([rpm, round((t + fr) / mult)])
+    return rows
+
+
 eng.d["powertrain"] = [["type", "name", "inputName", "inputIndex"], ["combustionEngine", "mainEngine", "dummy", 0]]
+eng.d["variables"] = [["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
+                      ["$somMotorG8", "range", "dB", "Engine", -3, -15, 0, "Volume do motor (DC13)", "Volume do motor e do escape.", {"stepDis": 1}],
+                      ["$somEstouroG8", "range", "dB", "Engine", -4, -12, 6, "Estouro do diesel (DC13)", "Ganho dos medios e agudos (estouro da combustao).", {"stepDis": 1}]]
 eng.d["mainEngine"] = {
-    "torque": [["rpm", "torque"], [0, 0], [400, 900], [600, 1500], [800, 2050], [1000, 2350], [1300, 2350],
-               [1500, 2200], [1700, 2000], [1900, 1780], [2100, 1500], [2300, 900], [2500, 300]],
-    "idleRPM": 600, "maxRPM": 2100, "inertia": 3.5, "friction": 35, "dynamicFriction": 0.4,
-    "engineBrakeTorque": 160, "idleRPMRoughness": 60, "revLimiterType": "soft",
-    "burnEfficiency": [[0, 0.20], [0.1, 0.26], [0.3, 0.34], [0.5, 0.45], [0.8, 0.44], [1, 0.42]],
+    "torque": _base_torque(),
+    # freio-motor de escape (Scania: 242 kW a 2.400 rpm, cerca de 960 Nm); comandado pelo g8_retarder
+    "torqueCompressionBrake": [["rpm", "torque"], [0, 0], [600, 150], [1000, 330], [1400, 530], [1800, 720],
+                               [2200, 880], [2400, 960], [2700, 1000]],
+    "idleRPM": 600, "maxRPM": 2400, "revLimiterRPM": 2200, "revLimiterType": "soft", "revLimiterSmoothOvershootRPM": 60,
+    "inertia": 2.5, "friction": ENG_FRICTION, "dynamicFriction": ENG_DYN_FRICTION,
+    "engineBrakeTorque": 140, "idleRPMRoughness": 60,
+    "burnEfficiency": [[0, 0.20], [0.1, 0.25], [0.3, 0.32], [0.4, 0.46], [0.7, 0.44], [1, 0.42]],
     "energyStorage": "mainTank", "requiredEnergyType": "diesel",
-    "particulates": 0.1, "instantAfterFireCoef": 0, "sustainedAfterFireCoef": 0,
-    "thermalsEnabled": False, "maxTorqueRating": 3500, "maxOverTorqueDamage": 1500,
-    "torqueReactionNodes:": ["en1l", "en1r", "en3l"], "breakTriggerBeam": "engine", "uiName": "Motor",
+    "particulates": 0.05, "instantAfterFireCoef": 0, "sustainedAfterFireCoef": 0,
+    "thermalsEnabled": False, "maxTorqueRating": 4000, "maxOverTorqueDamage": 1500,
+    "torqueReactionNodes:": ["en1l", "en1r", "en3l"], "breakTriggerBeam": "engine", "uiName": "Scania DC13",
     "soundConfig": "soundConfig", "soundConfigExhaust": "soundConfigExhaust",
-    "starterSample": "event:>Engine>Starter>i6diesel_bus_eng", "shutOffSampleEngine": "event:>Engine>Shutoff>i6diesel_bus_eng",
-    "starterVolume": 0.76, "shutOffVolumeEngine": 0.76, "starterThrottleKillTime": 1.3,
-    "idleRPMStartRate": 2, "idleRPMStartCoef": 0.5,
+    "starterSample": "event:>Engine>Starter>i6dt_12800cc_stock_2014_01_mn_eng",
+    "starterSampleExhaust": "event:>Engine>Starter>i6dt_12800cc_stock_2014_01_mn_exh",
+    "shutOffSampleEngine": "event:>Engine>Shutoff>i6dt_12800cc_stock_2014_01_mn_eng",
+    "shutOffSampleExhaust": "event:>Engine>Shutoff>i6dt_12800cc_stock_2014_01_mn_exh",
+    "starterVolume": 0.87, "starterVolumeExhaust": 0.87, "shutOffVolumeEngine": 0.87, "shutOffVolumeExhaust": 0.87,
+    "starterThrottleKillTime": 0.8, "idleRPMStartRate": 0.7, "idleRPMStartCoef": 0.8,
+    "turbocharger": "turbocharger",
 }
-eng.d["soundConfig"] = {"sampleName": "I6D_bus_engine", "mainGain": 0, "onLoadGain": 1.0, "offLoadGain": 0.8,
-                        "maxLoadMix": 1.0, "minLoadMix": 0.0, "lowShelfGain": 0, "lowShelfFreq": 80,
-                        "highShelfGain": 4, "highShelfFreq": 4500, "eqLowGain": -3, "eqLowFreq": 250, "eqLowWidth": 0.1,
-                        "eqHighGain": -8, "eqHighFreq": 1600, "eqHighWidth": 0.1,
-                        "fundamentalFrequencyCylinderCount": 6, "eqFundamentalGain": 0}
-eng.d["soundConfigExhaust"] = {"sampleName": "I6D_semi_exhaust", "mainGain": 0, "onLoadGain": 1.0, "offLoadGain": 0.7,
-                               "maxLoadMix": 1.0, "minLoadMix": 0, "lowShelfGain": -8, "lowShelfFreq": 110,
-                               "highShelfGain": 11, "highShelfFreq": 3000, "eqLowGain": 0, "eqLowFreq": 120,
-                               "eqLowWidth": 0.1, "eqHighGain": 0, "eqHighFreq": 2400, "eqHighWidth": 0.1,
+eng.d["turbocharger"] = {
+    "hissLoopEvent": "event:>Vehicle>Forced_Induction>Turbo_04>turbo_hiss",
+    "whineLoopEvent": "event:>Vehicle>Forced_Induction>turbo_semi_01>turbo_spin",
+    "bovEnabled": False, "bovSoundVolumeCoef": 0.0, "hissVolumePerPSI": 0.02,
+    "whineVolumePer10kRPM": 0.05, "whinePitchPer10kRPM": 0.135,
+    "wastegateStart": TURBO_WG[0], "wastegateLimit": TURBO_WG[1], "maxExhaustPower": 2000,
+    "backPressureCoef": 0.000005, "frictionCoef": 20.5, "inertia": 2.5, "damageThresholdTemperature": 750,
+    "pressurePSI": [[0, 0], [15000, 0], [30000, 5], [60000, 13], [90000, 22], [120000, 37], [150000, 45],
+                    [200000, 60], [250000, 75], [300000, 90]],
+    "engineDef": [list(r) for r in TURBO_DEF],
+}
+# som: eventos FMOD gravados do 12,8 L I6 de 2014 (o mesmo do percheron), EQ e sliders do mi5 (aprovados pelo usuario)
+eng.d["soundConfig"] = {"sampleName": "i6dt_12800cc_stock_2014_01_mn_eng", "mainGain": "$somMotorG8",
+                        "onLoadGain": 1.0, "offLoadGain": 0.7, "maxLoadMix": 1.0, "minLoadMix": 0.0,
+                        "lowShelfGain": 8, "lowShelfFreq": 160, "highShelfGain": "$somEstouroG8", "highShelfFreq": 1000,
+                        "eqLowGain": 0, "eqLowFreq": 250, "eqLowWidth": 0.1, "eqHighGain": 0, "eqHighFreq": 1600,
+                        "eqHighWidth": 0.1, "fundamentalFrequencyCylinderCount": 6, "eqFundamentalGain": 0}
+eng.d["soundConfigExhaust"] = {"sampleName": "i6dt_12800cc_stock_2014_01_mn_exh", "mainGain": "$somMotorG8",
+                               "onLoadGain": 1.0, "offLoadGain": 0.35, "maxLoadMix": 1.0, "minLoadMix": 0,
+                               "lowShelfGain": 0, "lowShelfFreq": 110, "highShelfGain": 0, "highShelfFreq": 3000,
+                               "eqLowGain": 0, "eqLowFreq": 120, "eqLowWidth": 0.1, "eqHighGain": 0,
+                               "eqHighFreq": 2400, "eqHighWidth": 0.1,
                                "fundamentalFrequencyCylinderCount": 6, "eqFundamentalGain": 0}
 
-trans = Part(P + "_transmission", P + "_transmission", "Cambio automatico 6 marchas", 25000)
+# Opticruise GRS895R (12 marchas, sem conversor): embreagem + caixa manual que troca sozinha no modo Arcade.
+# gearRatios: [Re2, Re1, N, 1..12]; a re ao lado do 0 e a R1 (11,00), a da esquerda a R2 (8,91).
+GRS895R = [-8.91, -11.00, 0, 11.32, 9.16, 7.21, 5.83, 4.63, 3.75, 3.02, 2.44, 1.92, 1.56, 1.24, 1.00]
+
+
+def _per_gear(fwd, rev=0):
+    """lista por marcha no formato do manualGearbox: [R2, R1, N, 1..12]"""
+    return [rev, rev, 0] + list(fwd)
+
+
+trans = Part(P + "_transmission", P + "_transmission", "Scania Opticruise GRS895R 12 marchas + retarder", 30000)
 trans.d["powertrain"] = [["type", "name", "inputName", "inputIndex"],
-                         ["torqueConverter", "torqueConverter", "mainEngine", 1],
-                         ["automaticGearbox", "gearbox", "torqueConverter", 1],
-                         ["torsionReactor", "torsionReactorR", "gearbox", 1, {}],
+                         ["frictionClutch", "clutch", "mainEngine", 1],
+                         ["manualGearbox", "gearbox", "clutch", 1],
+                         ["differential", "transOutput", "gearbox", 1,
+                          {"diffType": "locked", "lockTorque": 50000, "friction": 0.44, "dynamicFriction": 0.00048,
+                           "torqueLossCoef": 0.012, "uiName": "Saida do cambio", "defaultVirtualInertia": 0.1}],
+                         ["hydrodynamicRetarder", "retarder", "transOutput", 2],
+                         ["torsionReactor", "torsionReactorR", "transOutput", 1, {}],
                          ["shaft", "driveshaft", "torsionReactorR", 1, {"uiName": "Cardan", "electricsName": "driveshaft", "friction": 1}]]
 trans.d["torsionReactorR"] = {"torqueReactionNodes:": ["en1l", "en1r", "en3l"]}
-trans.d["torqueConverter"] = {"uiName": "Conversor de torque", "converterDiameter": 0.46, "converterStiffness": 11,
-                              "couplingAVRatio": 0.85, "stallTorqueRatio": 2.2, "lockupClutchTorque": 3500,
-                              "additionalEngineInertia": 1.4}
-trans.d["gearbox"] = {"uiName": "Cambio", "gearRatios": [-4.18, 0, 3.36, 1.91, 1.42, 1.0, 0.72, 0.62],
-                      "friction": 5, "dynamicFriction": 0.005, "torqueLossCoef": 0.016, "parkLockTorque": 60000,
-                      "oneWayViscousCoef": 100, "gearboxNode:": ["tra1"],
-                      "gearWhineCoefsInput": [0.64, 0, 0.64, 0.62, 0.60, 0.58, 0.56, 0.54],
-                      "gearWhineCoefsOutput": [0, 0, 0.64, 0.66, 0.68, 0.70, 0.72, 0.74],
-                      "gearWhineInputEvent": "event:>Vehicle>Transmission>bus_01>transaxle_in",
-                      "gearWhineOutputEvent": "event:>Vehicle>Transmission>bus_01>transaxle_out"}
-trans.d["vehicleController"] = {"automaticModes": "PRNDM", "useSmartAggressionCalculation": False,
-                                "calculateOptimalLoadShiftPoints": False, "transmissionGearChangeDelay": 1,
-                                "gearboxDecisionSmoothingDown": 2, "gearboxDecisionSmoothingUp": 2,
-                                "throttleCoefWhileShifting": 1, "highShiftUpRPM": 1800, "highShiftDownRPM": 1200,
-                                "lowShiftUpRPM": 1300, "lowShiftDownRPM": 800,
-                                "torqueConverterLockupRPM": 900, "torqueConverterLockupMinGear": 2,
-                                "partialLockupTipInThreshold": 1.0}
+trans.d["clutch"] = {"uiName": "Embreagem", "additionalEngineInertia": 2.0, "clutchMass": 18,
+                     "clutchFreePlay": 0.2, "lockSpringCoef": 0.8, "lockDampRatio": 0.05}
+trans.d["gearbox"] = {"uiName": "Opticruise", "gearRatios": GRS895R,
+                      "friction": 5.9, "dynamicFriction": 0.00582, "torqueLossCoef": 0.014, "gearboxNode:": ["tra1"],
+                      "gearWhineCoefsInput": _per_gear([0.20, 0.20, 0.19, 0.19, 0.18, 0.18, 0.17, 0.17, 0.16, 0.16, 0.15, 0.15], 0.45),
+                      "gearWhineCoefsOutput": _per_gear([0.60, 0.55, 0.50, 0.45, 0.42, 0.40, 0.38, 0.36, 0.34, 0.32, 0.30, 0.30]),
+                      "gearWhineInputEvent": "event:>Vehicle>Transmission>industrial_01>twine_in",
+                      "gearWhineOutputEvent": "event:>Vehicle>Transmission>industrial_01>twine_out",
+                      "forwardInputPitchCoef": 1.4, "forwardOutputPitchCoef": 0.8,
+                      "gearWhineInputPitchCoefSmoothing": 75, "gearWhineOutputPitchCoefSmoothing": 75,
+                      "gearWhineInputVolumeCoefSmoothing": 20, "gearWhineOutputVolumeCoefSmoothing": 20}
+# retarder Scania R4100: 4.100 Nm no cardan, rotor a 2,035x o cardan (patamar 2.015 Nm no rotor), limite ~500 kW
+trans.d["retarder"] = {"gearRatio": 0.4914, "strengthSmoothing": 10, "torqueDropOffRange": 500, "coolantEnergyCoef": 1,
+                       "brakeTorque": [["rpm", "torque"], [0, 0], [200, 46], [400, 185], [600, 410], [800, 718],
+                                       [1000, 1107], [1200, 1538], [1400, 1896], [1500, 2015], [2370, 2015],
+                                       [2600, 1837], [3000, 1592], [3500, 1364], [4000, 1194], [5000, 955],
+                                       [6000, 796], [7000, 682], [8000, 597]]}
+trans.d["controller"] = [["fileName"], ["g8_retarder", {"name": "retarderControl"}]]
+trans.d["retarderControl"] = {"controlledRetarder": "retarder", "controlledEngine": "mainEngine", "stages": 5,
+                              "brakePedalRange": 0.3, "minSpeed": 3, "exhaustBrakeFromStage": 1}
+_up_lo = [1250, 1250, 1250, 1300, 1300, 1300, 1350, 1350, 1350, 1350, 1350, 1350]
+_up_hi = [1750, 1800, 1850, 1850, 1900, 1900, 1900, 1900, 1900, 1900, 1900, 1900]
+_dn_lo = [0, 750, 800, 850, 850, 900, 900, 900, 950, 950, 950, 950]
+_dn_hi = [0, 1050, 1100, 1150, 1200, 1250, 1250, 1300, 1300, 1300, 1300, 1300]
+trans.d["vehicleController"] = {
+    "clutchLaunchStartRPM": 450, "clutchLaunchTargetRPM": 300, "clutchInRate": 12, "clutchOutRate": 8,
+    "transmissionShiftDelay": 0.15, "transmissionGearChangeDelay": 0.6, "neutralSelectionDelay": 0.5,
+    "revMatchThrottle": 0.3, "calculateOptimalLoadShiftPoints": False,
+    "lowShiftUpRPM": _per_gear(_up_lo), "highShiftUpRPM": _per_gear(_up_hi),
+    "lowShiftDownRPM": _per_gear(_dn_lo), "highShiftDownRPM": _per_gear(_dn_hi),
+    "topSpeedLimit": 27.8,   # limitador de fabrica de 100 km/h (m/s)
+}
+trans.d["actionsEnabled"] = [["id"], ["g8dd_retarder_up"], ["g8dd_retarder_down"], ["g8dd_retarder_modo"],
+                             ["increaseRetarderLevel"], ["decreaseRetarderLevel"]]
 
 fuel = Part(P + "_fueltank", P + "_fueltank", "Tanque de diesel 600 L", 3000)
 fuel.d["variables"] = [["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
