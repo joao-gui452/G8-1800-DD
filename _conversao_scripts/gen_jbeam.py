@@ -1157,7 +1157,9 @@ eng.d["soundConfigExhaust"] = {"sampleName": "i6dt_12800cc_stock_2014_01_mn_exh"
                                "eqHighFreq": 2400, "eqHighWidth": 0.1,
                                "fundamentalFrequencyCylinderCount": 6, "eqFundamentalGain": 0}
 
-# Opticruise GRS895R (12 marchas, sem conversor): embreagem + caixa manual que troca sozinha no modo Arcade.
+# Opticruise GRS895R (12 marchas, sem conversor): embreagem + caixa manual automatizadas. A logica de troca
+# e lua/controller/shiftLogic-g8_opticruise.lua: troca sozinha tambem no modo Realista, com corte de torque
+# e tempos de caminhao (~1,1 s pisando fundo, ~1,8 s com o pe leve).
 # gearRatios: [Re2, Re1, N, 1..12]; a re ao lado do 0 e a R1 (11,00), a da esquerda a R2 (8,91).
 GRS895R = [-8.91, -11.00, 0, 11.32, 9.16, 7.21, 5.83, 4.63, 3.75, 3.02, 2.44, 1.92, 1.56, 1.24, 1.00]
 
@@ -1203,8 +1205,9 @@ _up_hi = [1750, 1800, 1850, 1850, 1900, 1900, 1900, 1900, 1900, 1900, 1900, 1900
 _dn_lo = [0, 750, 800, 850, 850, 900, 900, 900, 950, 950, 950, 950]
 _dn_hi = [0, 1050, 1100, 1150, 1200, 1250, 1250, 1300, 1300, 1300, 1300, 1300]
 trans.d["vehicleController"] = {
-    "clutchLaunchStartRPM": 450, "clutchLaunchTargetRPM": 300, "clutchInRate": 12, "clutchOutRate": 8,
-    "transmissionShiftDelay": 0.15, "transmissionGearChangeDelay": 0.6, "neutralSelectionDelay": 0.5,
+    "shiftLogicName": "g8_opticruise", "opticruiseMinAggression": 0.6, "opticruiseStartGear": 2,
+    "clutchLaunchStartRPM": 450, "clutchLaunchTargetRPM": 300, "clutchInRate": 4, "clutchOutRate": 3,
+    "transmissionShiftDelay": 0.5, "transmissionGearChangeDelay": 1.5, "neutralSelectionDelay": 0.5,
     "revMatchThrottle": 0.3, "calculateOptimalLoadShiftPoints": False,
     "lowShiftUpRPM": _per_gear(_up_lo), "highShiftUpRPM": _per_gear(_up_hi),
     "lowShiftDownRPM": _per_gear(_dn_lo), "highShiftDownRPM": _per_gear(_dn_hi),

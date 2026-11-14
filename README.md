@@ -6,7 +6,7 @@ No jogo, o ônibus aparece em **Marcopolo → Paradiso G8 1800 DD**.
 
 | Config (`.pc`) | Nome no jogo | Resumo |
 |---|---|---|
-| `princesa.pc` | Princesa 6x2 Automatico | Scania 13 litros, 450 cv / 2.350 Nm, câmbio automático, pintura Princesa |
+| `princesa.pc` | Princesa 6x2 Automatico | Scania 13 litros, 450 cv / 2.350 Nm, câmbio Opticruise automatizado de 12 marchas, retarder, pintura Princesa |
 | `princesa_lotado.pc` | Princesa 6x2 Automatico (lotado) | A mesma, com passageiros e bagagem (21,5 t) |
 
 Há 10 pinturas (9 da Princesa e a `base 6x2`), que podem ser trocadas no slot **Pintura**.
