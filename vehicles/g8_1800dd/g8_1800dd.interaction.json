@@ -18,6 +18,24 @@
       "onDown": "controller.getControllerSafe('retarderControl').toggleMode()",
       "title": "Retarder: modo auto/manual",
       "desc": "Automatico: o pedal de freio tambem aciona o retarder. Manual: so a alavanca"
+    },
+    "g8dd_susp_subir": {
+      "order": 2.1,
+      "onDown": "controller.getControllerSafe('nivel').subir()",
+      "title": "Suspensao: subir",
+      "desc": "Levanta o onibus 20 mm (ate +60 mm). Acima de 40 km/h volta a altura de rodagem"
+    },
+    "g8dd_susp_descer": {
+      "order": 2.2,
+      "onDown": "controller.getControllerSafe('nivel').descer()",
+      "title": "Suspensao: descer",
+      "desc": "Abaixa o onibus 20 mm (ate -40 mm). Acima de 40 km/h volta a altura de rodagem"
+    },
+    "g8dd_ajoelhar": {
+      "order": 2.3,
+      "onDown": "controller.getControllerSafe('nivel').ajoelhar()",
+      "title": "Ajoelhar (kneeling)",
+      "desc": "Parado: abaixa a frente 70 mm para o embarque. Levanta sozinho quando o onibus anda"
     }
   }
 }

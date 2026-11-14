@@ -55,11 +55,16 @@ def apply_mode(m, mode, color_png, two_sided=False):
     elif mode == "glass":
         m["Stages"][0]["opacityMap"] = opacity_map(color_png)
         # Glass: the camera sits inside the bus, and the dynamic cubemap captured there sprinkled the
-        # reflections with black dots ("vidro com chuva", 11/2026). A static blurred cubemap keeps a clean
-        # reflection from both sides. The doubled PBSU glass layers are removed by fix_vidros_dae.py.
+        # reflections with black dots ("vidro com chuva", 11/2026). The doubled PBSU glass layers are removed by
+        # fix_vidros_dae.py, so one doubleSided layer serves inside and outside.  With a sky cubemap
+        # (global_cubemap_metalblurred) that layer reflected the bright sky, with the black dots, and the
+        # windscreen and side windows looked milky white from the driver's seat ("parabrisa branco", 14/11/2026).
+        # BlackSkyCubemap is what the vanilla citybus uses on its interior glass: no environment reflection, so the
+        # glass is just the dark tint of the texture; sun highlights (pixelSpecular) stay.  From outside the
+        # difference is small because the tint is already dark.
         m["Stages"][0].update({"metallicFactor": 1.0, "roughnessFactor": 0.06, "pixelSpecular": True})
         m.update({"translucent": True, "translucentBlendOp": "PreMulAlpha", "translucentRecvShadows": True,
-                  "castShadows": False, "dynamicCubemap": False, "cubemap": "global_cubemap_metalblurred",
+                  "castShadows": False, "dynamicCubemap": False, "cubemap": "BlackSkyCubemap",
                   "alphaRef": 0})
         two_sided = True
     if two_sided:

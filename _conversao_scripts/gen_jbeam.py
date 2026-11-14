@@ -128,12 +128,17 @@ BAG_A = {"F": 0.070, "D": 0.053, "T": 0.060}
 ARB_ROLL = {"F": 400000.0, "D": 460000.0, "T": 150000.0}   # tuned in game: ~5 deg/g transient body roll
 # suspension natural frequency target and damping ratio (real: 1.0-1.3 Hz, zeta ~0.3)
 ZETA = 0.30
-# steering (real: inner 52 deg, outer ~44 deg, wheel 950 deg lock to lock/2)
+# steering (real: inner 52 deg, outer ~44 deg, wheel ~950 deg lock to lock)
 STEER_INNER_DEG = 52.0
-STEER_WHEEL_LOCK = 950
+STEER_WHEEL_LOCK = 950     # steeringWheelLock is HALF the range (electrics.steering = +-950 deg), but the game also
+                           # scales the pad/keyboard steering rate by 450/lock; 950 keeps the slow heavy-vehicle rate
+                           # (vanilla citybus/semi use 900).  The steering wheel PROP turns at half of it (PROP_DEF
+                           # multiplier -0.5) so the wheel shows the real ~950 deg lock to lock (14/11/2026)
 ACKERMANN_DEG = 6.5
 CASTER_DEG = 5.5
 STEER_TRIM = 0.0003            # drag link trim measured in game (centres the wheels under load)
+STEER_TRIM_MM = -0.000035      # extra drag link trim per mm of $alturaRodagem: measured 14/11/2026, without it the bus
+                               # pulled right with the suspension raised (R 1.8 km at +40 mm, 50 km/h) and left lowered
 STEER_SIGN = -1             # torsionHydro inputFactor: picks which way +steering_input turns the pitman
 
 # body stations: name id, y, kind (face0/front/normal/edge/arch/rear)
@@ -515,16 +520,27 @@ bs.opt(**BEAM_RESET)
 bs.opt(beamSpring=1001000, beamDamp=100, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
 DASH = ["f01l", "f01ll", "m01l", "f02l", "m02l", "f00l", "f00ll", "m00l"]
 # (func, node prefix, min, max, multiplier, offset, tilt override).  The prop meshes are LOCAL (origin = pivot,
-# local Z = rotation axis): baseTranslationGlobal puts them at the pivot and, with no baseRotationGlobal, they take
-# the orientation of the idRef/idX/idY frame (X = +x, Y = tilted, Z = Y x X).  Without it they sat at the vehicle
-# origin, under the bus (11/2026).  Needles: angles measured on instrumental_scania_euro_6.color.png, rest pose
-# pointing to +x (left, -90 deg from the dial top), positive rotation = clockwise for the driver.
-#   speedo: 0 km/h at -135 deg, 2.0 deg per km/h  -> 7.2 deg per m/s, offset -45
-#   rev counter: 0 rpm at -143.5 deg, 0.0956 deg per rpm -> offset -53.5
+# modelled flat: local Z = face normal = rotation axis, local +X = left, local +Y = towards the driver).
+# baseTranslationGlobal puts them at the pivot.  The game turns the mesh with the idRef/idX/idY frame like this
+# (measured on screenshots, 14/11/2026): local X -> idX, local Z -> idY, local Y -> Z x X.  So idY has to sit on
+# the face NORMAL (0, sin t, cos t), t = tilt of the face from horizontal = tilt of the normal from vertical.
+# Until 14/11/2026 idY sat in the face plane (0, cos t, -sin t): the wheel stood 55 deg with its top towards the
+# driver and the needles stuck out of the dials.  Without baseTranslationGlobal they sat at the vehicle origin.
+# PROP_SPIN = rotation axis sign: with the normal towards the driver, +angle about +Z turns counter-clockwise for
+# him, so the props use z = -1 and keep "positive = clockwise for the driver".
+# Needles: angles measured on instrumental_scania_euro_6.color.png, positive rotation = clockwise for the driver.
+# Rest pose (from the mesh tip, local +x = left, +y = down the dial): speedo -117.8 deg, rev counter -116.3 deg from
+# the dial top (not -90: the PBSU needles point 26-28 deg below the horizontal).  offset = zero angle - rest.
+#   speedo: 0 km/h at -135 deg, 2.0 deg per km/h  -> 7.2 deg per m/s, offset -17.2
+#   rev counter: 0 rpm at -143.5 deg, 0.0956 deg per rpm -> offset -27.2
+# Checked in game 14/11/2026: 580 rpm idle on the 5 mark, 0 km/h on the zero mark (with -45/-53.5 the needles
+# read ~26 deg low: 50 km/h showed 40).
 # The dial face normal is (0, 0.8, 0.6) = 53 deg, not the 70 deg the PBSU script listed.
-PROP_DEF = {"steer": ("steering", "sw", -1000, 1000, -1.0, 0, None),   # steering electric < 0 = right; -1 turns the wheel clockwise
-            "needle_speed": ("wheelspeed", "gs", 0, 270, 7.2, -45, 53.1),
-            "needle_rpm": ("rpm", "gr", 0, 268, 0.0956, -53.5, 53.1)}
+# Steering wheel: PBSU rotX = -35 (face 35 deg from horizontal, front edge up), 950 deg lock to lock.
+PROP_SPIN = -1
+PROP_DEF = {"steer": ("steering", "sw", -1000, 1000, -0.5, 0, None),   # steering electric < 0 = right; - turns the wheel clockwise; 0.5: +-475 deg
+            "needle_speed": ("wheelspeed", "gs", 0, 270, 7.2, -17.2, 53.1),
+            "needle_rpm": ("rpm", "gr", 0, 268, 0.0956, -27.2, 53.1)}
 for key, (func, nn, mn, mx, mult, off, tilt) in PROP_DEF.items():
     pinfo = meta["props"].get(key)
     if not pinfo:
@@ -532,7 +548,7 @@ for key, (func, nn, mn, mx, mult, off, tilt) in PROP_DEF.items():
     c = pinfo["pivot"]
     t = math.radians(tilt if tilt is not None else pinfo["tilt"])
     lift = 0.0 if key == "steer" else 0.006      # needles sat behind the dial face; lift them along its normal
-    v = (0.0, math.cos(t), -math.sin(t))
+    v = (0.0, math.sin(t), math.cos(t))          # face normal (towards the driver): the game maps local Z here
     node(body, nn + "0", c[0], c[1], c[2], 1.5)
     node(body, nn + "x", c[0] + 0.15, c[1], c[2], 1.5)
     node(body, nn + "y", c[0], c[1] + 0.15 * v[1], c[2] + 0.15 * v[2], 1.5)
@@ -542,7 +558,7 @@ for key, (func, nn, mn, mx, mult, off, tilt) in PROP_DEF.items():
     beam(body, nn + "0", nn + "y")
     beam(body, nn + "x", nn + "y")
     props.add(func, P + "_" + key, nn + "0", nn + "x", nn + "y", {"x": 0, "y": 0, "z": 0},
-              {"x": 0, "y": 0, "z": 1}, {"x": 0, "y": 0, "z": 0}, mn, mx, off, round(mult, 4),
+              {"x": 0, "y": 0, "z": PROP_SPIN}, {"x": 0, "y": 0, "z": 0}, mn, mx, off, round(mult, 4),
               {"baseTranslationGlobal": {"x": r3(c[0]), "y": r3(c[1] + lift * math.sin(t)), "z": r3(c[2] + lift * math.cos(t))}})
 ns.opt(collision=True)
 ns.opt(selfCollision=True)
@@ -742,7 +758,8 @@ for a_ in ("fx3l", "fx4l"):
     beam(ax, a_, "fa19l")
 beam(ax, "fa9l", "fa19l")
 b.opt(beamSpring=60001000, beamDamp=2000, beamDeform=200000, beamStrength=900000)
-beam(ax, "fa9l", "fa7l", beamPrecompression="$=1+$steer_center_F+%g" % STEER_TRIM, beamPrecompressionTime=0.5, dampCutoffHz=500)
+beam(ax, "fa9l", "fa7l", beamPrecompression="$=1+$steer_center_F+%.4f%+.6f*$alturaRodagem" % (STEER_TRIM, STEER_TRIM_MM),
+     beamPrecompressionTime=0.5, dampCutoffHz=500)
 beam(ax, "fa5l", "fa5r", beamPrecompression="$toe_F", beamPrecompressionTime=0.5, dampCutoffHz=500)
 b.opt(**BEAM_RESET)
 tb_ = ax.sec("torsionbars", ["id1:", "id2:", "id3:", "id4:"])
@@ -1341,6 +1358,11 @@ BAG_GROUP = {("F", "l"): "frontLeft", ("F", "r"): "frontRight", ("D", "l"): "rea
 bag_data = [["beamName", "groupName"]]
 bag_len = {}            # design (= ride height) length of each bag: the levelling target
 TRAVEL_BUMP, TRAVEL_DROOP = 0.11, 0.10
+RIDE_TRIM = 0.004       # levelling target = design + 4 mm: the height STEER_TRIM and $toe_F were tuned at (until 14/11/2026
+                        # the game's levelling locked the bag length of the first step after spawn, ~4 mm above design).
+                        # The straight line is sensitive to it: at design height the loaded bus pulled left, 8.4 km at 50 km/h
+RIDE_MIN_MM, RIDE_MAX_MM = 40, 60      # $alturaRodagem range: the stops stay fixed to the axle, so +60 mm leaves 40 mm
+                                       # of droop and -40 mm leaves the bag 10 mm above the first rubber stop (50 mm)
 for part_, key, s, seat, top, nb in bag_rows:
     L0 = dist(seat, top)
     nm = "airbag_%s%s%s" % (key, s.upper(), "" if nb == 1 else str(len([r for r in bag_data[1:] if r[0].startswith("airbag_%s%s" % (key, s.upper()))]) + 1))
@@ -1365,6 +1387,11 @@ for part_, key, s, seat, top, nb in bag_rows:
     beam(part_, seat, top, beamPrecompression=round(1 - TRAVEL_BUMP / L0, 4))
     b.opt(**BEAM_RESET)
     b.opt(beamLimitSpring="", beamLimitDamp="")
+# tuning variables (part g8dd_air, menu Tuning): ride height offset (mm), damper and anti-roll bar multipliers
+def damp_expr(c):
+    return "$=%d*$amortecimento" % round(c)
+
+
 # shocks: damping per side from c_crit of the corner (bag rate estimated isothermal P_abs*A/L), split over the
 # shocks of that side and corrected for their incline
 shock_info = {}
@@ -1383,8 +1410,8 @@ for key in "FDT":
         b = beams_sec(part_)
         b.opt(beamPrecompression=1, beamType="|BOUNDED", beamLongBound=1, beamShortBound=1)
         b.opt(beamSpring=0, beamDeform=150000, beamStrength=400000, beamLimitSpring=0, beamLimitDamp=0)
-        beam(part_, bot, top, beamDamp=round(1.0 * c), beamDampRebound=round(1.6 * c),
-             beamDampFast=round(0.65 * c), beamDampReboundFast=round(1.1 * c), beamDampVelocitySplit=0.12,
+        beam(part_, bot, top, beamDamp=damp_expr(1.0 * c), beamDampRebound=damp_expr(1.6 * c),
+             beamDampFast=damp_expr(0.65 * c), beamDampReboundFast=damp_expr(1.1 * c), beamDampVelocitySplit=0.12,
              dampCutoffHz=500)
         b.opt(**BEAM_RESET)
 # anti-roll bars: dihedral torsion bars about the axle line, arms = the lower links
@@ -1395,26 +1422,38 @@ for part_, key, n1, n2, n3, n4 in arb_rows:
     k = ARB_ROLL[key] / (2 * half / arm) ** 2
     arb_info[key] = round(k)
     tb = part_.sec("torsionbars", ["id1:", "id2:", "id3:", "id4:"])
-    tb.opt(spring=round(k), damp=round(k * 0.01), deform="FLT_MAX", strength="FLT_MAX")
+    tb.opt(spring="$=%d*$barraEstab" % round(k), damp="$=%d*$barraEstab" % round(k * 0.01), deform="FLT_MAX", strength="FLT_MAX")
     tb.add(n1, n2, n3, n4)
 
 # ================================================================== AIR SYSTEM (tank, compressor, levelling)
 air = Part(P + "_air", P + "_air", "Suspensao a ar com nivelamento", 6000)
 air.d["variables"] = [["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
-                      ["$startAir", "range", "psi", "Chassis", 120, 0, 130, "Pressao do reservatorio", "Pressao inicial do ar", {"stepDis": 1}]]
+                      ["$startAir", "range", "psi", "Chassis", 120, 0, 130, "Pressao do reservatorio", "Pressao inicial do ar", {"stepDis": 1}],
+                      ["$alturaRodagem", "range", "mm", "Suspension", 0, -RIDE_MIN_MM, RIDE_MAX_MM, "Altura de rodagem",
+                       "Altura que o nivelamento a ar mantem, em relacao a altura de projeto (0). Negativo abaixa, positivo levanta",
+                       {"stepDis": 5}],
+                      ["$amortecimento", "range", "", "Suspension", 1, 0.6, 1.6, "Amortecedores",
+                       "Multiplica a carga dos amortecedores dos tres eixos (1 = padrao, zeta ~0,3)", {"stepDis": 0.05}],
+                      ["$barraEstab", "range", "", "Suspension", 1, 0.5, 1.5, "Barras estabilizadoras",
+                       "Multiplica a rigidez das barras estabilizadoras (1 = padrao, ~5 graus de rolagem por g)", {"stepDis": 0.05}]]
 air.d["energyStorage"] = [["type", "name"], ["pressureTank", "mainAirTank"]]
 air.d["mainAirTank"] = {"isPrimarySupply": True, "capacity": 0.12, "startingPressure": "$=$startAir*6895"}
 air.d["powertrain"] = [["type", "name", "inputName", "inputIndex"], ["compressor", "airCompressor1", "mainEngine", 2]]
 air.d["airCompressor1"] = {"energyStorage": "mainAirTank", "pumpDisplacement": 0.0006}
 air.d["mainEngine"] = {"numberOfOutputPorts": 2}
 air.d["controller"] = [["fileName"], ["pneumatics/actuators", {"name": "airbags"}],
-                       ["pneumatics/autoLevelSuspension", {"name": "airSuspension"}]]
+                       ["pneumatics/autoLevelSuspension", {"name": "airSuspension"}],
+                       # ajoelhar e subir/descer (lua/controller/g8_nivel.lua, mantido a mao)
+                       ["g8_nivel", {"name": "nivel", "rideOffset": "$=$alturaRodagem/1000", "minOffset": -RIDE_MIN_MM / 1000,
+                                     "maxOffset": RIDE_MAX_MM / 1000, "step": 0.02, "kneelDrop": 0.07, "kneelMin": -0.08}]]
+# acoes de teclado do g8_nivel (g8_1800dd.interaction.json); a lista de actionsEnabled das partes se soma
+air.d["actionsEnabled"] = [["id"], ["g8dd_susp_subir"], ["g8dd_susp_descer"], ["g8dd_ajoelhar"]]
 air.d["airSuspension"] = {"actuationStartDistance": 0.006, "actuationEndDistance": 0.03, "actuationDelay": 3,
                           "actuatorGroups": "airSuspensionData"}
 ctl = {g: next(r[0] for r in bag_data[1:] if r[1] == g and ("_F" in r[0] or "_D" in r[0])) for g in
        ("frontLeft", "frontRight", "rearLeft", "rearRight")}
 air.d["airSuspensionData"] = [["beamGroup", "controlBeamName", "controlGroupName"]] + \
-    [[g, ctl[g], g, {"defaultTargetLength": round(bag_len[ctl[g]], 4)}] for g in ("frontLeft", "frontRight", "rearLeft", "rearRight")]
+    [[g, ctl[g], g, {"defaultTargetLength": "$=%.4f+$alturaRodagem/1000" % (bag_len[ctl[g]] + RIDE_TRIM)}] for g in ("frontLeft", "frontRight", "rearLeft", "rearRight")]
 air.d["airbags"] = {"airTankName": "mainAirTank", "supplyHoseRadius": 0.012, "pressureDumpFlowRate": 0.008,
                     "maxSupplyPressurePSI": 110, "crossFlowBetweenBeams": True, "pressuredBeams": "airbagBeamData",
                     "crossFlowGroups": "airbagCrossFlow", "groupSounds": "airbagBeamSoundData"}
