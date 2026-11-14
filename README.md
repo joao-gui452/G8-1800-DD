@@ -7,6 +7,7 @@ No jogo, o ônibus aparece em **Marcopolo → Paradiso G8 1800 DD**.
 | Config (`.pc`) | Nome no jogo | Resumo |
 |---|---|---|
 | `princesa.pc` | Princesa 6x2 Automatico | Scania 13 litros, 450 cv / 2.350 Nm, câmbio automático, pintura Princesa |
+| `princesa_lotado.pc` | Princesa 6x2 Automatico (lotado) | A mesma, com passageiros e bagagem (21,5 t) |
 
 Há 10 pinturas (9 da Princesa e a `base 6x2`), que podem ser trocadas no slot **Pintura**.
 
@@ -15,10 +16,8 @@ Há 10 pinturas (9 da Princesa e a `base 6x2`), que podem ser trocadas no slot *
 Esta é a primeira conversão automática, e ela ainda tem problemas sérios:
 
 - **Motor e câmbio:** os números não batem com o Scania real.
-- **Suspensão:** o comportamento é ruim.
 - **Vidros:** têm defeitos visuais.
 - **Cabine do motorista:** não dá para dirigir pela visão interna.
-- **Estrutura:** é frágil demais e amassa como papel em batidas leves.
 
 Cada correção chega ao `main` por uma branch própria. O que mudou e os números medidos antes e depois ficam no [LEIA-ME.md](LEIA-ME.md).
 
