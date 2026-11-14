@@ -17,6 +17,8 @@ Todos ficam em `_conversao_scripts/`. Rode da raiz, com o Python do Blender (`PY
 | `g8dd.dae`, `mesh_meta.json`, build `.blend` | `blender -b --factory-startup --python _conversao_scripts/build_mesh.py -- _conversao_scripts/build_cfg.json` |
 | `textures/*_o.data.png` | `blender -b --python _conversao_scripts/gen_opacity.py -- <jobs.json>` |
 
+No `gen_jbeam.py`, os dados reais (massas-alvo, cargas por eixo, áreas das bolsas, barras estabilizadoras, esterço, `STEER_TRIM`) são constantes no topo; pesos dos nós da carroceria e pressões das bolsas são calculados no fim (MASS TRIM). Depois de mexer em massa, eixo ou direção, meça de novo a reta nos dois filtros e o freio: `STEER_TRIM` e `$toe_F` foram ajustados no jogo.
+
 Em 11/11/2026 o `gen_jbeam.py` e o `gen_materials.py` reproduziam byte a byte os arquivos do mod. Confira isso de novo antes de mexer: se não reproduzirem mais, alguém editou à mão.
 
 ## Caminhos quebrados
