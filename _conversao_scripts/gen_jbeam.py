@@ -10,6 +10,7 @@ AUTH = "Possato Jr, DOIDIN MODS, LC3D Mods, EdsonV12 (modelo PBSU) / conversao B
 # ------------------------------------------------------------------ helpers
 nodes_pos = {}
 node_mass = {}
+node_opt = {}
 
 
 def r3(v):
@@ -67,6 +68,7 @@ def node(part, name, x, y, z, weight, **opts):
     row = [name, r3(x), r3(y), r3(z)]
     o = {"nodeWeight": weight}
     o.update(opts)
+    node_opt[name] = o
     row.append(o)
     nodes_sec(part).add(*row)
 
@@ -108,32 +110,66 @@ def attach(part, n, targets, **opts):
 BEAM_RESET = {"beamPrecompression": 1, "beamType": "|NORMAL", "beamLongBound": 1, "beamShortBound": 1}
 
 # ------------------------------------------------------------------ geometry constants
+# Real vehicle (Scania K 410/450 6x2 + Paradiso G8 1800 DD, Brazilian spec; see LEIA-ME):
+#   tag axle rigid (not steered); 295/80 R22.5 on all axles; air suspension with levelling.
 X_RAIL = 0.48
-Z_WHEEL = 0.475
-R_TIRE = 0.535
-AX_F, AX_D, AX_T = -3.31, 3.46, 4.875
-# station: y, z floor outer, z floor inner, z mid, z roof, x outer, x roof, arch
+Z_WHEEL = 0.475            # wheel centre height in the 3D model (ride height)
+R_TIRE = 0.52              # 295/80 R22.5 (loaded ~0.49, rolling 0.508); the mesh tyre is r 0.535
+AX_F, AX_D, AX_T = -3.31, 3.46, 4.875      # axle positions of the 3D model
+# target masses (kg), empty with full fuel (real: F ~6.0 t, D ~7.2 t, T ~4.0 t, 17.2 t)
+TARGET_TOTAL = 17200.0
+TARGET_AXLE_F = 6000.0
+# full passenger + luggage load (real gross ~21.5 t: F 7.0, D 9.3, T 5.2)
+LOAD_TOTAL = 4300.0
+LOAD_AXLE_F = 1000.0
+# air bag areas (m2): drive/tag share of the rear load follows the area (one circuit per side)
+BAG_A = {"F": 0.070, "D": 0.053, "T": 0.060}
+# anti-roll stiffness per axle (Nm/rad of body roll); bags give only ~0.2 MNm/rad
+ARB_ROLL = {"F": 400000.0, "D": 460000.0, "T": 150000.0}   # tuned in game: ~5 deg/g transient body roll
+# suspension natural frequency target and damping ratio (real: 1.0-1.3 Hz, zeta ~0.3)
+ZETA = 0.30
+# steering (real: inner 52 deg, outer ~44 deg, wheel 950 deg lock to lock/2)
+STEER_INNER_DEG = 52.0
+STEER_WHEEL_LOCK = 950
+ACKERMANN_DEG = 6.5
+CASTER_DEG = 5.5
+STEER_TRIM = 0.0003            # drag link trim measured in game (centres the wheels under load)
+STEER_SIGN = -1             # torsionHydro inputFactor: picks which way +steering_input turns the pitman
+
+# body stations: name id, y, kind (face0/front/normal/edge/arch/rear)
+#   the 14 original stations keep their ids 00..13; the ones in between are 00a, 01a ...
 STATIONS = [
-    (-6.20, 0.45, 0.45, 1.40, 2.45, 1.18, 1.00, False),
-    (-5.45, 0.40, 0.40, 2.10, 3.35, 1.27, 1.10, False),
-    (-4.55, 0.40, 0.40, 2.10, 3.92, 1.29, 1.15, False),
-    (AX_F, 1.25, 0.90, 2.10, 3.98, 1.29, 1.15, True),
-    (-2.20, 0.40, 0.40, 2.10, 3.98, 1.29, 1.15, False),
-    (-1.10, 0.40, 0.40, 2.10, 3.98, 1.29, 1.15, False),
-    (0.00, 0.40, 0.40, 2.10, 3.98, 1.29, 1.15, False),
-    (1.10, 0.40, 0.40, 2.10, 3.98, 1.29, 1.15, False),
-    (2.25, 0.40, 0.40, 2.10, 3.98, 1.29, 1.15, False),
-    (AX_D, 1.25, 0.90, 2.10, 3.98, 1.29, 1.15, True),
-    (AX_T, 1.25, 0.90, 2.10, 3.98, 1.29, 1.15, True),
-    (6.10, 0.40, 0.40, 2.10, 3.98, 1.29, 1.15, False),
-    (7.00, 0.45, 0.45, 2.10, 3.95, 1.29, 1.12, False),
-    (7.72, 0.50, 0.50, 2.10, 3.90, 1.15, 1.02, False),
+    ("00", -6.02, "front"), ("00a", -5.72, "front"), ("01", -5.45, "front"), ("01a", -5.00, "normal"),
+    ("02", -4.55, "normal"), ("02a", -3.95, "normal"), ("03", AX_F, "arch"), ("03a", -2.70, "normal"),
+    ("04", -2.20, "normal"), ("04a", -1.65, "normal"), ("05", -1.10, "normal"), ("05a", -0.55, "normal"),
+    ("06", 0.00, "normal"), ("06a", 0.55, "normal"), ("07", 1.10, "normal"), ("07a", 1.68, "normal"),
+    ("08", 2.25, "normal"), ("08a", 2.85, "normal"), ("09", AX_D, "arch"), ("09a", 4.17, "arch"),
+    ("10", AX_T, "arch"), ("10a", 5.48, "normal"), ("11", 6.10, "normal"), ("11a", 6.55, "normal"),
+    ("12", 7.00, "normal"), ("13", 7.74, "rear"),
 ]
 NS = len(STATIONS)
+# front face line of the 3D model (y, z) seen from the side, centre of the windscreen
+FACE = [(-6.06, 1.85), (-5.98, 2.05), (-5.90, 2.40), (-5.80, 2.65), (-5.66, 3.00), (-5.42, 3.40),
+        (-5.24, 3.60), (-5.13, 3.80), (-4.95, 3.95), (-4.70, 4.10)]
+Z_SILL, Z_K, Z_B, Z_M, Z_U, Z_R, Z_T = 0.40, 0.80, 1.32, 2.30, 2.95, 3.90, 4.03
+X_WALL, X_ROOF, X_TOP, X_UF = 1.29, 1.18, 0.60, 0.55
+Z_ARCH_SILL, Z_ARCH_RAIL, Z_ARCH_RAIL_TOP, Z_ARCH_B = 1.20, 1.00, 1.30, 1.75
+# lower deck windows (y range) and upper deck windows: their quads get glass X beams
+WIN_LOW = (-2.40, 2.05)
+WIN_UP = (-5.10, 7.40)
+
+
+def interp(tab, x):
+    if x <= tab[0][0]:
+        return tab[0][1]
+    for (x0, y0), (x1, y1) in zip(tab, tab[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return tab[-1][1]
 
 
 def sid(i):
-    return "%02d" % i
+    return STATIONS[i][0]
 
 
 # ================================================================== MAIN PART
@@ -148,6 +184,10 @@ for f in sorted(meta["skins"]):
 default_skin_part = P + "_skin_" + re.sub(r"[^a-z0-9]+", "_", os.path.splitext(meta["default_skin"])[0].lower()).strip("_")
 
 # ================================================================== BODY
+# Monocoque coach shell: two-chord frame rails (f = bottom chord, k = top chord at x +-0.48), sills f..ll,
+# side walls (k..ll lower skirt, b lower window sill, m belt = upper floor edge, u upper window sill,
+# r roof edge), upper floor diaphragm (m + n), roof (r + t).  Mass sits in the frame; the skin is light.
+# Stations every 0.3-0.7 m; the original 14 keep their ids (00..13), the new ones are 00a, 01a ...
 body = Part(P + "_body", P + "_body", "Carroceria G8 1800 DD", 300000)
 ns = nodes_sec(body)
 ns.opt(frictionCoef=0.5)
@@ -155,78 +195,311 @@ ns.opt(nodeMaterial="|NM_METAL")
 ns.opt(collision=True)
 ns.opt(selfCollision=True)
 ns.opt(group=P + "_body")
-for i, (y, zfo, zfi, zm, zr, xo, xr, arch) in enumerate(STATIONS):
+ROW_KG = {"fll": 35, "fl": 45, "kll": 22, "kl": 35, "b": 12, "m": 22, "n": 18, "u": 12, "r": 12, "t": 10}
+body_nodes = []          # (name, base weight) of shell nodes; final weights are set after all masses are known
+station_rows = []        # per station: {row: (x, z)} on the left side (right is mirrored)
+for i, (s, y, kind) in enumerate(STATIONS):
+    arch = kind == "arch"
     end = i in (0, NS - 1)
-    wf, wm, wr = (100, 80, 45) if end else (122, 95, 55)
-    node(body, "f%sll" % sid(i), xo, y, zfo, wf)
-    node(body, "f%sl" % sid(i), X_RAIL, y, zfi, wf)
-    node(body, "f%sr" % sid(i), -X_RAIL, y, zfi, wf)
-    node(body, "f%srr" % sid(i), -xo, y, zfo, wf)
-    node(body, "m%sl" % sid(i), xo if not end else xo + 0.05, y, zm, wm)
-    node(body, "m%sr" % sid(i), -(xo if not end else xo + 0.05), y, zm, wm)
-    node(body, "r%sl" % sid(i), xr, y, zr, wr)
-    node(body, "r%sr" % sid(i), -xr, y, zr, wr)
+    xw = {0: 1.20, 1: 1.26, NS - 1: 1.24}.get(i, X_WALL)
+    xr = {0: 1.05, 1: 1.10, 2: 1.14, NS - 1: 1.10}.get(i, X_ROOF)
+    if kind == "front":
+        zface = interp(FACE, y)
+        zr = zt = zface
+        zm = min(Z_M, zface - 0.25)
+    else:
+        zr, zt, zm = (3.85, 3.95, Z_M) if kind == "rear" else (Z_R, Z_T, Z_M)
+    rows = {}
+    din = 0.0
+    rows["fll"] = (xw, Z_ARCH_SILL if arch else Z_SILL, 0.0)
+    rows["fl"] = (X_RAIL, Z_ARCH_RAIL if arch else Z_SILL, din)
+    if not arch:
+        rows["kll"] = (xw, Z_K, 0.0)
+    rows["kl"] = (X_RAIL, Z_ARCH_RAIL_TOP if arch else Z_K, din)
+    zb = Z_ARCH_B if arch else Z_B
+    if zm - zb >= 0.25:
+        rows["b"] = (xw, zb, 0.0)
+    rows["m"] = (xw, zm, 0.0)
+    rows["n"] = (X_UF, zm, din)
+    if zr - 0.25 >= Z_U:
+        rows["u"] = (xw, Z_U, 0.0)
+    rows["r"] = (xr, zr, 0.0)
+    rows["t"] = (X_TOP, zt, 0.0)
+    station_rows.append(rows)
+    for row, (x, z, dy) in rows.items():
+        w = ROW_KG[row] * (0.8 if end else 1.0)
+        if row in ("fll", "kll"):
+            names = [(row[0] + s + "ll", x), (row[0] + s + "rr", -x)]
+        else:
+            names = [(row[0] + s + "l", x), (row[0] + s + "r", -x)]
+        for nm, xx in names:
+            node(body, nm, xx, y + dy, z, w)
+            body_nodes.append((nm, w))
 ns.opt(group="")
 node(body, "refup", -X_RAIL, AX_F + 1.11, 1.00, 5, collision=False, selfCollision=False)
 
+
+def bn(i, row, side):
+    """body node name at station i, row key, side 'l'/'r' (None if that station has no such row)"""
+    if row not in station_rows[i]:
+        return None
+    s = sid(i)
+    if row in ("fll", "kll"):
+        return row[0] + s + ("ll" if side == "l" else "rr")
+    return row[0] + s + side
+
+
+WALL = ["fll", "kll", "b", "m", "u", "r"]       # side wall polyline, bottom -> top
+
+
+def wall_line(i, side):
+    return [bn(i, r, side) for r in WALL if bn(i, r, side)]
+
+
+def B(a, b_, **o):
+    if a and b_ and a != b_:
+        beam(body, a, b_, **o)
+
+
 bs = beams_sec(body)
 bs.opt(**BEAM_RESET)
+# ---- frame: rails (two-chord truss), sills, floor cross members -- never breaks
 bs.opt(deformLimitExpansion=1.1)
-RING = [("f%sll", "f%sl"), ("f%sl", "f%sr"), ("f%sr", "f%srr"), ("f%sll", "m%sl"), ("m%sl", "r%sl"),
-        ("r%sl", "r%sr"), ("r%sr", "m%sr"), ("m%sr", "f%srr"), ("m%sl", "m%sr"),
-        ("f%sl", "m%sl"), ("f%sr", "m%sr"), ("f%sll", "m%sr"), ("f%srr", "m%sl"),
-        ("m%sl", "r%sr"), ("m%sr", "r%sl"), ("f%sl", "m%sr"), ("f%sr", "m%sl")]
-LONG = ["f%sll", "f%sl", "f%sr", "f%srr", "m%sl", "m%sr", "r%sl", "r%sr"]
-DIAG = [("f%sll", "f%sl"), ("f%sl", "f%sr"), ("f%sr", "f%srr"),           # floor
-        ("f%sll", "m%sl"), ("f%srr", "m%sr"),                                # lower sides
-        ("m%sl", "r%sl"), ("m%sr", "r%sr"),                                  # upper sides
-        ("r%sl", "r%sr"), ("m%sl", "m%sr"),                                  # roof, upper floor
-        ("f%sl", "m%sl"), ("f%sr", "m%sr")]                                  # inner bulkheads
-bs.opt(beamSpring=30001000, beamDamp=3000, beamDeform=150000, beamStrength="FLT_MAX")
+bs.opt(beamSpring=25001000, beamDamp=2000, beamDeform=280000, beamStrength="FLT_MAX")
+FRAME_ROWS = ["fll", "fl", "kll", "kl"]
 for i in range(NS):
-    for a, b in RING:
-        beam(body, a % sid(i), b % sid(i))
+    for sd in ("l", "r"):
+        B(bn(i, "fll", sd), bn(i, "fl", sd))
+        B(bn(i, "fl", sd), bn(i, "kl", sd))
+        B(bn(i, "fll", sd), bn(i, "kll", sd) or bn(i, "kl", sd))
+        B(bn(i, "kll", sd), bn(i, "kl", sd))
+        B(bn(i, "fll", sd), bn(i, "kl", sd))
+    B(bn(i, "fl", "l"), bn(i, "fl", "r"))
+    B(bn(i, "kl", "l"), bn(i, "kl", "r"))
+    B(bn(i, "fl", "l"), bn(i, "kl", "r"))
+    B(bn(i, "fl", "r"), bn(i, "kl", "l"))
 for i in range(NS - 1):
-    for a in LONG:
-        beam(body, a % sid(i), a % sid(i + 1))
-bs.opt(beamSpring=20001000, beamDamp=2000, beamDeform=100000, beamStrength="FLT_MAX")
-for i in range(NS - 1):
-    for a, b in DIAG:
-        beam(body, a % sid(i), b % sid(i + 1))
-        beam(body, b % sid(i), a % sid(i + 1))
-# bending rigidifiers along the frame rails and the beltline
-bs.opt(beamSpring=10001000, beamDamp=1000, beamDeform=120000, beamStrength="FLT_MAX")
+    for sd in ("l", "r"):
+        for row in FRAME_ROWS:
+            a, c = bn(i, row, sd), bn(i + 1, row, sd)
+            if row == "kll":
+                a = a or bn(i, "fll", sd)
+                c = c or bn(i + 1, "fll", sd)
+            B(a, c)
+        # rail webs and floor diagonals
+        B(bn(i, "fl", sd), bn(i + 1, "kl", sd))
+        B(bn(i, "kl", sd), bn(i + 1, "fl", sd))
+        B(bn(i, "fll", sd), bn(i + 1, "fl", sd))
+        B(bn(i, "fl", sd), bn(i + 1, "fll", sd))
+    B(bn(i, "fl", "l"), bn(i + 1, "fl", "r"))
+    B(bn(i, "fl", "r"), bn(i + 1, "fl", "l"))
+    B(bn(i, "kl", "l"), bn(i + 1, "kl", "r"))
+    B(bn(i, "kl", "r"), bn(i + 1, "kl", "l"))
+# rail bending rigidifiers (skip one station)
+bs.opt(beamSpring=10001000, beamDamp=1000, beamDeform=120000, beamStrength="FLT_MAX", deformLimitExpansion="")
 for i in range(NS - 2):
-    for a in ("f%sl", "f%sr", "m%sl", "m%sr"):
-        beam(body, a % sid(i), a % sid(i + 2))
-bs.opt(beamSpring=1001000, beamDamp=200, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
-attach(body, "refup", ["f04r", "f04l", "f05r", "m04r", "f03r"])
+    for sd in ("l", "r"):
+        for row in ("fl", "kl"):
+            B(bn(i, row, sd), bn(i + 2, row, sd))
 
+# ---- side walls
+bs.opt(deformLimitExpansion=1.2)
+bs.opt(beamSpring=10001000, beamDamp=1000, beamDeform=60000, beamStrength=2250000)
+for i in range(NS):
+    for sd in ("l", "r"):
+        wl = wall_line(i, sd)
+        for a, c in zip(wl, wl[1:]):
+            B(a, c)
+for i in range(NS - 1):
+    for sd in ("l", "r"):
+        for row in ("b", "m", "u", "r"):
+            B(bn(i, row, sd), bn(i + 1, row, sd))
+        # rows missing on one side of the segment (front slope, arches): tie to the nearest node by height
+        for row in ("b", "u"):
+            for j, k in ((i, i + 1), (i + 1, i)):
+                if bn(j, row, sd) and not bn(k, row, sd):
+                    z0 = station_rows[j][row][1]
+                    near = min(wall_line(k, sd), key=lambda n_: abs(nodes_pos[n_][2] - z0))
+                    B(bn(j, row, sd), near)
+# wall face diagonals: plain panels 5 MN/m; window openings (glass) softer, deform 20 kN
+
+
+def in_win(y, row_lo):
+    if row_lo == "b":
+        return WIN_LOW[0] <= y <= WIN_LOW[1]
+    if row_lo == "u":
+        return WIN_UP[0] <= y <= WIN_UP[1]
+    return False
+
+
+for glass in (False, True):
+    if glass:
+        bs.opt(beamSpring=3001000, beamDamp=300, beamDeform=20000, beamStrength=700000)
+    else:
+        bs.opt(beamSpring=5001000, beamDamp=500, beamDeform=45000, beamStrength=1250000)
+    for i in range(NS - 1):
+        ym = (STATIONS[i][1] + STATIONS[i + 1][1]) / 2
+        for sd in ("l", "r"):
+            la, lb = wall_line(i, sd), wall_line(i + 1, sd)
+            for ra in range(len(WALL) - 1):
+                lo, hi = WALL[ra], WALL[ra + 1]
+                a0, a1 = bn(i, lo, sd), bn(i, hi, sd)
+                b0, b1 = bn(i + 1, lo, sd), bn(i + 1, hi, sd)
+                if not (a0 and a1 and b0 and b1):
+                    continue
+                if in_win(ym, lo) != glass:
+                    continue
+                B(a0, b1)
+                B(a1, b0)
+# wall rigidifiers (skip beams): bending stiffness for panels, yield early in a crash
+bs.opt(beamSpring=3001000, beamDamp=300, beamDeform=12000, beamStrength="FLT_MAX", deformLimitExpansion="")
+for i in range(NS):
+    for sd in ("l", "r"):
+        wl = wall_line(i, sd)
+        for a, c in zip(wl, wl[2:]):
+            B(a, c)
+for i in range(NS - 2):
+    for sd in ("l", "r"):
+        for row in ("b", "m", "u", "r"):
+            B(bn(i, row, sd), bn(i + 2, row, sd))
+
+# ---- upper floor diaphragm (belt row m + inner row n): ties both walls, stops the 4 m box racking
+bs.opt(deformLimitExpansion=1.2)
+bs.opt(beamSpring=12001000, beamDamp=1200, beamDeform=70000, beamStrength=3000000)
+for i in range(NS):
+    B(bn(i, "m", "l"), bn(i, "n", "l"))
+    B(bn(i, "n", "l"), bn(i, "n", "r"))
+    B(bn(i, "n", "r"), bn(i, "m", "r"))
+for i in range(NS - 1):
+    for sd in ("l", "r"):
+        B(bn(i, "n", sd), bn(i + 1, "n", sd))
+bs.opt(beamSpring=5001000, beamDamp=500, beamDeform=45000, beamStrength=1500000)
+for i in range(NS - 1):
+    for sd in ("l", "r"):
+        B(bn(i, "m", sd), bn(i + 1, "n", sd))
+        B(bn(i, "n", sd), bn(i + 1, "m", sd))
+    B(bn(i, "n", "l"), bn(i + 1, "n", "r"))
+    B(bn(i, "n", "r"), bn(i + 1, "n", "l"))
+
+# ---- roof
+bs.opt(beamSpring=10001000, beamDamp=1000, beamDeform=45000, beamStrength=1950000)
+for i in range(NS):
+    B(bn(i, "r", "l"), bn(i, "t", "l"))
+    B(bn(i, "t", "l"), bn(i, "t", "r"))
+    B(bn(i, "t", "r"), bn(i, "r", "r"))
+for i in range(NS - 1):
+    for sd in ("l", "r"):
+        B(bn(i, "t", sd), bn(i + 1, "t", sd))
+bs.opt(beamSpring=4001000, beamDamp=400, beamDeform=40000, beamStrength=925000)
+for i in range(NS - 1):
+    for sd in ("l", "r"):
+        B(bn(i, "r", sd), bn(i + 1, "t", sd))
+        B(bn(i, "t", sd), bn(i + 1, "r", sd))
+    B(bn(i, "t", "l"), bn(i + 1, "t", "r"))
+    B(bn(i, "t", "r"), bn(i + 1, "t", "l"))
+bs.opt(beamSpring=2501000, beamDamp=250, beamDeform=8000, beamStrength="FLT_MAX", deformLimitExpansion="")
+for i in range(NS - 2):
+    for sd in ("l", "r"):
+        B(bn(i, "t", sd), bn(i + 2, "t", sd))
+
+# ---- cross-section rings: racking diagonals (invisible), wall-to-frame and wall-to-floor ties (>= 40 kN)
+bs.opt(deformLimitExpansion=1.1)
+bs.opt(beamSpring=5001000, beamDamp=500, beamDeform=60000, beamStrength="FLT_MAX")
+for i in range(NS):
+    for sd, od in (("l", "r"), ("r", "l")):
+        B(bn(i, "kll", sd) or bn(i, "fll", sd), bn(i, "n", od))       # lower deck X
+        B(bn(i, "m", sd), bn(i, "t", od))                              # upper deck X
+        B(bn(i, "kl", sd), bn(i, "n", sd))                             # inner posts (seat frames, stairs)
+        B(bn(i, "kl", sd), bn(i, "b", sd) or bn(i, "m", sd))           # wall to frame
+        B(bn(i, "n", sd), bn(i, "u", sd) or bn(i, "r", sd))            # upper wall to floor
+        B(bn(i, "n", sd), bn(i, "b", sd))                              # lower wall to floor
+# end bulkheads (front face below the windscreen, rear wall): X between left and right rows
+bs.opt(beamSpring=6001000, beamDamp=600, beamDeform=50000, beamStrength=1250000)
+for i in (0, NS - 1):
+    wl, wr = wall_line(i, "l"), wall_line(i, "r")
+    for a in ("b", "u", "r"):
+        B(bn(i, a, "l"), bn(i, a, "r"))
+    for a0, a1 in zip(WALL, WALL[1:]):
+        if all(bn(i, q, s_) for q in (a0, a1) for s_ in ("l", "r")):
+            B(bn(i, a0, "l"), bn(i, a1, "r"))
+            B(bn(i, a0, "r"), bn(i, a1, "l"))
+bs.opt(beamSpring=1001000, beamDamp=200, beamDeform="FLT_MAX", beamStrength="FLT_MAX", deformLimitExpansion="")
+attach(body, "refup", ["f04r", "f04l", "f05r", "m04r", "f03r"])
+bs.opt(deformLimitExpansion=1.1)
+
+# ---- collision skin.  Triangles in the wheel wells (floor over the arches, wall below the belt next to an
+# arch) are NONCOLLIDABLE: the tyres swing and bounce through that space.
 ts = tris_sec(body)
 ts.opt(groundModel="metal")
 ts.opt(dragCoef=8)
+tri_rows = []     # (collidable, a, b, c, outward)
+
+
+def T(a, b_, c, out, coll=True):
+    if a and b_ and c and len({a, b_, c}) == 3:
+        tri_rows.append((coll, a, b_, c, out))
+
+
+def Q(a, b_, c, d, out, coll=True):
+    T(a, b_, c, out, coll)
+    T(a, c, d, out, coll)
+
+
+def zipper(la, lb, out, coll_fn):
+    """triangulate between two node polylines (bottom -> top) of consecutive stations"""
+    i = j = 0
+    while i < len(la) - 1 or j < len(lb) - 1:
+        if j == len(lb) - 1 or (i < len(la) - 1 and nodes_pos[la[i + 1]][2] <= nodes_pos[lb[j + 1]][2]):
+            T(la[i], la[i + 1], lb[j], out, coll_fn(la[i], la[i + 1], lb[j]))
+            i += 1
+        else:
+            T(la[i], lb[j + 1], lb[j], out, coll_fn(la[i], lb[j + 1], lb[j]))
+            j += 1
+
+
 for i in range(NS - 1):
-    a, b = sid(i), sid(i + 1)
-    ym = (STATIONS[i][0] + STATIONS[i + 1][0]) / 2
-    arch = STATIONS[i][7] or STATIONS[i + 1][7]
+    arch = STATIONS[i][2] == "arch" or STATIONS[i + 1][2] == "arch"
+    front = STATIONS[i][2] == "front"
+    f0 = lambda *n_: True
+    well = (lambda *n_: not (arch and max(nodes_pos[q][2] for q in n_) < Z_M - 0.05))
+    for sd, out in (("l", (1, 0, 0)), ("r", (-1, 0, 0))):
+        zipper(wall_line(i, sd), wall_line(i + 1, sd), out, well)
     down = (0, 0, -1)
-    quad(body, "f%sl" % a, "f%sl" % b, "f%sr" % b, "f%sr" % a, down)
-    if not arch:
-        quad(body, "f%sll" % a, "f%sll" % b, "f%sl" % b, "f%sl" % a, down)
-        quad(body, "f%sr" % a, "f%sr" % b, "f%srr" % b, "f%srr" % a, down)
-    quad(body, "f%sll" % a, "f%sll" % b, "m%sl" % b, "m%sl" % a, (1, 0, 0))
-    quad(body, "f%srr" % a, "f%srr" % b, "m%sr" % b, "m%sr" % a, (-1, 0, 0))
-    quad(body, "m%sl" % a, "m%sl" % b, "r%sl" % b, "r%sl" % a, (1, 0, 0.3))
-    quad(body, "m%sr" % a, "m%sr" % b, "r%sr" % b, "r%sr" % a, (-1, 0, 0.3))
-    quad(body, "r%sl" % a, "r%sl" % b, "r%sr" % b, "r%sr" % a, (0, 0, 1) if i > 1 else (0, -1, 1))
+    Q(bn(i, "fll", "l"), bn(i + 1, "fll", "l"), bn(i + 1, "fl", "l"), bn(i, "fl", "l"), down, not arch)
+    Q(bn(i, "fl", "l"), bn(i + 1, "fl", "l"), bn(i + 1, "fl", "r"), bn(i, "fl", "r"), down, not arch)
+    Q(bn(i, "fl", "r"), bn(i + 1, "fl", "r"), bn(i + 1, "fll", "r"), bn(i, "fll", "r"), down, not arch)
+    up = (0, -1, 1) if front else (0, 0, 1)
+    Q(bn(i, "r", "l"), bn(i + 1, "r", "l"), bn(i + 1, "t", "l"), bn(i, "t", "l"), (0.3, up[1], 1))
+    Q(bn(i, "t", "l"), bn(i + 1, "t", "l"), bn(i + 1, "t", "r"), bn(i, "t", "r"), up)
+    Q(bn(i, "t", "r"), bn(i + 1, "t", "r"), bn(i + 1, "r", "r"), bn(i, "r", "r"), (-0.3, up[1], 1))
+FACE_ROWS = [("fll", "fl"), ("kll", "kl"), ("b", None), ("m", "n"), ("u", None), ("r", "t")]
+
+
+def face_row(i, outer, inner):
+    row = [bn(i, outer, "l"), bn(i, inner, "l") if inner else None, bn(i, inner, "r") if inner else None,
+           bn(i, outer, "r")]
+    return [n_ for n_ in row if n_] if bn(i, outer, "l") else []
+
+
 for i, out in ((0, (0, -1, 0)), (NS - 1, (0, 1, 0))):
-    s = sid(i)
-    tri(body, "f%sll" % s, "m%sl" % s, "f%sl" % s, out)
-    tri(body, "f%sl" % s, "m%sl" % s, "m%sr" % s, out)
-    tri(body, "f%sl" % s, "m%sr" % s, "f%sr" % s, out)
-    tri(body, "f%sr" % s, "m%sr" % s, "f%srr" % s, out)
-    tri(body, "m%sl" % s, "r%sl" % s, "r%sr" % s, out)
-    tri(body, "m%sl" % s, "r%sr" % s, "m%sr" % s, out)
+    rows_ = [r_ for r_ in (face_row(i, o_, n_) for o_, n_ in FACE_ROWS) if r_]
+    for la, lb in zip(rows_, rows_[1:]):
+        # zipper across the bus (left -> right, x decreasing)
+        a_, b_ = 0, 0
+        while a_ < len(la) - 1 or b_ < len(lb) - 1:
+            if b_ == len(lb) - 1 or (a_ < len(la) - 1 and -nodes_pos[la[a_ + 1]][0] <= -nodes_pos[lb[b_ + 1]][0]):
+                T(la[a_], la[a_ + 1], lb[b_], out)
+                a_ += 1
+            else:
+                T(la[a_], lb[b_ + 1], lb[b_], out)
+                b_ += 1
+cur = None
+for coll, a, b_, c, out in tri_rows:
+    if coll != cur:
+        ts.opt(triangleType="NORMALTYPE" if coll else "NONCOLLIDABLE")
+        cur = coll
+    tri(body, a, b_, c, out)
+ts.opt(triangleType="NORMALTYPE")
 
 fb = body.sec("flexbodies", ["mesh", "[group]:", "nonFlexMaterials"])
 for m in meta["meshes"]:
@@ -241,15 +514,24 @@ ns.opt(selfCollision=False)
 bs.opt(**BEAM_RESET)
 bs.opt(beamSpring=1001000, beamDamp=100, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
 DASH = ["f01l", "f01ll", "m01l", "f02l", "m02l", "f00l", "f00ll", "m00l"]
-PROP_DEF = {"steer": ("steering", "sw", -1000, 1000, 1.0),
-            "needle_speed": ("wheelspeed", "gs", -170, 0, -170 / 110 * 3.6),
-            "needle_rpm": ("rpm", "gr", -240, 0, -0.08)}
-for key, (func, nn, mn, mx, mult) in PROP_DEF.items():
+# (func, node prefix, min, max, multiplier, offset, tilt override).  The prop meshes are LOCAL (origin = pivot,
+# local Z = rotation axis): baseTranslationGlobal puts them at the pivot and, with no baseRotationGlobal, they take
+# the orientation of the idRef/idX/idY frame (X = +x, Y = tilted, Z = Y x X).  Without it they sat at the vehicle
+# origin, under the bus (11/2026).  Needles: angles measured on instrumental_scania_euro_6.color.png, rest pose
+# pointing to +x (left, -90 deg from the dial top), positive rotation = clockwise for the driver.
+#   speedo: 0 km/h at -135 deg, 2.0 deg per km/h  -> 7.2 deg per m/s, offset -45
+#   rev counter: 0 rpm at -143.5 deg, 0.0956 deg per rpm -> offset -53.5
+# The dial face normal is (0, 0.8, 0.6) = 53 deg, not the 70 deg the PBSU script listed.
+PROP_DEF = {"steer": ("steering", "sw", -1000, 1000, -1.0, 0, None),   # steering electric < 0 = right; -1 turns the wheel clockwise
+            "needle_speed": ("wheelspeed", "gs", 0, 270, 7.2, -45, 53.1),
+            "needle_rpm": ("rpm", "gr", 0, 268, 0.0956, -53.5, 53.1)}
+for key, (func, nn, mn, mx, mult, off, tilt) in PROP_DEF.items():
     pinfo = meta["props"].get(key)
     if not pinfo:
         continue
     c = pinfo["pivot"]
-    t = math.radians(pinfo["tilt"])
+    t = math.radians(tilt if tilt is not None else pinfo["tilt"])
+    lift = 0.0 if key == "steer" else 0.006      # needles sat behind the dial face; lift them along its normal
     v = (0.0, math.cos(t), -math.sin(t))
     node(body, nn + "0", c[0], c[1], c[2], 1.5)
     node(body, nn + "x", c[0] + 0.15, c[1], c[2], 1.5)
@@ -260,7 +542,8 @@ for key, (func, nn, mn, mx, mult) in PROP_DEF.items():
     beam(body, nn + "0", nn + "y")
     beam(body, nn + "x", nn + "y")
     props.add(func, P + "_" + key, nn + "0", nn + "x", nn + "y", {"x": 0, "y": 0, "z": 0},
-              {"x": 0, "y": 0, "z": 1}, {"x": 0, "y": 0, "z": 0}, mn, mx, 0, round(mult, 4))
+              {"x": 0, "y": 0, "z": 1}, {"x": 0, "y": 0, "z": 0}, mn, mx, off, round(mult, 4),
+              {"baseTranslationGlobal": {"x": r3(c[0]), "y": r3(c[1] + lift * math.sin(t)), "z": r3(c[2] + lift * math.cos(t))}})
 ns.opt(collision=True)
 ns.opt(selfCollision=True)
 
@@ -270,155 +553,393 @@ cams.opt(selfCollision=False)
 cams.opt(nodeWeight=2)
 cams.opt(beamSpring=900, beamDamp=200)
 cams.opt(beamDeform="FLT_MAX", beamStrength="FLT_MAX")
-cams.add("driver", 0.60, -4.52, 1.72, 65, "f01l", "f01ll", "m01l", "f02l", "f02ll", "m02l", {"isInside": True})
+cams.add("driver", 0.61, -4.72, 1.64, 65, "f01l", "f01ll", "m01l", "f02l", "f02ll", "m02l", {"isInside": True})
 cams.add("passenger", 0.55, -4.10, 3.35, 75, "m02l", "m02r", "r02l", "r02r", "m03l", "r03l", {"isInside": True})
 body.d["glowMap"] = glow
 
 # ================================================================== AXLES
-# loads for spring preload are computed after all masses are known; springs are filled in later
+# Three rigid axles on air bags, each located by 4 links: two lower links + an upper V (lateral location).
+# Front: links and drag link ahead of the axle, parallel and of equal length (no bump/roll steer).
+# Drive: links ahead.  Tag: rigid, not steered (Brazilian spec), links behind.
+# Everything is built at ride height; bag pressures come from the static load (filled in at the end).
 axle_parts = {}
-spring_rows = []   # (part, seat, top, axle_key)
 unsprung = set()
+bag_rows = []      # (part, key, side, seat, top, n_bags_this_side)
+shock_rows = []    # (part, key, side, bottom, top)
+arb_rows = []      # (part, key, n1, n2, n3, n4)
+LINK = 0.95        # link length (plan), the drag link has the same length
 
 
-def frame_targets(y0, side):
-    """Body nodes around an axle station used to anchor suspension mounts."""
-    i = min(range(NS), key=lambda k: abs(STATIONS[k][0] - y0))
-    s = "l" if side > 0 else "r"
-    o = "ll" if side > 0 else "rr"
-    j1, j2 = max(i - 1, 0), min(i + 1, NS - 1)
-    return i, ["f%s%s" % (sid(i), s), "f%s%s" % (sid(i), o), "m%s%s" % (sid(i), s),
-               "f%s%s" % (sid(j1), s), "f%s%s" % (sid(j2), s), "m%s%s" % (sid(j1), s), "m%s%s" % (sid(j2), s)]
+def vsub(a, b):
+    return [a[i] - b[i] for i in range(3)]
 
 
-def link_mount_targets(ym, side):
-    i = min(range(NS), key=lambda k: abs(STATIONS[k][0] - ym))
-    s = "l" if side > 0 else "r"
-    o = "ll" if side > 0 else "rr"
-    other = "r" if side > 0 else "l"
-    j = i + 1 if STATIONS[i][0] < ym else i - 1
-    j = max(0, min(NS - 1, j))
-    return ["f%s%s" % (sid(i), s), "f%s%s" % (sid(i), o), "m%s%s" % (sid(i), s), "f%s%s" % (sid(j), s),
-            "f%s%s" % (sid(i), other), "f%s%s" % (sid(j), o)]
+def vadd(a, b):
+    return [a[i] + b[i] for i in range(3)]
 
 
-def build_axle(key, y0, steer, duals, link_dir, x_end, x_spring, wheel_x, weights):
-    p = key.lower()
+def vmul(a, k):
+    return [x * k for x in a]
+
+
+def vlen(a):
+    return math.sqrt(sum(x * x for x in a))
+
+
+def rot(p, o, axis, ang):
+    """rotate point p about the axis through o (Rodrigues)"""
+    k = vmul(axis, 1 / vlen(axis))
+    v = vsub(p, o)
+    c, s = math.cos(ang), math.sin(ang)
+    kxv = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]]
+    kv = sum(k[i] * v[i] for i in range(3))
+    return vadd(o, [v[i] * c + kxv[i] * s + k[i] * kv * (1 - c) for i in range(3)])
+
+
+def near_frame(pos, k=6, rows=("f", "k"), exclude=()):
+    """nearest body frame nodes (f/k rows, both chords) to a mount position"""
+    cand = [n_ for n_ in nodes_pos if n_[0] in rows and re.fullmatch(r"[fk]\d\da?(ll|rr|l|r)", n_)
+            and n_ not in exclude]
+    cand.sort(key=lambda n_: vlen(vsub(nodes_pos[n_], pos)))
+    return cand[:k]
+
+
+def near_body(pos, k=6, rows=("f", "k", "b", "m", "n")):
+    cand = [n_ for n_ in nodes_pos if re.fullmatch(r"[fkbmnurt]\d\da?(ll|rr|l|r)", n_) and n_[0] in rows]
+    cand.sort(key=lambda n_: vlen(vsub(nodes_pos[n_], pos)))
+    return cand[:k]
+
+
+def new_axle_part(key):
     ax = Part("%s_axle_%s" % (P, key), "%s_axle_%s" % (P, key),
               {"F": "Eixo dianteiro direcional", "D": "Eixo de tracao (rodado duplo)", "T": "Terceiro eixo (auxiliar)"}[key],
               4000)
     axle_parts[key] = ax
-    before = set(nodes_pos)
     n = nodes_sec(ax)
     n.opt(frictionCoef=0.5)
     n.opt(nodeMaterial="|NM_METAL")
     n.opt(collision=True)
     n.opt(selfCollision=False)
-    n.opt(group="%s_axle_%s" % (P, key))
-    wc, we, ws = weights
-    node(ax, p + "a1", 0, y0 - 0.25, Z_WHEEL, wc)
-    node(ax, p + "a2", 0, y0 + 0.25, Z_WHEEL, wc)
-    node(ax, p + "a3", 0, y0, 0.70, wc)
-    node(ax, p + "a4", 0, y0, 0.24, wc)
-    for sgn, s in ((1, "l"), (-1, "r")):
-        node(ax, p + "a3" + s, sgn * x_end, y0, 0.70, we)
-        node(ax, p + "a4" + s, sgn * x_end, y0, 0.25, we)
-        if not steer:
-            node(ax, p + "a1" + s, sgn * x_end, y0 - 0.25, Z_WHEEL, we)
-            node(ax, p + "a2" + s, sgn * x_end, y0 + 0.25, Z_WHEEL, we)
-        node(ax, p + "as" + s, sgn * x_spring, y0, 0.70, ws)
-    if steer:
-        n.opt(group="%s_knuckle" % P)
-        for sgn, s in ((1, "l"), (-1, "r")):
-            node(ax, p + "a5" + s, sgn * (x_end - 0.08), y0 + 0.38, 0.25, 30)
-            node(ax, p + "a6" + s, sgn * (x_end + 0.14), y0 - 0.30, Z_WHEEL, 30)
-            node(ax, p + "a7" + s, sgn * (x_end - 0.24), y0 - 0.03, 0.55, 30)
-    # wheel hub nodes
-    n.opt(collision=True)
-    for sgn, s in ((1, "l"), (-1, "r")):
-        n.opt(group="wheelhub_%s%s" % (key, "L" if sgn > 0 else "R"))
-        node(ax, p + "w1" + s, sgn * wheel_x[1], y0, Z_WHEEL, 30 if not duals else 45)          # inner
-        node(ax, p + "w1" + s + s, sgn * wheel_x[0], y0, Z_WHEEL, 30 if not duals else 45)      # outer
-    n.opt(group="")
-    unsprung.update(k for k in nodes_pos if k not in before)
-    # frame-side mounts (part of body structure)
-    n.opt(collision=False)
-    n.opt(group=P + "_body")
-    for sgn, s in ((1, "l"), (-1, "r")):
-        node(ax, p + "lm" + s, sgn * X_RAIL, y0 + link_dir * 0.95, 0.30, 35)
-        node(ax, p + "um" + s, sgn * x_spring, y0 + link_dir * 0.95, 0.80, 35)
-        node(ax, p + "st" + s, sgn * x_spring, y0, 1.19, 45)
-    if steer:
-        node(ax, p + "x9l", x_end - 0.24, y0 - 0.95, 0.60, 35)
-    n.opt(group="")
+    return ax, n, beams_sec(ax)
 
+
+def mount(ax, name, pos, w=35, k=6, mirror=True):
+    """frame-side bracket node(s) tied to the nearest frame nodes (part of the sprung mass)"""
+    nodes_sec(ax).opt(collision=False)
+    nodes_sec(ax).opt(group="")
+    out = []
+    for sgn, s in (((1, "l"), (-1, "r")) if mirror else ((1, ""),)):
+        nm = name + s
+        p = [sgn * pos[0], pos[1], pos[2]]
+        node(ax, nm, p[0], p[1], p[2], w)
+        out.append(nm)
+    nodes_sec(ax).opt(collision=True)
+    return out
+
+
+def tie_mounts(ax, names, k=6, extra=()):
     b = beams_sec(ax)
     b.opt(**BEAM_RESET)
     b.opt(deformLimitExpansion=1.1)
-    b.opt(beamSpring=45001000 if duals else 30001000, beamDamp=1000, beamDeform=200000, beamStrength="FLT_MAX")
+    b.opt(beamSpring=30001000, beamDamp=1500, beamDeform=200000, beamStrength="FLT_MAX")
+    for nm in names:
+        for t in near_frame(nodes_pos[nm], k):
+            beam(ax, nm, t)
+    for a, c in extra:
+        beam(ax, a, c)
+
+
+def truss(ax, names):
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            beam(ax, names[i], names[j])
+
+
+# ------------------------------------------------------------------ FRONT AXLE (steered)
+y0 = AX_F
+ax, n, b = new_axle_part("F")
+before = set(nodes_pos)
+n.opt(group=P + "_axle_F")
+node(ax, "fa1", 0, y0 - 0.22, Z_WHEEL, 50)
+node(ax, "fa2", 0, y0 + 0.22, Z_WHEEL, 50)
+node(ax, "fa3", 0, y0, 0.68, 50)
+node(ax, "fa4", 0, y0, 0.30, 50)
+cas = math.tan(math.radians(CASTER_DEG)) * 0.44 / 2      # kingpin top behind, bottom ahead
+for sgn, s in ((1, "l"), (-1, "r")):
+    node(ax, "fa3" + s, sgn * 0.97, y0 + cas, 0.70, 35)        # kingpin top (KPI ~6.5 deg, scrub ~2.5 cm)
+    node(ax, "fa4" + s, sgn * 1.02, y0 - cas, 0.26, 35)        # kingpin bottom
+    node(ax, "fa8" + s, sgn * 0.66, y0, 0.30, 35)            # lower link pivot
+    node(ax, "fas" + s, sgn * 0.66, y0, 0.72, 35)            # bag seat, shock bottom
+    node(ax, "fa1" + s, sgn * 0.82, y0 - 0.22, Z_WHEEL, 30)  # axle ends off the axle plane: torsional
+    node(ax, "fa2" + s, sgn * 0.82, y0 + 0.22, Z_WHEEL, 30)  # stiffness against brake wind-up
+n.opt(group="%s_knuckle" % P)
+ack = 0.40 * math.tan(math.radians(ACKERMANN_DEG))
+for sgn, s in ((1, "l"), (-1, "r")):
+    node(ax, "fa5" + s, sgn * (1.015 - ack), y0 + 0.40, 0.28, 25)     # tie rod arm (behind the axle)
+    node(ax, "fa6" + s, sgn * 1.12, y0 - 0.30, Z_WHEEL, 25)           # front knuckle arm (steering stop)
+    node(ax, "fa7" + s, sgn * 0.74, y0, 0.52, 25)                     # drag link arm
+for sgn, s in ((1, "l"), (-1, "r")):
+    n.opt(group="wheelhub_F%s" % ("L" if sgn > 0 else "R"))
+    node(ax, "fw1" + s, sgn * 0.92, y0, Z_WHEEL, 30)
+    node(ax, "fw1" + s + s, sgn * 1.23, y0, Z_WHEEL, 30)
+n.opt(group="")
+unsprung.update(k for k in nodes_pos if k not in before)
+lm = mount(ax, "flm", (0.66, y0 - LINK, 0.32))
+um = mount(ax, "fum", (0.45, y0 - LINK, 0.72))
+st = mount(ax, "fst", (0.66, y0, 1.03))
+sh = mount(ax, "fsh", (0.80, y0 + 0.16, 1.20), 25)
+# steering box (left): pitman axis fx3l-fx4l, reference fx5l, pitman ball fa9l (+ lower helper fa19l)
+nodes_sec(ax).opt(collision=False)
+node(ax, "fx3l", 0.99, y0 - LINK, 0.70, 25)
+node(ax, "fx4l", 0.99, y0 - LINK, 0.38, 25)
+node(ax, "fx5l", 0.85, y0 - LINK - 0.35, 0.55, 20)
+node(ax, "fa9l", 0.74, y0 - LINK, 0.52, 30)
+node(ax, "fa19l", 0.74, y0 - LINK, 0.40, 12)
+nodes_sec(ax).opt(collision=True)
+b.opt(**BEAM_RESET)
+b.opt(deformLimitExpansion=1.1)
+b.opt(beamSpring=28001000, beamDamp=1000, beamDeform=150000, beamStrength="FLT_MAX")
+truss(ax, ["fa1", "fa2", "fa3", "fa4"])
+for s in ("l", "r"):
+    ends = ["fa3" + s, "fa4" + s, "fa8" + s, "fas" + s, "fa1" + s, "fa2" + s]
+    truss(ax, ends)
+    for e in ends:
+        for c in ("fa1", "fa2", "fa3", "fa4"):
+            beam(ax, e, c)
+for a_ in ("fa1", "fa2", "fa3", "fa4"):
+    beam(ax, a_ + "l", a_ + "r")
+# knuckles: rotate about the kingpin fa3-fa4
+for s in ("l", "r"):
+    for k in ("fa5", "fa6", "fa7"):
+        beam(ax, k + s, "fa3" + s)
+        beam(ax, k + s, "fa4" + s)
+    truss(ax, ["fa5" + s, "fa6" + s, "fa7" + s])
+b.opt(beamSpring=40001000, beamDamp=500, beamDeform=150000, beamStrength=1500000)
+for s in ("l", "r"):
+    b.opt(breakGroup="wheel_F" + s.upper())
+    for h in ("fw1" + s, "fw1" + s + s):
+        for t in ("fa3", "fa4", "fa5", "fa6", "fa7"):
+            beam(ax, h, t + s, **({"name": "axle_F" + s.upper()} if (h == "fw1" + s and t == "fa3") else {}))
+    b.opt(breakGroup="")
+b.opt(beamSpring=3001000, beamDamp=150, beamDeform=150000, beamStrength="FLT_MAX")
+beam(ax, "fw1l", "fw1ll")
+beam(ax, "fw1r", "fw1rr")
+tie_mounts(ax, lm + um, extra=[("flml", "flmr"), ("fuml", "fumr"), ("flml", "fuml"), ("flmr", "fumr")])
+tie_mounts(ax, st + sh, k=5)
+tie_mounts(ax, ["fx3l", "fx4l", "fx5l"], k=6, extra=[("fx3l", "fx4l"), ("fx3l", "fx5l"), ("fx4l", "fx5l")])
+# links
+b.opt(beamSpring=50001000, beamDamp=8000, beamDeform=300000, beamStrength=3000000)
+for s in ("l", "r"):
+    beam(ax, "fa8" + s, "flm" + s, dampCutoffHz=500)
+    beam(ax, "fa3", "fum" + s, dampCutoffHz=500)
+# steering linkage: pitman arm (rigid about its axis), drag link, tie rod
+fa_vars = [["$toe_F", "range", "", "Wheel Alignment", 1.0007, 0.98, 1.02, "Convergencia", "Ajuste da convergencia", {"subCategory": "Front"}],
+           ["$steer_center_F", "range", "", "Wheel Alignment", 0.0, -0.02, 0.02, "Centro da direcao", "Ajuste fino do centro", {"subCategory": "Front"}]]
+ax.d["variables"] = [["name", "type", "unit", "category", "default", "min", "max", "title", "description"]] + fa_vars
+b.opt(beamSpring=35001000, beamDamp=1000, beamDeform=150000, beamStrength="FLT_MAX")
+for a_ in ("fx3l", "fx4l"):
+    beam(ax, a_, "fa9l")
+    beam(ax, a_, "fa19l")
+beam(ax, "fa9l", "fa19l")
+b.opt(beamSpring=60001000, beamDamp=2000, beamDeform=200000, beamStrength=900000)
+beam(ax, "fa9l", "fa7l", beamPrecompression="$=1+$steer_center_F+%g" % STEER_TRIM, beamPrecompressionTime=0.5, dampCutoffHz=500)
+beam(ax, "fa5l", "fa5r", beamPrecompression="$toe_F", beamPrecompressionTime=0.5, dampCutoffHz=500)
+b.opt(**BEAM_RESET)
+tb_ = ax.sec("torsionbars", ["id1:", "id2:", "id3:", "id4:"])
+tb_.opt(spring=4000, damp=10, deform=45000, strength=2500000)
+tb_.add("fx3l", "fx4l", "fa9l", "fa19l")
+
+
+# --- steering kinematics: knuckle angle for a pitman rotation, to size the hydro and the lock stops
+def knuckle_pts(s, ang):
+    """knuckle points rotated about the kingpin; ang > 0 = wheel front towards +x (left turn) on both sides"""
+    top, bot = nodes_pos["fa3" + s], nodes_pos["fa4" + s]
+    axis = vsub(top, bot)
+    return {k: rot(list(nodes_pos[k + s]), list(bot), axis, ang) for k in ("fa5", "fa6", "fa7")}
+
+
+def solve(fn, lo, hi):
+    flo = fn(lo)
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        fm = fn(mid)
+        if (fm > 0) == (flo > 0):
+            lo, flo = mid, fm
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+L_drag = dist("fa9l", "fa7l")
+L_tie = dist("fa5l", "fa5r")
+pit_axis = vsub(nodes_pos["fx3l"], nodes_pos["fx4l"])
+
+
+def steer_from_pitman(phi):
+    """phi: pitman rotation (rad, about +z through fx4l). returns (left, right) knuckle angles, + = left turn"""
+    ball = rot(list(nodes_pos["fa9l"]), list(nodes_pos["fx4l"]), pit_axis, phi)
+    dl = solve(lambda a: vlen(vsub(knuckle_pts("l", a)["fa7"], ball)) - L_drag, -1.2, 1.2)
+    pl = knuckle_pts("l", dl)["fa5"]
+    dr = solve(lambda a: vlen(vsub(knuckle_pts("r", a)["fa5"], pl)) - L_tie, -1.2, 1.2)
+    return dl, dr
+
+
+# positive knuckle angle (left wheel front moving to +x) = left turn; find the pitman angle for each lock
+def lock_for(direction):
+    """returns pitman angle giving STEER_INNER_DEG on the inner wheel for a left (+1) or right (-1) turn"""
+    tgt = math.radians(STEER_INNER_DEG)
+    def f(phi):
+        dl, dr = steer_from_pitman(phi)
+        inner = dl if direction > 0 else -dr       # left turn: left wheel inner; right turn: right wheel
+        return inner - tgt
+    lo = 0.0
+    while abs(lo) < 1.2:                     # step out from the centre until the target is passed
+        hi = lo + direction * 0.02
+        if f(hi) > 0:
+            return solve(f, lo, hi)
+        lo = hi
+    return None
+
+
+phiL, phiR = lock_for(1), lock_for(-1)
+assert phiL is not None and phiR is not None, (phiL, phiR)
+steer_info = {"pitman_rad": [round(phiL, 3), round(phiR, 3)]}
+locks = {}
+for d, ph in (("left", phiL), ("right", phiR)):
+    dl, dr = steer_from_pitman(ph)
+    locks[d] = (dl, dr)
+    steer_info[d] = [round(math.degrees(dl), 1), round(math.degrees(dr), 1)]
+dl0, dr0 = steer_from_pitman(0.0)
+steer_info["centre"] = [round(math.degrees(dl0), 2), round(math.degrees(dr0), 2)]
+# hard steering stops 2 deg past the hydro travel (the hydro sets the lock, the stop only backs it up)
+b.opt(beamType="|SUPPORT", beamLongBound=5)
+b.opt(beamSpring=10001000, beamDamp=500, beamDeform=250000, beamStrength=1000000)
+d2 = math.radians(2)
+STOP_ANG = {"l": (abs(locks["left"][0]) + d2, -(abs(locks["right"][0]) + d2)),     # (fa5 stop, fa6 stop)
+            "r": (-(abs(locks["right"][1]) + d2), abs(locks["left"][1]) + d2)}
+for s in ("l", "r"):
+    p5 = knuckle_pts(s, STOP_ANG[s][0])["fa5"]
+    p6 = knuckle_pts(s, STOP_ANG[s][1])["fa6"]
+    pre5 = vlen(vsub(p5, nodes_pos["fa2"])) / dist("fa5" + s, "fa2")
+    pre6 = vlen(vsub(p6, nodes_pos["fa1"])) / dist("fa6" + s, "fa1")
+    steer_info["stop_" + s] = [round(pre5, 4), round(pre6, 4)]
+    beam(ax, "fa5" + s, "fa2", beamPrecompression=round(pre5, 4))
+    beam(ax, "fa6" + s, "fa1", beamPrecompression=round(pre6, 4))
+# steering dampers on the knuckles
+b.opt(beamPrecompression=1, beamType="|BOUNDED", beamLongBound=1, beamShortBound=1)
+b.opt(beamSpring=0, beamDeform=50000, beamStrength=100000, beamLimitSpring=0, beamLimitDamp=0)
+for s in ("l", "r"):
+    beam(ax, "fa5" + s, "fa2", beamDamp=600, beamDampRebound=600, beamDampFast=2000, beamDampReboundFast=2000,
+         beamDampVelocitySplit=0.025)
+b.opt(**BEAM_RESET)
+ax.d["torsionHydros"] = [["id1:", "id2:", "id3:", "id4:"],
+                         {"spring": 1500000, "damp": 2, "deform": "FLT_MAX", "strength": 1500000},
+                         ["fa9l", "fx3l", "fx4l", "fx5l",
+                          {"precompressionAngle": 0, "precompressionTime": 1.01, "inputFactor": STEER_SIGN,
+                           "inLimit": -round(abs(phiR if STEER_SIGN < 0 else phiL), 3),
+                           "outLimit": round(abs(phiL if STEER_SIGN < 0 else phiR), 3),
+                           "steeringWheelLock": STEER_WHEEL_LOCK, "inRate": 4, "outRate": 4,
+                           "inputSource": "steering_input"}]]
+ax.d["input"] = {"FFBcoef": 4}
+ax.d["controller"] = [["fileName"], ["powerSteering", {"constantOffset": -0.55}]]
+for s in ("l", "r"):
+    bag_rows.append((ax, "F", s, "fas" + s, "fst" + s, 1))
+    shock_rows.append((ax, "F", s, "fas" + s, "fsh" + s))
+arb_rows.append((ax, "F", "flml", "fa8l", "fa8r", "flmr"))
+tr = tris_sec(ax)
+tr.opt(groundModel="metal")
+tr.opt(dragCoef=5)
+tr.opt(triangleType="NONCOLLIDABLE")
+tri(ax, "fa1", "fa3", "fa2", (0, 0, 1))
+tri(ax, "fa1", "fa4", "fa2", (0, 0, -1))
+tr.opt(triangleType="NORMALTYPE")
+
+
+# ------------------------------------------------------------------ DRIVE and TAG axles (rigid)
+def rigid_axle(key, y0, d, wheel_x, wc, we, bag_dy, bag_x, ws):
+    p = key.lower()
+    ax, n, b = new_axle_part(key)
+    before = set(nodes_pos)
+    n.opt(group="%s_axle_%s" % (P, key))
+    node(ax, p + "a1", 0, y0 - 0.25, Z_WHEEL, wc)
+    node(ax, p + "a2", 0, y0 + 0.25, Z_WHEEL, wc)
+    node(ax, p + "a3", 0, y0, 0.75, wc)
+    node(ax, p + "a4", 0, y0, 0.25, wc)
+    seats = {"l": [], "r": []}
+    for sgn, s in ((1, "l"), (-1, "r")):
+        node(ax, p + "a1" + s, sgn * 0.80, y0 - 0.25, Z_WHEEL, we)
+        node(ax, p + "a2" + s, sgn * 0.80, y0 + 0.25, Z_WHEEL, we)
+        node(ax, p + "a3" + s, sgn * 0.80, y0, 0.70, we)
+        node(ax, p + "a4" + s, sgn * 0.80, y0, 0.25, we)
+        node(ax, p + "a8" + s, sgn * 0.62, y0, 0.27, we)             # lower link pivot
+        for j, dy in enumerate(bag_dy):
+            nm = p + "as" + s + ("" if len(bag_dy) == 1 else str(j + 1))
+            node(ax, nm, sgn * bag_x, y0 + dy, 0.66, ws)              # bag seat (axle carrier)
+            seats[s].append(nm)
+    for sgn, s in ((1, "l"), (-1, "r")):
+        n.opt(group="wheelhub_%s%s" % (key, "L" if sgn > 0 else "R"))
+        node(ax, p + "w1" + s, sgn * wheel_x[1], y0, Z_WHEEL, 45 if key == "D" else 30)
+        node(ax, p + "w1" + s + s, sgn * wheel_x[0], y0, Z_WHEEL, 45 if key == "D" else 30)
+    n.opt(group="")
+    unsprung.update(k for k in nodes_pos if k not in before)
+    lm = mount(ax, p[0] + "lm", (0.62, y0 + d * LINK, 0.30))
+    um = mount(ax, p[0] + "um", (0.42, y0 + d * LINK, 0.80))
+    tops = {"l": [], "r": []}
+    for j, dy in enumerate(bag_dy):
+        for nm in mount(ax, p[0] + "st" + ("" if len(bag_dy) == 1 else str(j + 1)), (bag_x, y0 + dy, 1.03), 30):
+            tops[nm[-1] if len(bag_dy) == 1 else nm[-1]].append(nm)
+    shp = [(-0.30, 0.0), (0.30, 0.0)] if key == "D" else [(0.0, 0.12 * d)]
+    sh_tops, sh_bots = {"l": [], "r": []}, {"l": [], "r": []}
+    for j, (dy, dyt) in enumerate(shp):
+        for nm in mount(ax, p[0] + "sh" + ("" if len(shp) == 1 else str(j + 1)), (0.80, y0 + dy + dyt, 1.22), 25):
+            sh_tops[nm[-1]].append(nm)
+        for s in ("l", "r"):
+            sh_bots[s].append(p + ("a1" if dy < 0 else ("a2" if dy > 0 else "a3")) + s)
+    b.opt(**BEAM_RESET)
+    b.opt(deformLimitExpansion=1.1)
+    b.opt(beamSpring=32001000 if key == "D" else 24001000, beamDamp=1000, beamDeform=250000, beamStrength="FLT_MAX")
     c = [p + "a1", p + "a2", p + "a3", p + "a4"]
-    for i in range(4):
-        for j in range(i + 1, 4):
-            beam(ax, c[i], c[j])
+    truss(ax, c)
     for s in ("l", "r"):
-        ends = [p + "a3" + s, p + "a4" + s] + ([] if steer else [p + "a1" + s, p + "a2" + s])
-        for i in range(len(ends)):
-            for j in range(i + 1, len(ends)):
-                beam(ax, ends[i], ends[j])
+        ends = [p + "a1" + s, p + "a2" + s, p + "a3" + s, p + "a4" + s]
+        truss(ax, ends)
         for e in ends:
             for cc in c:
                 beam(ax, e, cc)
-        for t in ends[:2] + c:
-            beam(ax, p + "as" + s, t)
-    beam(ax, p + "a3l", p + "a3r")
-    beam(ax, p + "a4l", p + "a4r")
-    # hubs
-    b.opt(beamSpring=25001000, beamDamp=800, beamDeform=200000, beamStrength="FLT_MAX")
+        for e in [p + "a8" + s] + seats[s]:
+            for t in ends + [p + "a3", p + "a4"]:
+                beam(ax, e, t)
+        if len(seats[s]) > 1:
+            beam(ax, seats[s][0], seats[s][1])
+    for a_ in ("a1", "a2", "a3", "a4"):
+        beam(ax, p + a_ + "l", p + a_ + "r")
+    b.opt(beamSpring=40001000, beamDamp=500, beamDeform=200000, beamStrength=2000000)
     for s in ("l", "r"):
-        hub = [p + "w1" + s, p + "w1" + s + s]
-        beam(ax, hub[0], hub[1])
-        if steer:
-            kn = [p + "a5" + s, p + "a6" + s, p + "a7" + s]
-            for k in kn:
-                beam(ax, k, p + "a3" + s)
-                beam(ax, k, p + "a4" + s)
-            beam(ax, kn[0], kn[1])
-            beam(ax, kn[0], kn[2])
-            beam(ax, kn[1], kn[2])
-            for h in hub:
-                for t in kn + [p + "a3" + s, p + "a4" + s]:
-                    beam(ax, h, t, **({"name": "axle_%s%s" % (key, s.upper())} if (h == hub[0] and t == p + "a3" + s) else {}))
-        else:
-            for h in hub:
-                for t in (p + "a1" + s, p + "a2" + s, p + "a3" + s, p + "a4" + s):
-                    beam(ax, h, t, **({"name": "axle_%s%s" % (key, s.upper())} if (h == hub[0] and t == p + "a3" + s) else {}))
-    if steer:
-        beam(ax, p + "a5l", p + "a5r")       # tie rod
-    # frame mounts (rigid to the body)
-    b.opt(beamSpring=15001000, beamDamp=800, beamDeform=150000, beamStrength="FLT_MAX")
-    for sgn, s in ((1, "l"), (-1, "r")):
-        attach(ax, p + "lm" + s, link_mount_targets(y0 + link_dir * 0.95, sgn))
-        attach(ax, p + "um" + s, link_mount_targets(y0 + link_dir * 0.95, sgn))
-        beam(ax, p + "lm" + s, p + "um" + s)
-        _, ft = frame_targets(y0, sgn)
-        attach(ax, p + "st" + s, ft)
-    beam(ax, p + "lml", p + "lmr")
-    if steer:
-        attach(ax, p + "x9l", ["f02l", "f02ll", "f03l", "f02r", "m02l", "f01l"])
-    # suspension links
-    b.opt(beamSpring=25001000, beamDamp=2500, beamDeform=300000, beamStrength=3000000)
-    beam(ax, p + "a4", p + "lml", dampCutoffHz=500)
-    beam(ax, p + "a4", p + "lmr", dampCutoffHz=500)
-    beam(ax, p + "asl", p + "uml", dampCutoffHz=500)
-    beam(ax, p + "asr", p + "umr", dampCutoffHz=500)
+        b.opt(breakGroup="wheel_%s%s" % (key, s.upper()))
+        for h in (p + "w1" + s, p + "w1" + s + s):
+            for t in (p + "a1" + s, p + "a2" + s, p + "a3" + s, p + "a4" + s):
+                beam(ax, h, t, **({"name": "axle_%s%s" % (key, s.upper())} if (h == p + "w1" + s and t == p + "a3" + s) else {}))
+        b.opt(breakGroup="")
+    b.opt(beamSpring=3001000, beamDamp=150, beamDeform=200000, beamStrength="FLT_MAX")
     for s in ("l", "r"):
-        spring_rows.append((ax, p + "as" + s, p + "st" + s, key))
-    if steer:
-        hy = ax.sec("hydros", ["id1:", "id2:"])
-        hy.opt(beamPrecompression=1, beamType="|NORMAL", beamLongBound=1, beamShortBound=1)
-        hy.opt(beamSpring=15001000, beamDamp=1000, beamDeform=200000, beamStrength="FLT_MAX")
-        hy.add(p + "x9l", p + "a7l", {"factor": 0.18, "steeringWheelLock": 900, "inRate": 1.2, "outRate": 1.2,
-                                      "inputSource": "steering_input", "inputFactor": 1})
+        beam(ax, p + "w1" + s, p + "w1" + s + s)
+    tie_mounts(ax, lm + um, extra=[(lm[0], lm[1]), (um[0], um[1]), (lm[0], um[0]), (lm[1], um[1])])
+    tie_mounts(ax, tops["l"] + tops["r"] + sh_tops["l"] + sh_tops["r"], k=5)
+    b.opt(beamSpring=50001000, beamDamp=8000, beamDeform=350000, beamStrength=3000000)
+    for s in ("l", "r"):
+        beam(ax, p + "a8" + s, p[0] + "lm" + s, dampCutoffHz=500)
+        beam(ax, p + "a3", p[0] + "um" + s, dampCutoffHz=500)
+    # damper-only beams against axle wind-up / tramp
+    b.opt(beamSpring=0, beamDamp=6000, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
+    for s in ("l", "r"):
+        beam(ax, p + "a3" + s, p[0] + "lm" + s, dampCutoffHz=500)
+    b.opt(**BEAM_RESET)
+    for s in ("l", "r"):
+        for seat, top in zip(seats[s], tops[s]):
+            bag_rows.append((ax, key, s, seat, top, len(seats[s])))
+        for bot, top in zip(sh_bots[s], sh_tops[s]):
+            shock_rows.append((ax, key, s, bot, top))
+    arb_rows.append((ax, key, lm[0], p + "a8l", p + "a8r", lm[1]))
     tr = tris_sec(ax)
     tr.opt(groundModel="metal")
     tr.opt(dragCoef=5)
@@ -429,12 +950,8 @@ def build_axle(key, y0, steer, duals, link_dir, x_end, x_spring, wheel_x, weight
     return ax
 
 
-build_axle("F", AX_F, steer=True, duals=False, link_dir=1, x_end=0.86, x_spring=0.70,
-           wheel_x=(1.20, 0.87), weights=(45, 40, 40))
-build_axle("D", AX_D, steer=False, duals=True, link_dir=-1, x_end=0.80, x_spring=0.55,
-           wheel_x=(1.20, 0.62), weights=(90, 70, 50))
-build_axle("T", AX_T, steer=False, duals=False, link_dir=1, x_end=0.80, x_spring=0.70,
-           wheel_x=(1.18, 0.85), weights=(45, 40, 40))
+rigid_axle("D", AX_D, -1, wheel_x=(1.20, 0.62), wc=60, we=45, bag_dy=(-0.32, 0.32), bag_x=0.50, ws=35)
+rigid_axle("T", AX_T, 1, wheel_x=(1.22, 0.92), wc=40, we=30, bag_dy=(0.0,), bag_x=0.62, ws=30)
 
 
 # ------------------------------------------------------------------ wheels (pressureWheels + flexbodies)
@@ -475,10 +992,10 @@ def wheels(ax, key, specs, tire_w, brake, park, ff=False):
 
 ax = axle_parts["F"]
 wheels(ax, "F", [
-    ("FL", "wheel_FL", "tire_FL", "fw1ll", "fw1l", "fa6l", -1,
-     {"torqueCoupling:": "fa1", "torqueArm:": "fa2", "steerAxisUp:": "fa3l", "steerAxisDown:": "fa4l", "axleBeams": ["axle_FL"]}, 0),
-    ("FR", "wheel_FR", "tire_FR", "fw1rr", "fw1r", "fa6r", 1,
-     {"torqueCoupling:": "fa1", "torqueArm:": "fa2", "steerAxisUp:": "fa3r", "steerAxisDown:": "fa4r", "axleBeams": ["axle_FR"]}, 0),
+    ("FL", "wheel_FL", "tire_FL", "fw1ll", "fw1l", "fa4l", -1,
+     {"torqueCoupling:": "fa6l", "torqueArm:": "fa5l", "steerAxisUp:": "fa3l", "steerAxisDown:": "fa4l", "axleBeams": ["axle_FL"]}, 0),
+    ("FR", "wheel_FR", "tire_FR", "fw1rr", "fw1r", "fa4r", 1,
+     {"torqueCoupling:": "fa6r", "torqueArm:": "fa5r", "steerAxisUp:": "fa3r", "steerAxisDown:": "fa4r", "axleBeams": ["axle_FR"]}, 0),
 ], 0.29, 14000, 0)
 ax = axle_parts["D"]
 wheels(ax, "D", [
@@ -768,37 +1285,175 @@ for pname, label, s in skin_parts:
     sp.d["globalSkin"] = s
     skin_objs.append(sp)
 
-# ================================================================== SPRINGS (preload from static load)
+# ================================================================== MASS TRIM + AIR SUSPENSION (static load)
+# Shell node weights are scaled (with a linear gradient along the bus) so the total and the front axle load
+# hit TARGET_TOTAL / TARGET_AXLE_F.  Then the bag pressures are set from the static load of each axle.
+WHEEL_KG = 16 * 2 * 2.5 + 16 * 2 * 1.3          # pressureWheels hub + tyre nodes per wheel
+FUEL_KG, FUEL_Y = 510.0, -0.55                  # full tank: the game adds this mass to the fuel nodes
+N_WHEELS = {"F": 2, "D": 4, "T": 2}
+AXLE_Y = {"F": AX_F, "D": AX_D, "T": AX_T}
+unsprung_kg = {k: N_WHEELS[k] * WHEEL_KG for k in "FDT"}
+for nm in unsprung:
+    key = {"f": "F", "d": "D", "t": "T"}[nm[0]]
+    unsprung_kg[key] += node_mass[nm]
+# rear bags: drive + tag of one side share one circuit, so the rear load splits by bag area
+bag_area = {}
+for part_, key, s, seat, top, nb in bag_rows:
+    bag_area[key] = bag_area.get(key, 0) + BAG_A[key]
+A_R = bag_area["D"] + bag_area["T"]
+Y_R = (bag_area["D"] * AX_D + bag_area["T"] * AX_T) / A_R
+shell = {nm for nm, _ in body_nodes}
+fixed = {k: v for k, v in node_mass.items() if k not in unsprung and k not in shell}      # engine, mounts, props...
+M_fixed = sum(fixed.values()) + FUEL_KG
+Y_fixed = (sum(node_mass[k] * nodes_pos[k][1] for k in fixed) + FUEL_KG * FUEL_Y)
+Ms = TARGET_TOTAL - sum(unsprung_kg.values())                  # sprung mass target
+F_sprung = TARGET_AXLE_F - unsprung_kg["F"]
+y_cg = Y_R - F_sprung / Ms * (Y_R - AX_F)                      # sprung CG that gives the front axle load
+M_shell = Ms - M_fixed
+Y_shell = (Ms * y_cg - Y_fixed) / M_shell                      # required shell CG
+w0 = sum(w for _, w in body_nodes)
+ym0 = sum(w * nodes_pos[nm][1] for nm, w in body_nodes) / w0
+yy = sum(w * (nodes_pos[nm][1] - ym0) ** 2 for nm, w in body_nodes) / w0
+grad = (Y_shell - ym0) / yy                                    # w_i * (1 + grad*(y-ym0)) moves the CG by grad*var
+for nm, w in body_nodes:
+    f = max(0.4, min(2.0, 1 + grad * (nodes_pos[nm][1] - ym0)))
+    nw = round(w * f * M_shell / w0, 2)
+    node_opt[nm]["nodeWeight"] = nw
+    node_mass[nm] = nw
 sprung = {k: v for k, v in node_mass.items() if k not in unsprung}
-# unsprung: axle nodes + hubs + generated wheel nodes (approx 16*2*2.5 + 16*2*1.3 per wheel)
-wheel_mass = 16 * 2 * 2.5 + 16 * 2 * 1.3
-FUEL_KG, FUEL_Y, FUEL_Z = 510.0, -0.55, 0.62   # full tank: the game adds this mass to the fuel nodes
 M = sum(sprung.values()) + FUEL_KG
 cy = (sum(node_mass[k] * nodes_pos[k][1] for k in sprung) + FUEL_KG * FUEL_Y) / M
-cz = (sum(node_mass[k] * nodes_pos[k][2] for k in sprung) + FUEL_KG * FUEL_Z) / M
-K = {"F": 205000, "D": 200000, "T": 105000}
-yR = (AX_D * K["D"] + AX_T * K["T"]) / (K["D"] + K["T"])
-FF = M * 9.81 * (yR - cy) / (yR - AX_F)
-FRg = M * 9.81 - FF
-load = {"F": FF / 2, "D": FRg * K["D"] / (K["D"] + K["T"]) / 2, "T": FRg * K["T"] / (K["D"] + K["T"]) / 2}
-spring_info = {}
-for part_, seat, top, key in spring_rows:
-    Lb = dist(seat, top)
-    k = K[key]
-    pre = 1 + load[key] / (k * Lb)
-    c = 2 * 0.25 * math.sqrt(k * load[key] / 9.81)
+cz = (sum(node_mass[k] * nodes_pos[k][2] for k in sprung) + FUEL_KG * 0.62) / M
+LOAD_F = M * 9.81 * (Y_R - cy) / (Y_R - AX_F)                 # sprung load on the front bags (N)
+LOAD_R = M * 9.81 - LOAD_F
+corner = {"F": LOAD_F / 2, "D": LOAD_R * bag_area["D"] / A_R / 2, "T": LOAD_R * bag_area["T"] / A_R / 2}
+gauge = {"F": LOAD_F / bag_area["F"], "D": LOAD_R / A_R, "T": LOAD_R / A_R}      # Pa
+PSI = 6894.757
+air_info = {"sprung_kg": round(M), "cg_y": round(cy, 2), "cg_z": round(cz, 2),
+            "axle_kg": {k: round(corner[k] * 2 / 9.81 + unsprung_kg[k]) for k in "FDT"},
+            "psi": {k: round(gauge[k] / PSI, 1) for k in "FDT"}}
+# bag + stops + droop limit
+BAG_GROUP = {("F", "l"): "frontLeft", ("F", "r"): "frontRight", ("D", "l"): "rearLeft", ("D", "r"): "rearRight",
+             ("T", "l"): "rearLeft", ("T", "r"): "rearRight"}
+bag_data = [["beamName", "groupName"]]
+bag_len = {}            # design (= ride height) length of each bag: the levelling target
+TRAVEL_BUMP, TRAVEL_DROOP = 0.11, 0.10
+for part_, key, s, seat, top, nb in bag_rows:
+    L0 = dist(seat, top)
+    nm = "airbag_%s%s%s" % (key, s.upper(), "" if nb == 1 else str(len([r for r in bag_data[1:] if r[0].startswith("airbag_%s%s" % (key, s.upper()))]) + 1))
+    bag_data.append([nm, BAG_GROUP[(key, s)], {"crossFlowTag": BAG_GROUP[(key, s)]}])
+    bag_len[nm] = L0
     b = beams_sec(part_)
-    b.opt(beamPrecompression=1, beamType="|NORMAL", beamLongBound=1, beamShortBound=1)
-    b.opt(beamSpring=k, beamDamp=300, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
-    beam(part_, seat, top, beamPrecompression=round(pre, 4), beamPrecompressionTime=0.5)
-    b.opt(beamType="|BOUNDED", beamLongBound=0.25, beamShortBound=0.6, beamSpring=0, beamDamp=round(c),
-          beamLimitSpring=5001000, beamLimitDamp=1000, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
-    beam(part_, seat, top, beamDampRebound=round(1.5 * c), dampCutoffHz=500)
-    b.opt(beamType="|SUPPORT", beamLongBound=2, beamSpring=10001000, beamDamp=500, beamDeform=300000,
-          beamStrength=2000000)
-    beam(part_, seat, top, beamPrecompression=0.72)
+    b.opt(beamPrecompression=1, beamType="|PRESSURED", beamLongBound=1, beamShortBound=1)
+    b.opt(beamSpring=100, beamDamp=0, beamDeform=150000, beamStrength=400000, beamLimitSpring=0, beamLimitDamp=0)
+    beam(part_, seat, top, name=nm, pressurePSI=round(gauge[key] / PSI, 2), surface=BAG_A[key], volumeCoef=1,
+         pressureLimitPSI=300)
+    # progressive rubber stops inside the bag (from ride height) and the droop limit; rates per side / nb
+    kc = corner[key] / 9.81 / 2700 / nb          # scale to a 2.7 t corner
+    b.opt(beamPrecompression=1, beamType="|BOUNDED", beamLongBound=1, beamShortBound=1)
+    b.opt(beamSpring=0, beamDamp=0, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
+    for k_, (trav, rate) in enumerate(((0.05, 250000), (0.075, 600000), (0.095, 1500000))):
+        beam(part_, seat, top, beamShortBound=round(trav / L0, 4), beamLongBound=5,
+             beamLimitSpring=round(rate * kc), beamLimitDamp=round(rate * kc * 0.02))
+    beam(part_, seat, top, beamShortBound=1, beamLongBound=round(TRAVEL_DROOP / L0, 4),
+         beamLimitSpring=round(3000000 * kc), beamLimitDamp=round(30000 * kc))
+    b.opt(beamType="|SUPPORT", beamLongBound=5)
+    b.opt(beamSpring=round(15001000 * kc), beamDamp=1000, beamDeform=400000, beamStrength=2000000)
+    beam(part_, seat, top, beamPrecompression=round(1 - TRAVEL_BUMP / L0, 4))
     b.opt(**BEAM_RESET)
-    spring_info[key] = {"len": round(Lb, 3), "k": k, "load_N": round(load[key]), "precomp": round(pre, 3), "damp": round(c)}
+    b.opt(beamLimitSpring="", beamLimitDamp="")
+# shocks: damping per side from c_crit of the corner (bag rate estimated isothermal P_abs*A/L), split over the
+# shocks of that side and corrected for their incline
+shock_info = {}
+for key in "FDT":
+    rows_ = [r for r in shock_rows if r[1] == key and r[2] == "l"]
+    bags = [r for r in bag_rows if r[1] == key and r[2] == "l"]
+    k_side = sum((gauge[key] + 101325) * BAG_A[key] / dist(r[3], r[4]) for r in bags)
+    m_side = corner[key] / 9.81
+    c_side = 2 * math.sqrt(k_side * m_side) * ZETA
+    shock_info[key] = {"k_side": round(k_side), "f_hz": round(math.sqrt(k_side / m_side) / 2 / math.pi, 2),
+                       "c_side": round(c_side)}
+    for part_, key_, s, bot, top in [r for r in shock_rows if r[1] == key]:
+        pb, pt = nodes_pos[bot], nodes_pos[top]
+        cosz = abs(pt[2] - pb[2]) / dist(bot, top)
+        c = c_side / len(rows_) / cosz ** 2
+        b = beams_sec(part_)
+        b.opt(beamPrecompression=1, beamType="|BOUNDED", beamLongBound=1, beamShortBound=1)
+        b.opt(beamSpring=0, beamDeform=150000, beamStrength=400000, beamLimitSpring=0, beamLimitDamp=0)
+        beam(part_, bot, top, beamDamp=round(1.0 * c), beamDampRebound=round(1.6 * c),
+             beamDampFast=round(0.65 * c), beamDampReboundFast=round(1.1 * c), beamDampVelocitySplit=0.12,
+             dampCutoffHz=500)
+        b.opt(**BEAM_RESET)
+# anti-roll bars: dihedral torsion bars about the axle line, arms = the lower links
+arb_info = {}
+for part_, key, n1, n2, n3, n4 in arb_rows:
+    half = abs(nodes_pos[n2][0])
+    arm = math.hypot(nodes_pos[n1][1] - nodes_pos[n2][1], nodes_pos[n1][2] - nodes_pos[n2][2])
+    k = ARB_ROLL[key] / (2 * half / arm) ** 2
+    arb_info[key] = round(k)
+    tb = part_.sec("torsionbars", ["id1:", "id2:", "id3:", "id4:"])
+    tb.opt(spring=round(k), damp=round(k * 0.01), deform="FLT_MAX", strength="FLT_MAX")
+    tb.add(n1, n2, n3, n4)
+
+# ================================================================== AIR SYSTEM (tank, compressor, levelling)
+air = Part(P + "_air", P + "_air", "Suspensao a ar com nivelamento", 6000)
+air.d["variables"] = [["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
+                      ["$startAir", "range", "psi", "Chassis", 120, 0, 130, "Pressao do reservatorio", "Pressao inicial do ar", {"stepDis": 1}]]
+air.d["energyStorage"] = [["type", "name"], ["pressureTank", "mainAirTank"]]
+air.d["mainAirTank"] = {"isPrimarySupply": True, "capacity": 0.12, "startingPressure": "$=$startAir*6895"}
+air.d["powertrain"] = [["type", "name", "inputName", "inputIndex"], ["compressor", "airCompressor1", "mainEngine", 2]]
+air.d["airCompressor1"] = {"energyStorage": "mainAirTank", "pumpDisplacement": 0.0006}
+air.d["mainEngine"] = {"numberOfOutputPorts": 2}
+air.d["controller"] = [["fileName"], ["pneumatics/actuators", {"name": "airbags"}],
+                       ["pneumatics/autoLevelSuspension", {"name": "airSuspension"}]]
+air.d["airSuspension"] = {"actuationStartDistance": 0.006, "actuationEndDistance": 0.03, "actuationDelay": 3,
+                          "actuatorGroups": "airSuspensionData"}
+ctl = {g: next(r[0] for r in bag_data[1:] if r[1] == g and ("_F" in r[0] or "_D" in r[0])) for g in
+       ("frontLeft", "frontRight", "rearLeft", "rearRight")}
+air.d["airSuspensionData"] = [["beamGroup", "controlBeamName", "controlGroupName"]] + \
+    [[g, ctl[g], g, {"defaultTargetLength": round(bag_len[ctl[g]], 4)}] for g in ("frontLeft", "frontRight", "rearLeft", "rearRight")]
+air.d["airbags"] = {"airTankName": "mainAirTank", "supplyHoseRadius": 0.012, "pressureDumpFlowRate": 0.008,
+                    "maxSupplyPressurePSI": 110, "crossFlowBetweenBeams": True, "pressuredBeams": "airbagBeamData",
+                    "crossFlowGroups": "airbagCrossFlow", "groupSounds": "airbagBeamSoundData"}
+air.d["airbagBeamData"] = bag_data
+air.d["airbagCrossFlow"] = [["crossFlowTag", "virtualBufferCapacity"],
+                            ["frontLeft", 0.004], ["frontRight", 0.004], ["rearLeft", 0.006], ["rearRight", 0.006]]
+air.d["airbagBeamSoundData"] = [["groupName", "soundIncrease", "soundDecrease", "volumeIncrease", "volumeDecrease", "node:"],
+                                {"flowRateVolumeFactor": 500}, {"startFlowRateThreshold": 0.003, "stopFlowRateThreshold": 0.0001},
+                                ["frontLeft", "event:>Vehicle>Pneumatics>Suspension_Up", "event:>Vehicle>Pneumatics>Suspension_Down", 1, 1, "fstl"],
+                                ["frontRight", "event:>Vehicle>Pneumatics>Suspension_Up", "event:>Vehicle>Pneumatics>Suspension_Down", 1, 1, "fstr"],
+                                ["rearLeft", "event:>Vehicle>Pneumatics>Suspension_Up", "event:>Vehicle>Pneumatics>Suspension_Down", 1, 1, "dst1l"],
+                                ["rearRight", "event:>Vehicle>Pneumatics>Suspension_Up", "event:>Vehicle>Pneumatics>Suspension_Down", 1, 1, "dst1r"]]
+
+# ================================================================== PASSENGER + LUGGAGE LOAD (optional part)
+load_full = Part(P + "_carga_cheio", P + "_carga", "Lotado (passageiros + bagagem, %.1f t)" % (LOAD_TOTAL / 1000), 0)
+load_empty = Part(P + "_carga_vazio", P + "_carga", "Vazio", 0)
+LOAD_PTS = [(0.0, -4.4, 2.60, "n"), (0.0, -2.6, 2.60, "n"), (0.0, -0.8, 2.60, "n"), (0.0, 1.0, 2.60, "n"),
+            (0.0, 2.8, 2.60, "n"), (0.0, 4.6, 2.60, "n"), (0.0, 6.3, 2.60, "n"),
+            (0.0, -1.6, 1.00, "k"), (0.0, 0.6, 1.00, "k"), (0.0, 2.5, 1.10, "k")]
+y_load = Y_R - LOAD_AXLE_F / LOAD_TOTAL * (Y_R - AX_F)
+ws_ = [1.0] * len(LOAD_PTS)
+ym_ = sum(p_[1] for p_ in LOAD_PTS) / len(LOAD_PTS)
+vy_ = sum((p_[1] - ym_) ** 2 for p_ in LOAD_PTS) / len(LOAD_PTS)
+g_ = (y_load - ym_) / vy_
+ws_ = [max(0.2, 1 + g_ * (p_[1] - ym_)) for p_ in LOAD_PTS]
+sw_ = sum(ws_)
+nl = nodes_sec(load_full)
+nl.opt(collision=False)
+nl.opt(selfCollision=False)
+nl.opt(group="")
+bl = beams_sec(load_full)
+bl.opt(**BEAM_RESET)
+bl.opt(beamSpring=3001000, beamDamp=2500, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
+for j, ((x, y, z, rowk), w) in enumerate(zip(LOAD_PTS, ws_)):
+    nm = "carga%d" % j
+    node(load_full, nm, x, y, z, round(LOAD_TOTAL * w / sw_, 1))
+    targets = sorted([q for q in nodes_pos if re.fullmatch(r"[%s]\d\da?(ll|rr|l|r)" % ("mn" if rowk == "n" else "fk"), q)],
+                     key=lambda q: abs(nodes_pos[q][1] - y))[:8]
+    for t in targets:
+        beam(load_full, nm, t)
+for nm in [q for q in nodes_pos if q.startswith("carga")]:
+    del node_mass[nm]           # optional part: not in the empty mass
 
 # ================================================================== MAIN PART FILL
 main.d["slots2"] = [
@@ -810,6 +1465,8 @@ main.d["slots2"] = [
     [P + "_engine", [P + "_engine"], [], P + "_engine", "Motor", {"coreSlot": True}],
     [P + "_transmission", [P + "_transmission"], [], P + "_transmission", "Cambio", {"coreSlot": True}],
     [P + "_fueltank", [P + "_fueltank"], [], P + "_fueltank", "Tanque", {"coreSlot": True}],
+    [P + "_air", [P + "_air"], [], P + "_air", "Suspensao a ar", {"coreSlot": True}],
+    [P + "_carga", [P + "_carga"], [], P + "_carga_vazio", "Carga (passageiros e bagagem)"],
     [P + "_lights", [P + "_lights"], [], P + "_lights", "Iluminacao"],
     ["paint_design", ["paint_design"], [], default_skin_part, "Pintura"],
     ["soundscape_horn", ["soundscape_horn"], [], "soundscape_horn_12", "Buzina"],
@@ -836,10 +1493,11 @@ def write(fname, parts):
 
 
 write(P + ".jbeam", [main, body, lights])
-write(P + "_suspension.jbeam", [axle_parts["F"], axle_parts["D"], axle_parts["T"]])
+write(P + "_suspension.jbeam", [axle_parts["F"], axle_parts["D"], axle_parts["T"], air, load_empty, load_full])
 write(P + "_powertrain.jbeam", [eng, trans, fuel])
 write(P + "_skins.jbeam", skin_objs)
-total = sum(node_mass.values()) + 8 * wheel_mass
+total = sum(node_mass.values()) + 8 * WHEEL_KG + FUEL_KG
 print(json.dumps({"nodes": len(nodes_pos), "sprung_mass": round(M), "total_mass_est": round(total),
-                  "cg_y": round(cy, 2), "cg_z": round(cz, 2), "springs": spring_info,
+                  "cg_y": round(cy, 2), "cg_z": round(cz, 2), "air": air_info, "shocks": shock_info,
+                  "arb_spring": arb_info, "steering": steer_info,
                   "beams": {p.name: len(p.secs["beams"].rows) for p in [main, body, lights, eng, fuel] + list(axle_parts.values()) if "beams" in p.secs}}, indent=1))
