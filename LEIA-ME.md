@@ -116,6 +116,33 @@ Verificações: `jbeam_check` 0 erros, `selfcol_check` 0 nós perto de triângul
 
 Pendente / não testado: só no smallgrid, sem lombadas nem estrada real (falta medir quebra-molas e o assentamento depois de buracos); batida contra outro carro não feita; `STEER_TRIM` e convergência foram medidos a 50 km/h vazio; o nivelamento a ar compensa a rolagem numa curva longa depois de 3 s (como no real), então a rolagem em regime é menor que a transitória.
 
+## 14/11/2026: Opticruise automatizado também no modo Realista, com troca lenta
+
+O usuário reclamou que, no modo **Realista**, o câmbio virava manual. O Opticruise é automatizado e troca sozinho, então isso estava errado.
+
+- **Lógica de troca nova:** `vehicles/g8_1800dd/lua/controller/shiftLogic-g8_opticruise.lua`, mantida à mão e ligada pelo `shiftLogicName` no `vehicleController` (`gen_jbeam.py`).
+  - É uma cópia do `manualGearbox` do jogo (0.40). Nos dois modos, Arcade e Realista, a troca segue a sequência do Opticruise: abre a embreagem, corta o acelerador, passa pelo neutro, engata e fecha a embreagem.
+  - No Realista, as teclas de marcha pedem uma troca de +1 ou −1, e o automático continua dali, como o +/− no modo A. Com o ônibus parado, subir sai do N para a marcha de arrancada e descer engata a ré.
+  - No Realista não há ré automática pelo freio nem freio automático parado. Isso fica só no Arcade.
+- **Arrancada em 2ª** (`opticruiseStartGear`), como o Opticruise faz no plano. Em M dá para descer até a 1ª.
+- **Troca lenta, de caminhão:** `clutchInRate` 4, `transmissionShiftDelay` 0,5 s e `clutchOutRate` 3, com agressividade mínima de 0,6. Cada troca leva cerca de 1,1 s pisando fundo e 1,8 s com o pé leve, contra 0,3 a 0,7 s antes. `transmissionGearChangeDelay` passou para 1,5 s, para ele não emendar uma troca na outra.
+- Testei também um câmbio de dupla embreagem (`dctGearbox`) e descartei: ele troca sem cortar a força, o que não é o Opticruise.
+
+| Medido no smallgrid, acelerador no fundo | Antes (Arcade, saindo em 1ª) | Depois |
+|---|---|---|
+| 0–60 km/h, vazio | 16,8 s | 25,9 s (Realista) / 25,2 s (Arcade) |
+| 0–60 km/h, lotado | — | 29,2 s |
+| 0–60 km/h, vazio, acelerador pela metade | — | 39,9 s |
+| Modo Realista | caixa manual | troca sozinha: 2ª → 11ª até 96 km/h |
+| Neutro durante a troca | — | de 0,6 a 1,4 s |
+
+Conferido também no Realista: ré, neutro, a 2ª saindo do N, redução de 6ª para 5ª por toque a 27 km/h e parada em 2ª sem deixar o motor morrer.
+
+Pendências:
+- Não pula marchas: sobe uma por vez, mesmo vazio.
+- A marcha de arrancada é fixa (2ª) e não muda com a carga ou com a subida.
+- Não foi dirigido com o gamepad ou o volante de verdade. A ré não troca sozinha da R1 para a R2.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.
