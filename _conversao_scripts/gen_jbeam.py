@@ -514,15 +514,24 @@ ns.opt(selfCollision=False)
 bs.opt(**BEAM_RESET)
 bs.opt(beamSpring=1001000, beamDamp=100, beamDeform="FLT_MAX", beamStrength="FLT_MAX")
 DASH = ["f01l", "f01ll", "m01l", "f02l", "m02l", "f00l", "f00ll", "m00l"]
-PROP_DEF = {"steer": ("steering", "sw", -1000, 1000, 1.0),
-            "needle_speed": ("wheelspeed", "gs", -170, 0, -170 / 110 * 3.6),
-            "needle_rpm": ("rpm", "gr", -240, 0, -0.08)}
-for key, (func, nn, mn, mx, mult) in PROP_DEF.items():
+# (func, node prefix, min, max, multiplier, offset, tilt override).  The prop meshes are LOCAL (origin = pivot,
+# local Z = rotation axis): baseTranslationGlobal puts them at the pivot and, with no baseRotationGlobal, they take
+# the orientation of the idRef/idX/idY frame (X = +x, Y = tilted, Z = Y x X).  Without it they sat at the vehicle
+# origin, under the bus (11/2026).  Needles: angles measured on instrumental_scania_euro_6.color.png, rest pose
+# pointing to +x (left, -90 deg from the dial top), positive rotation = clockwise for the driver.
+#   speedo: 0 km/h at -135 deg, 2.0 deg per km/h  -> 7.2 deg per m/s, offset -45
+#   rev counter: 0 rpm at -143.5 deg, 0.0956 deg per rpm -> offset -53.5
+# The dial face normal is (0, 0.8, 0.6) = 53 deg, not the 70 deg the PBSU script listed.
+PROP_DEF = {"steer": ("steering", "sw", -1000, 1000, -1.0, 0, None),   # steering electric < 0 = right; -1 turns the wheel clockwise
+            "needle_speed": ("wheelspeed", "gs", 0, 270, 7.2, -45, 53.1),
+            "needle_rpm": ("rpm", "gr", 0, 268, 0.0956, -53.5, 53.1)}
+for key, (func, nn, mn, mx, mult, off, tilt) in PROP_DEF.items():
     pinfo = meta["props"].get(key)
     if not pinfo:
         continue
     c = pinfo["pivot"]
-    t = math.radians(pinfo["tilt"])
+    t = math.radians(tilt if tilt is not None else pinfo["tilt"])
+    lift = 0.0 if key == "steer" else 0.006      # needles sat behind the dial face; lift them along its normal
     v = (0.0, math.cos(t), -math.sin(t))
     node(body, nn + "0", c[0], c[1], c[2], 1.5)
     node(body, nn + "x", c[0] + 0.15, c[1], c[2], 1.5)
@@ -533,7 +542,8 @@ for key, (func, nn, mn, mx, mult) in PROP_DEF.items():
     beam(body, nn + "0", nn + "y")
     beam(body, nn + "x", nn + "y")
     props.add(func, P + "_" + key, nn + "0", nn + "x", nn + "y", {"x": 0, "y": 0, "z": 0},
-              {"x": 0, "y": 0, "z": 1}, {"x": 0, "y": 0, "z": 0}, mn, mx, 0, round(mult, 4))
+              {"x": 0, "y": 0, "z": 1}, {"x": 0, "y": 0, "z": 0}, mn, mx, off, round(mult, 4),
+              {"baseTranslationGlobal": {"x": r3(c[0]), "y": r3(c[1] + lift * math.sin(t)), "z": r3(c[2] + lift * math.cos(t))}})
 ns.opt(collision=True)
 ns.opt(selfCollision=True)
 
@@ -543,7 +553,7 @@ cams.opt(selfCollision=False)
 cams.opt(nodeWeight=2)
 cams.opt(beamSpring=900, beamDamp=200)
 cams.opt(beamDeform="FLT_MAX", beamStrength="FLT_MAX")
-cams.add("driver", 0.60, -4.52, 1.72, 65, "f01l", "f01ll", "m01l", "f02l", "f02ll", "m02l", {"isInside": True})
+cams.add("driver", 0.61, -4.72, 1.64, 65, "f01l", "f01ll", "m01l", "f02l", "f02ll", "m02l", {"isInside": True})
 cams.add("passenger", 0.55, -4.10, 3.35, 75, "m02l", "m02r", "r02l", "r02r", "m03l", "r03l", {"isInside": True})
 body.d["glowMap"] = glow
 
