@@ -118,6 +118,16 @@ for name, d in sorted(meta["materials"].items()):
     st = stage0(baseColorMap=TEXP + png, roughnessFactor=rough, metallicFactor=metal)
     main[name] = apply_mode(material(name, st), mode, png, d.get("twosided", False) or s in TWO_SIDED)
 
+# Instrument cluster face (15/11/2026): the dial face (_cockpit_panel_, fix_painel_dae.py), its housing (base.001)
+# and the display/lamp holes (g8dd_painel.dae, gen_painel_dae.py) all use this material with the UV layout of
+# instrumental_scania_euro_6.  Its texture is now the HTML page of the on-board computer
+# (lua/controller/g8_painel.lua -> painel/painel.html), which draws that same picture as background plus the
+# display, the digital readouts and the warning lamps.  Emissive so it can be read at night (lit display).
+PAINEL = P + "_instrumental_scania_euro_6"
+if PAINEL in main:
+    main[PAINEL]["Stages"][0] = {"baseColorMap": "@g8dd_painel", "emissiveMap": "@g8dd_painel",
+                                 "emissiveFactor": [0.8, 0.8, 0.8], "roughnessFactor": 0.65, "metallicFactor": 0.0}
+
 # dedupe opacity jobs
 seen, uj = set(), []
 for j in jobs:

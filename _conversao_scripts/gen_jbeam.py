@@ -530,6 +530,11 @@ fb = body.sec("flexbodies", ["mesh", "[group]:", "nonFlexMaterials"])
 for m in meta["meshes"]:
     if m["name"].startswith(P + "_body_"):
         fb.add(m["name"], [P + "_body"])
+# painel: display central e luzes-espia (g8dd_painel.dae, gen_painel_dae.py) com a textura HTML do computador de
+# bordo; o controlador g8_painel.lua (mantido a mao) desenha painel/painel.html.  Alt+O troca a tela do display.
+fb.add(P + "_painel_tela", [P + "_body"])
+body.d["controller"] = [["fileName"], ["g8_painel", {"name": "painel"}]]
+body.d["actionsEnabled"] = [["id"], ["g8dd_painel_tela"]]
 
 # --- prop frames (steering wheel + needles): local Z = tilted rotation axis
 props = body.sec("props", ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation",

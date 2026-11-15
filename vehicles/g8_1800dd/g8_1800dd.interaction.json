@@ -36,6 +36,12 @@
       "onDown": "controller.getControllerSafe('nivel').ajoelhar()",
       "title": "Ajoelhar (kneeling)",
       "desc": "Parado: abaixa a frente 70 mm para o embarque. Levanta sozinho quando o onibus anda"
+    },
+    "g8dd_painel_tela": {
+      "order": 3.1,
+      "onDown": "controller.getControllerSafe('painel').proximaTela()",
+      "title": "Painel: proxima tela",
+      "desc": "Troca a tela do computador de bordo (consumo, pressao do ar, viagem, motor e freio)"
     }
   }
 }
