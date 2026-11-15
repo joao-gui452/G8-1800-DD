@@ -1195,7 +1195,7 @@ eng.d["soundConfigExhaust"] = {"sampleName": "i6dt_12800cc_stock_2014_01_mn_exh"
                                "fundamentalFrequencyCylinderCount": 6, "eqFundamentalGain": 0}
 
 # Opticruise GRS895R (12 marchas) simulado com o automatico do jogo: conversor de torque que trava ja na
-# 1a (arrancada macia, depois liga direto como embreagem), troca de 0,8 a 1,2 s (0,4-0,8 s ficou rapido demais,
+# 1a (arrancada macia, depois liga direto como embreagem), troca de 0,6 a 0,9 s (0,4-0,8 s ficou rapido demais, 0,8-1,2 s lento demais em 15/11/2026;
 # usuario 14/11/2026) com o acelerador cortado a zero (35% parecia travado, usuario 15/11/2026)
 # (throttleCoefWhileShifting), como o corte de torque do automatizado, mas suave. Troca sozinho em qualquer modo.
 # gearRatios: [R, N, 1..12]; a re e a R1 (11,00). A R2 (8,91) nao entra: o automatico do jogo so troca uma re.
@@ -1224,7 +1224,7 @@ trans.d["torqueConverter"] = {"uiName": "Embreagem automatizada", "converterDiam
                               "additionalEngineInertia": 2.0}
 trans.d["gearbox"] = {"uiName": "Opticruise", "gearRatios": GRS895R,
                       "friction": 5.9, "dynamicFriction": 0.00582, "torqueLossCoef": 0.014, "gearboxNode:": ["tra1"],
-                      "gearChangeTime": 0.8, "parkLockTorque": 50000, "oneWayViscousCoef": 100,
+                      "gearChangeTime": 0.6, "parkLockTorque": 50000, "oneWayViscousCoef": 100,
                       "gearWhineCoefsInput": _per_gear([0.20, 0.20, 0.19, 0.19, 0.18, 0.18, 0.17, 0.17, 0.16, 0.16, 0.15, 0.15], 0.45),
                       "gearWhineCoefsOutput": _per_gear([0.60, 0.55, 0.50, 0.45, 0.42, 0.40, 0.38, 0.36, 0.34, 0.32, 0.30, 0.30]),
                       "gearWhineInputEvent": "event:>Vehicle>Transmission>industrial_01>twine_in",
@@ -1247,7 +1247,7 @@ _dn_lo = [0, 750, 800, 850, 850, 900, 900, 900, 950, 950, 950, 950]
 _dn_hi = [0, 1050, 1100, 1150, 1200, 1250, 1250, 1300, 1300, 1300, 1300, 1300]
 trans.d["vehicleController"] = {
     "automaticModes": "PRNDM", "useSmartAggressionCalculation": False, "calculateOptimalLoadShiftPoints": False,
-    "minGearChangeTime": 0.8, "maxGearChangeTime": 1.2, "throttleCoefWhileShifting": 0.0,
+    "minGearChangeTime": 0.6, "maxGearChangeTime": 0.9, "throttleCoefWhileShifting": 0.0,
     "transmissionGearChangeDelay": 1.2, "gearboxDecisionSmoothingUp": 1.5, "gearboxDecisionSmoothingDown": 1.5,
     "torqueConverterLockupMinGear": 1, "torqueConverterLockupRPM": 750, "torqueConverterLockupRange": 150,
     "torqueConverterLockupRatioWhileShifting": 0.3, "partialLockupTipInThreshold": 1.0,
