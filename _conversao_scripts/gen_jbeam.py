@@ -1196,7 +1196,7 @@ eng.d["soundConfigExhaust"] = {"sampleName": "i6dt_12800cc_stock_2014_01_mn_exh"
 
 # Opticruise GRS895R (12 marchas) simulado com o automatico do jogo: conversor de torque que trava ja na
 # 1a (arrancada macia, depois liga direto como embreagem), troca de 0,8 a 1,2 s (0,4-0,8 s ficou rapido demais,
-# usuario 14/11/2026) com o acelerador reduzido a 35%
+# usuario 14/11/2026) com o acelerador cortado a zero (35% parecia travado, usuario 15/11/2026)
 # (throttleCoefWhileShifting), como o corte de torque do automatizado, mas suave. Troca sozinho em qualquer modo.
 # gearRatios: [R, N, 1..12]; a re e a R1 (11,00). A R2 (8,91) nao entra: o automatico do jogo so troca uma re.
 GRS895R = [-11.00, 0, 11.32, 9.16, 7.21, 5.83, 4.63, 3.75, 3.02, 2.44, 1.92, 1.56, 1.24, 1.00]
@@ -1247,7 +1247,7 @@ _dn_lo = [0, 750, 800, 850, 850, 900, 900, 900, 950, 950, 950, 950]
 _dn_hi = [0, 1050, 1100, 1150, 1200, 1250, 1250, 1300, 1300, 1300, 1300, 1300]
 trans.d["vehicleController"] = {
     "automaticModes": "PRNDM", "useSmartAggressionCalculation": False, "calculateOptimalLoadShiftPoints": False,
-    "minGearChangeTime": 0.8, "maxGearChangeTime": 1.2, "throttleCoefWhileShifting": 0.35,
+    "minGearChangeTime": 0.8, "maxGearChangeTime": 1.2, "throttleCoefWhileShifting": 0.0,
     "transmissionGearChangeDelay": 1.2, "gearboxDecisionSmoothingUp": 1.5, "gearboxDecisionSmoothingDown": 1.5,
     "torqueConverterLockupMinGear": 1, "torqueConverterLockupRPM": 750, "torqueConverterLockupRange": 150,
     "torqueConverterLockupRatioWhileShifting": 0.3, "partialLockupTipInThreshold": 1.0,

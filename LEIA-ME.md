@@ -255,6 +255,18 @@ Queda de aceleração nas trocas de 3ª a 12ª: 0,3–1,4 m/s², igual à de ant
 
 Pendente: dirigir com o volante e o gamepad de verdade; ver se o tranco da 1ª para a 2ª incomoda.
 
+## 15/11/2026: acelerador cortado a zero nas trocas
+
+O usuário achou que, com `throttleCoefWhileShifting` 0,35, o ônibus parecia seguir acelerando "travado em 35%" durante a troca. Num automatizado de verdade, o motor corta o torque e o ônibus para de acelerar. Agora o valor é 0: durante a troca (0,8–1,2 s) o acelerador vai a zero e a aceleração cai para perto de zero (−0,4 a +0,4 m/s²). Depois volta ao que o pé pede.
+
+| 0–60 km/h, aceleração total | corte a 35% | corte a zero |
+|---|---|---|
+| vazio | 16,6 s | 19,8 s |
+| lotado | 19,2 s | 22,6 s |
+| vazio, meio acelerador (arcade) | 27,9 s | 35,2 s |
+
+Acelerador medido durante as trocas: 0,00. Teste `parado`: 0 vigas quebradas, nas duas configs. Nas trocas de 1ª, 2ª e 3ª a desaceleração chega a −1,3 a −2,2 m/s² por um instante (amostra a 10 Hz, medida ruidosa). Não foi testado com volante ou gamepad de verdade.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.
