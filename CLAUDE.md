@@ -1,6 +1,6 @@
 # G8 1800 DD: regras para o Claude Code
 
-Mod do Marcopolo Paradiso G8 1800 DD (Scania 6x2) para o BeamNG.drive. A raiz do repositório é a pasta do mod, `mods/unpacked/G8 1800 DD`. O remoto é `github.com/joao-gui452/MARCOPOLO-G8-Beamng.Drive-mod`, na branch `main`. O README explica o repo para quem chega. Este arquivo tem só as regras de trabalho.
+Mod do Marcopolo Paradiso G8 1800 DD (Scania 6x2) para o BeamNG.drive. A raiz do repositório é a pasta do mod, `mods/unpacked/G8 1800 DD`. O remoto é `github.com/joao-gui452/G8-1800-DD`, na branch `main`. O README explica o repo para quem chega. Este arquivo tem só as regras de trabalho.
 
 ## Fluxo e git
 - Use a skill `beamng-mod` em qualquer alteração: worktree e branch `tarefa/<id>` em `C:\tmp\mt`, teste no jogo isolado e entrega por commit na branch. O usuário revisa e mescla no `main`. Ninguém commita no `main` nem faz push.
@@ -18,6 +18,11 @@ Todos ficam em `_conversao_scripts/`. Rode da raiz, com o Python do Blender (`PY
 | `textures/*_o.data.png` | `blender -b --python _conversao_scripts/gen_opacity.py -- <jobs.json>` |
 
 No `gen_jbeam.py`, os dados reais (massas-alvo, cargas por eixo, áreas das bolsas, barras estabilizadoras, esterço, `STEER_TRIM`) são constantes no topo; pesos dos nós da carroceria e pressões das bolsas são calculados no fim (MASS TRIM). Depois de mexer em massa, eixo ou direção, meça de novo a reta nos dois filtros e o freio: `STEER_TRIM` e `$toe_F` foram ajustados no jogo.
+
+Os controladores em `vehicles/g8_1800dd/lua/controller/` são editados à mão, não gerados:
+- `g8_nivel.lua`: altura da suspensão e ajoelhar;
+- `g8_retarder.lua`;
+- `shiftLogic-g8_opticruise.lua`: cópia da lógica automática do jogo (BeamNG 0.40) com o pulo de marchas, nos blocos marcados `G8:`. Se o jogo mudar o `shiftLogic/automaticGearbox.lua` original, refaça a cópia e reaplique esses blocos.
 
 Em 11/11/2026 o `gen_jbeam.py` e o `gen_materials.py` reproduziam byte a byte os arquivos do mod. Confira isso de novo antes de mexer: se não reproduzirem mais, alguém editou à mão.
 

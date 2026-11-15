@@ -1244,8 +1244,13 @@ trans.d["retarderControl"] = {"controlledRetarder": "retarder", "controlledEngin
 _up_lo = [1250, 1250, 1250, 1300, 1300, 1300, 1350, 1350, 1350, 1350, 1350, 1350]
 _up_hi = [1750, 1800, 1850, 1850, 1900, 1900, 1900, 1900, 1900, 1900, 1900, 1900]
 _dn_lo = [0, 750, 800, 850, 850, 900, 900, 900, 950, 950, 950, 950]
-_dn_hi = [0, 1050, 1100, 1150, 1200, 1250, 1250, 1300, 1300, 1300, 1300, 1300]
+_dn_hi = [0, 950, 1000, 1000, 1050, 1050, 1100, 1100, 1100, 1150, 1150, 1150]   # era 1050-1300: o pulo de marcha cai a ~1150 rpm e reduzia de volta; o DC13 tem torque maximo de 1000 a 1300 rpm
+# Pula marchas (Opticruise): logica propria lua/controller/shiftLogic-g8_opticruise.lua (copia do automatico do jogo,
+# editada a mao). No plano pula 1 marcha, na descida ate 2, se o motor fica >= 1050 rpm e o onibus ainda acelera
+# >= 0,25 m/s2 na marcha nova, com o giro 5% acima do ponto de reducao dela (senao pula e reduz); com meio acelerador segura a marcha ate 1700 rpm para poder pular. Em subida (rampa > 1%) troca uma a uma (usuario 15/11/2026).
 trans.d["vehicleController"] = {
+    "shiftLogicName": "g8_opticruise", "skipShiftMinRPM": 1050, "skipShiftMaxGrade": 0.01, "skipShiftDownhillGrade": -0.02,
+    "skipShiftMinAccel": 0.25, "skipShiftMaxJump": 2, "skipShiftMaxJumpDownhill": 3, "skipShiftDownshiftMargin": 1.05, "skipShiftHoldRPM": 1700,
     "automaticModes": "PRNDM", "useSmartAggressionCalculation": False, "calculateOptimalLoadShiftPoints": False,
     "minGearChangeTime": 0.6, "maxGearChangeTime": 0.9, "throttleCoefWhileShifting": 0.0,
     "transmissionGearChangeDelay": 1.2, "gearboxDecisionSmoothingUp": 1.5, "gearboxDecisionSmoothingDown": 1.5,
