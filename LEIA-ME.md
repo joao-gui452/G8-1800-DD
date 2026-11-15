@@ -279,6 +279,24 @@ A pedido do usuário, os tempos de troca caíram para 75% do anterior: `gearChan
 
 Teste `parado`: 0 vigas quebradas, nas duas configs. Não foi testado com volante ou gamepad de verdade.
 
+## 15/11/2026: câmbio pula marchas no plano e na descida
+
+Antes, em baixa velocidade o câmbio trocava a cada ~1,3 s, uma marcha por vez. O automático do jogo só pula marchas na redução. Agora o mod usa a lógica própria `lua/controller/shiftLogic-g8_opticruise.lua` (`shiftLogicName` no `vehicleController`). É uma cópia da lógica automática do jogo; só os blocos `G8:` mudam.
+
+- **Quando pula:** no plano ou na descida, ao subir de marcha, pula uma marcha (na descida, até duas). Exige que o motor fique a pelo menos 1050 rpm e 5% acima do ponto de redução da marcha nova, e que o ônibus ainda acelere pelo menos 0,25 m/s² nela.
+- **Meio acelerador:** se dá para pular, o câmbio segura a marcha até no máximo 1700 rpm.
+- **Subida:** com rampa acima de 1% (pela velocidade, suavizada em 0,5 s), troca uma a uma. Testado numa subida de 2–3% do west_coast_usa: a partir de ~2% de rampa, vazio e lotado trocaram uma a uma.
+- **Pontos de redução com pé no fundo** (`_dn_hi`): baixaram de 1050–1300 para 950–1150 rpm, ainda na faixa de torque máximo do DC13. Sem isso, ele pulava e logo reduzia (7→9→8).
+
+| plano (smallgrid) | antes | agora |
+|---|---|---|
+| vazio, pé no fundo | 1→2→3…→11, 0–60 em 17,7 s | 1→3→5→7→9→11, 0–60 em 13,9 s |
+| lotado, pé no fundo | 0–60 em 20,6 s | 1→3→5→7→9→11, 0–60 em 17,2 s |
+| vazio, meio acelerador | troca a cada ~1,3–2 s, 0–60 em 31,9 s | 1→3→5→7→9 a cada 2,5–5 s, 0–60 em 27,2 s |
+| lotado, meio acelerador | – | 1→3→5→7→9→10→11, 0–60 em 33,9 s |
+
+O roteiro completo de testes foi pulado: a mudança não mexe em estrutura nem em massa. Pendente: dirigir com volante e gamepad de verdade, e testar em serra longa com o ônibus lotado.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.
