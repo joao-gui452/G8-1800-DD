@@ -1,0 +1,54 @@
+[
+ {
+  "side": "L",
+  "mesh": "g8dd_mirror_L",
+  "label": "Retrovisor esquerdo",
+  "icon": "mirrorLeftBig",
+  "UiColumn": "left",
+  "camera": [
+   1.3635,
+   -6.1559,
+   2.1771
+  ],
+  "baseRotationGlobal": {
+   "x": 12.72,
+   "y": 0,
+   "z": -6.34
+  },
+  "view_yaw": [
+   -7.0,
+   34.3
+  ],
+  "view_pitch": [
+   -25.4,
+   14.7
+  ],
+  "faces": 86
+ },
+ {
+  "side": "R",
+  "mesh": "g8dd_mirror_R",
+  "label": "Retrovisor direito",
+  "icon": "mirrorRightBig",
+  "UiColumn": "right",
+  "camera": [
+   -1.3771,
+   -6.1571,
+   2.1779
+  ],
+  "baseRotationGlobal": {
+   "x": 10.86,
+   "y": 0,
+   "z": 18.55
+  },
+  "view_yaw": [
+   -39.2,
+   8.0
+  ],
+  "view_pitch": [
+   -24.9,
+   15.8
+  ],
+  "faces": 86
+ }
+]
