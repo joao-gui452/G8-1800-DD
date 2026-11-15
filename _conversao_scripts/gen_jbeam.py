@@ -1157,22 +1157,22 @@ eng.d["soundConfigExhaust"] = {"sampleName": "i6dt_12800cc_stock_2014_01_mn_exh"
                                "eqHighFreq": 2400, "eqHighWidth": 0.1,
                                "fundamentalFrequencyCylinderCount": 6, "eqFundamentalGain": 0}
 
-# Opticruise GRS895R (12 marchas, sem conversor): embreagem + caixa manual automatizadas. A logica de troca
-# e lua/controller/shiftLogic-g8_opticruise.lua: troca sozinha tambem no modo Realista, com corte de torque
-# e tempos de caminhao (~1,1 s pisando fundo, ~1,8 s com o pe leve).
-# gearRatios: [Re2, Re1, N, 1..12]; a re ao lado do 0 e a R1 (11,00), a da esquerda a R2 (8,91).
-GRS895R = [-8.91, -11.00, 0, 11.32, 9.16, 7.21, 5.83, 4.63, 3.75, 3.02, 2.44, 1.92, 1.56, 1.24, 1.00]
+# Opticruise GRS895R (12 marchas) simulado com o automatico do jogo: conversor de torque que trava ja na
+# 1a (arrancada macia, depois liga direto como embreagem), troca de 0,4 a 0,8 s com o acelerador reduzido
+# (throttleCoefWhileShifting), como o corte de torque do automatizado, mas suave. Troca sozinho em qualquer modo.
+# gearRatios: [R, N, 1..12]; a re e a R1 (11,00). A R2 (8,91) nao entra: o automatico do jogo so troca uma re.
+GRS895R = [-11.00, 0, 11.32, 9.16, 7.21, 5.83, 4.63, 3.75, 3.02, 2.44, 1.92, 1.56, 1.24, 1.00]
 
 
 def _per_gear(fwd, rev=0):
-    """lista por marcha no formato do manualGearbox: [R2, R1, N, 1..12]"""
-    return [rev, rev, 0] + list(fwd)
+    """lista por marcha no formato do automaticGearbox: [R, N, 1..12]"""
+    return [rev, 0] + list(fwd)
 
 
 trans = Part(P + "_transmission", P + "_transmission", "Scania Opticruise GRS895R 12 marchas + retarder", 30000)
 trans.d["powertrain"] = [["type", "name", "inputName", "inputIndex"],
-                         ["frictionClutch", "clutch", "mainEngine", 1],
-                         ["manualGearbox", "gearbox", "clutch", 1],
+                         ["torqueConverter", "torqueConverter", "mainEngine", 1],
+                         ["automaticGearbox", "gearbox", "torqueConverter", 1],
                          ["differential", "transOutput", "gearbox", 1,
                           {"diffType": "locked", "lockTorque": 50000, "friction": 0.44, "dynamicFriction": 0.00048,
                            "torqueLossCoef": 0.012, "uiName": "Saida do cambio", "defaultVirtualInertia": 0.1}],
@@ -1180,10 +1180,13 @@ trans.d["powertrain"] = [["type", "name", "inputName", "inputIndex"],
                          ["torsionReactor", "torsionReactorR", "transOutput", 1, {}],
                          ["shaft", "driveshaft", "torsionReactorR", 1, {"uiName": "Cardan", "electricsName": "driveshaft", "friction": 1}]]
 trans.d["torsionReactorR"] = {"torqueReactionNodes:": ["en1l", "en1r", "en3l"]}
-trans.d["clutch"] = {"uiName": "Embreagem", "additionalEngineInertia": 2.0, "clutchMass": 18,
-                     "clutchFreePlay": 0.2, "lockSpringCoef": 0.8, "lockDampRatio": 0.05}
+# conversor "duro" e de pouca multiplicacao (no automatizado de verdade e a embreagem que patina na saida)
+trans.d["torqueConverter"] = {"uiName": "Embreagem automatizada", "converterDiameter": 0.43, "converterStiffness": 11,
+                              "couplingAVRatio": 0.9, "stallTorqueRatio": 1.6, "lockupClutchTorque": 4500,
+                              "additionalEngineInertia": 2.0}
 trans.d["gearbox"] = {"uiName": "Opticruise", "gearRatios": GRS895R,
                       "friction": 5.9, "dynamicFriction": 0.00582, "torqueLossCoef": 0.014, "gearboxNode:": ["tra1"],
+                      "gearChangeTime": 0.4, "parkLockTorque": 50000, "oneWayViscousCoef": 100,
                       "gearWhineCoefsInput": _per_gear([0.20, 0.20, 0.19, 0.19, 0.18, 0.18, 0.17, 0.17, 0.16, 0.16, 0.15, 0.15], 0.45),
                       "gearWhineCoefsOutput": _per_gear([0.60, 0.55, 0.50, 0.45, 0.42, 0.40, 0.38, 0.36, 0.34, 0.32, 0.30, 0.30]),
                       "gearWhineInputEvent": "event:>Vehicle>Transmission>industrial_01>twine_in",
@@ -1205,10 +1208,11 @@ _up_hi = [1750, 1800, 1850, 1850, 1900, 1900, 1900, 1900, 1900, 1900, 1900, 1900
 _dn_lo = [0, 750, 800, 850, 850, 900, 900, 900, 950, 950, 950, 950]
 _dn_hi = [0, 1050, 1100, 1150, 1200, 1250, 1250, 1300, 1300, 1300, 1300, 1300]
 trans.d["vehicleController"] = {
-    "shiftLogicName": "g8_opticruise", "opticruiseMinAggression": 0.6, "opticruiseStartGear": 2,
-    "clutchLaunchStartRPM": 450, "clutchLaunchTargetRPM": 300, "clutchInRate": 4, "clutchOutRate": 3,
-    "transmissionShiftDelay": 0.5, "transmissionGearChangeDelay": 1.5, "neutralSelectionDelay": 0.5,
-    "revMatchThrottle": 0.3, "calculateOptimalLoadShiftPoints": False,
+    "automaticModes": "PRNDM", "useSmartAggressionCalculation": False, "calculateOptimalLoadShiftPoints": False,
+    "minGearChangeTime": 0.4, "maxGearChangeTime": 0.8, "throttleCoefWhileShifting": 0.5,
+    "transmissionGearChangeDelay": 1.2, "gearboxDecisionSmoothingUp": 1.5, "gearboxDecisionSmoothingDown": 1.5,
+    "torqueConverterLockupMinGear": 1, "torqueConverterLockupRPM": 750, "torqueConverterLockupRange": 150,
+    "torqueConverterLockupRatioWhileShifting": 0.3, "partialLockupTipInThreshold": 1.0,
     "lowShiftUpRPM": _per_gear(_up_lo), "highShiftUpRPM": _per_gear(_up_hi),
     "lowShiftDownRPM": _per_gear(_dn_lo), "highShiftDownRPM": _per_gear(_dn_hi),
     "topSpeedLimit": 27.8,   # limitador de fabrica de 100 km/h (m/s)
