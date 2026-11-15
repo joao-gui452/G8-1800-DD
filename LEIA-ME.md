@@ -267,6 +267,18 @@ O usuário achou que, com `throttleCoefWhileShifting` 0,35, o ônibus parecia se
 
 Acelerador medido durante as trocas: 0,00. Teste `parado`: 0 vigas quebradas, nas duas configs. Nas trocas de 1ª, 2ª e 3ª a desaceleração chega a −1,3 a −2,2 m/s² por um instante (amostra a 10 Hz, medida ruidosa). Não foi testado com volante ou gamepad de verdade.
 
+## 15/11/2026: trocas 25% mais curtas
+
+A pedido do usuário, os tempos de troca caíram para 75% do anterior: `gearChangeTime` passou de 0,8 para 0,6, `minGearChangeTime` de 0,8 para 0,6 e `maxGearChangeTime` de 1,2 para 0,9. O acelerador continua cortado a zero durante a troca (medido: 0,00).
+
+| 0–60 km/h | 0,8–1,2 s | 0,6–0,9 s |
+|---|---|---|
+| vazio, aceleração total | 19,8 s | 17,7 s |
+| lotado, aceleração total | 22,6 s | 20,6 s |
+| vazio, meio acelerador (arcade) | 35,2 s | 31,9 s |
+
+Teste `parado`: 0 vigas quebradas, nas duas configs. Não foi testado com volante ou gamepad de verdade.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.
