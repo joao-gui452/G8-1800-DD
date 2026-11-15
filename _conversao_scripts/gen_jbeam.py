@@ -73,8 +73,12 @@ def node(part, name, x, y, z, weight, **opts):
     nodes_sec(part).add(*row)
 
 
+beam_pairs = set()
+
+
 def beam(part, a, b, **opts):
     assert a in nodes_pos and b in nodes_pos, (a, b)
+    beam_pairs.add(frozenset((a, b)))
     if opts:
         beams_sec(part).add(a, b, opts)
     else:
@@ -133,7 +137,8 @@ STEER_INNER_DEG = 52.0
 STEER_WHEEL_LOCK = 950     # steeringWheelLock is HALF the range (electrics.steering = +-950 deg), but the game also
                            # scales the pad/keyboard steering rate by 450/lock; 950 keeps the slow heavy-vehicle rate
                            # (vanilla citybus/semi use 900).  The steering wheel PROP turns at half of it (PROP_DEF
-                           # multiplier -0.5) so the wheel shows the real ~950 deg lock to lock (14/11/2026)
+                           # multiplier -0.5) so the wheel showed ~950 deg lock to lock (14/11/2026); the user asked for the real
+                           # coach wheel: PROP multiplier -1.0 = 1900 deg lock to lock, ~2.6 turns each side
 ACKERMANN_DEG = 6.5
 CASTER_DEG = 5.5
 STEER_TRIM = 0.0003            # drag link trim measured in game (centres the wheels under load)
@@ -428,6 +433,21 @@ for i in (0, NS - 1):
         if all(bn(i, q, s_) for q in (a0, a1) for s_ in ("l", "r")):
             B(bn(i, a0, "l"), bn(i, a1, "r"))
             B(bn(i, a0, "r"), bn(i, a1, "l"))
+# nose space frame: the front stations (windscreen pillars, dash bulkhead, lower front corners) only had the shell
+# beams, so on a real road the windscreen sill (t00) flapped ~7 mm above 10 Hz and the lower front corners (f00ll,
+# k00ll, where the dash sits) ~12 mm at 3-10 Hz: the cockpit and windscreen shook in the driver's view (user,
+# 14/11/2026).  Tie every node of the first stations to the nodes of the next two stations within 1.0 m (2.5 MN/m: stiffer
+# beams pushed the physcheck metric of the light b00/t00 nodes to 0.96).
+bs.opt(beamSpring=2501000, beamDamp=500, beamDeform=60000, beamStrength="FLT_MAX")
+NOSE = [i for i in range(NS) if i <= 4]
+for i in NOSE:
+    ni = [bn(i, r_, s_) for r_ in station_rows[i] for s_ in ("l", "r") if bn(i, r_, s_)]
+    for j in (i + 1, i + 2):
+        nj = [bn(j, r_, s_) for r_ in station_rows[j] for s_ in ("l", "r") if bn(j, r_, s_)]
+        for a in ni:
+            for c in nj:
+                if frozenset((a, c)) not in beam_pairs and dist(a, c) < 1.0:
+                    B(a, c)
 bs.opt(beamSpring=1001000, beamDamp=200, beamDeform="FLT_MAX", beamStrength="FLT_MAX", deformLimitExpansion="")
 attach(body, "refup", ["f04r", "f04l", "f05r", "m04r", "f03r"])
 bs.opt(deformLimitExpansion=1.1)
@@ -536,9 +556,9 @@ DASH = ["f01l", "f01ll", "m01l", "f02l", "m02l", "f00l", "f00ll", "m00l"]
 # Checked in game 14/11/2026: 580 rpm idle on the 5 mark, 0 km/h on the zero mark (with -45/-53.5 the needles
 # read ~26 deg low: 50 km/h showed 40).
 # The dial face normal is (0, 0.8, 0.6) = 53 deg, not the 70 deg the PBSU script listed.
-# Steering wheel: PBSU rotX = -35 (face 35 deg from horizontal, front edge up), 950 deg lock to lock.
+# Steering wheel: PBSU rotX = -35 (face 35 deg from horizontal, front edge up), 1900 deg lock to lock.
 PROP_SPIN = -1
-PROP_DEF = {"steer": ("steering", "sw", -1000, 1000, -0.5, 0, None),   # steering electric < 0 = right; - turns the wheel clockwise; 0.5: +-475 deg
+PROP_DEF = {"steer": ("steering", "sw", -1000, 1000, -1.0, 0, None),   # steering electric < 0 = right; - turns the wheel clockwise; 1.0: +-950 deg (~5 turns lock to lock, like a real coach)
             "needle_speed": ("wheelspeed", "gs", 0, 270, 7.2, -17.2, 53.1),
             "needle_rpm": ("rpm", "gr", 0, 268, 0.0956, -27.2, 53.1)}
 for key, (func, nn, mn, mx, mult, off, tilt) in PROP_DEF.items():
@@ -1175,7 +1195,8 @@ eng.d["soundConfigExhaust"] = {"sampleName": "i6dt_12800cc_stock_2014_01_mn_exh"
                                "fundamentalFrequencyCylinderCount": 6, "eqFundamentalGain": 0}
 
 # Opticruise GRS895R (12 marchas) simulado com o automatico do jogo: conversor de torque que trava ja na
-# 1a (arrancada macia, depois liga direto como embreagem), troca de 0,4 a 0,8 s com o acelerador reduzido
+# 1a (arrancada macia, depois liga direto como embreagem), troca de 0,8 a 1,2 s (0,4-0,8 s ficou rapido demais,
+# usuario 14/11/2026) com o acelerador reduzido a 35%
 # (throttleCoefWhileShifting), como o corte de torque do automatizado, mas suave. Troca sozinho em qualquer modo.
 # gearRatios: [R, N, 1..12]; a re e a R1 (11,00). A R2 (8,91) nao entra: o automatico do jogo so troca uma re.
 GRS895R = [-11.00, 0, 11.32, 9.16, 7.21, 5.83, 4.63, 3.75, 3.02, 2.44, 1.92, 1.56, 1.24, 1.00]
@@ -1203,7 +1224,7 @@ trans.d["torqueConverter"] = {"uiName": "Embreagem automatizada", "converterDiam
                               "additionalEngineInertia": 2.0}
 trans.d["gearbox"] = {"uiName": "Opticruise", "gearRatios": GRS895R,
                       "friction": 5.9, "dynamicFriction": 0.00582, "torqueLossCoef": 0.014, "gearboxNode:": ["tra1"],
-                      "gearChangeTime": 0.4, "parkLockTorque": 50000, "oneWayViscousCoef": 100,
+                      "gearChangeTime": 0.8, "parkLockTorque": 50000, "oneWayViscousCoef": 100,
                       "gearWhineCoefsInput": _per_gear([0.20, 0.20, 0.19, 0.19, 0.18, 0.18, 0.17, 0.17, 0.16, 0.16, 0.15, 0.15], 0.45),
                       "gearWhineCoefsOutput": _per_gear([0.60, 0.55, 0.50, 0.45, 0.42, 0.40, 0.38, 0.36, 0.34, 0.32, 0.30, 0.30]),
                       "gearWhineInputEvent": "event:>Vehicle>Transmission>industrial_01>twine_in",
@@ -1226,7 +1247,7 @@ _dn_lo = [0, 750, 800, 850, 850, 900, 900, 900, 950, 950, 950, 950]
 _dn_hi = [0, 1050, 1100, 1150, 1200, 1250, 1250, 1300, 1300, 1300, 1300, 1300]
 trans.d["vehicleController"] = {
     "automaticModes": "PRNDM", "useSmartAggressionCalculation": False, "calculateOptimalLoadShiftPoints": False,
-    "minGearChangeTime": 0.4, "maxGearChangeTime": 0.8, "throttleCoefWhileShifting": 0.5,
+    "minGearChangeTime": 0.8, "maxGearChangeTime": 1.2, "throttleCoefWhileShifting": 0.35,
     "transmissionGearChangeDelay": 1.2, "gearboxDecisionSmoothingUp": 1.5, "gearboxDecisionSmoothingDown": 1.5,
     "torqueConverterLockupMinGear": 1, "torqueConverterLockupRPM": 750, "torqueConverterLockupRange": 150,
     "torqueConverterLockupRatioWhileShifting": 0.3, "partialLockupTipInThreshold": 1.0,

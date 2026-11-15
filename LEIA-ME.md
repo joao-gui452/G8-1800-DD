@@ -230,6 +230,31 @@ Verificações: `jbeam_check` 0 erros, `physcheck` 0,727 (igual) e `selfcol_chec
 - A correção da direção por altura (`STEER_TRIM_MM`) foi medida só a 50 km/h, em +40 e −40 mm. Não foi medida em +60 mm nem com o ônibus subido pelas teclas.
 - A câmera só foi medida a 30 qps (o jogo de teste fica limitado sem foco). Não testei com gamepad nem volante reais, nem com lombadas.
 
+## 14/11/2026: cockpit sem tremer, volante realista e trocas mais lentas
+
+**Cockpit e para-brisa tremendo em estrada.** A câmera não era o problema: a frente da carroceria vibrava. A soleira do para-brisa (`t00`/`r00`/`n00`) e os cantos de baixo onde o painel se apoia (`f00`/`k00`) só tinham as vigas da casca. O `gen_jbeam.py` ganhou uma treliça no nariz: cada nó das estações 00 a 01a liga-se aos nós das duas estações seguintes a menos de 1,0 m, com 2,5 MN/m (161 vigas, sem mudar massa). Com 6 MN/m e 1,3 m o `physcheck` chegava a 0,96; com 2,5 MN/m fica em 0,73, igual ao `main`.
+
+Medido no west_coast_usa, com a IA a 40–50 km/h, pela deformação dos nós da frente em relação a um corpo rígido, na faixa de 3 a 15 Hz (RMS):
+
+| | antes | depois |
+|---|---|---|
+| para-brisa (`t00`/`r00`/`n00`), pior nó | 4,2–11 mm | 0,3 mm |
+| painel (`f00`/`k00`), pior nó | 0,2–2,1 mm | 0,1 mm |
+| teste `parado`, princesa e lotado | 0 vigas quebradas | 0 vigas quebradas |
+
+**Volante.** O desenho do volante gira 1900° de batente a batente (~2,6 voltas por lado), como num ônibus de verdade (era 950°). O `steeringWheelLock` continua 950: a resposta ao teclado, gamepad e volante não mudou.
+
+**Trocas mais lentas.** O usuário achou 0,4–0,8 s rápido demais. Agora: `gearChangeTime` 0,8, `minGearChangeTime` 0,8, `maxGearChangeTime` 1,2 e `throttleCoefWhileShifting` 0,35 (corte de torque mais forte, como o Opticruise). Continua o automático do jogo com conversor, sem embreagem.
+
+| 0–60 km/h, aceleração total | 0,4–0,8 s | 0,8–1,2 s |
+|---|---|---|
+| vazio (princesa) | 14,6 s | 16,6 s |
+| lotado | 16,6 s | 19,2 s |
+
+Queda de aceleração nas trocas de 3ª a 12ª: 0,3–1,4 m/s², igual à de antes dentro do ruído da medida (amostra a 10 Hz). A troca de 1ª para 2ª deu um tranco de até 3 m/s² em duas de três medidas; com os tempos antigos ela deu 0,7.
+
+Pendente: dirigir com o volante e o gamepad de verdade; ver se o tranco da 1ª para a 2ª incomoda.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.
