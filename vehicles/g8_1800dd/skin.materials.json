@@ -223,7 +223,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -251,7 +251,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -279,7 +279,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -307,7 +307,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -335,7 +335,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -363,7 +363,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -391,7 +391,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -419,7 +419,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -447,7 +447,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   },
@@ -475,7 +475,7 @@
     "translucentBlendOp": "PreMulAlpha",
     "translucentRecvShadows": true,
     "castShadows": false,
-    "cubemap": "global_cubemap_metalblurred",
+    "cubemap": "BlackSkyCubemap",
     "alphaRef": 0,
     "doubleSided": true
   }

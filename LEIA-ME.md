@@ -153,6 +153,83 @@ Pendências:
 - Não foi dirigido com o gamepad nem com o volante de verdade.
 - Com 40% de acelerador em ré, o motor chega ao limitador (~2.250 rpm a 14 km/h). Isso já acontecia antes.
 
+## 14/11/2026: interior (para-brisa, volante, ponteiros, câmera) e altura da suspensão
+
+O usuário reclamou: "o interior tá horrível, meio que tremendo, o para-brisa branco e o volante ruim; a suspensão também, deve ter como ajustar a altura".
+
+**Para-brisa branco** (`gen_materials.py`): numa estrada com sol (west_coast_usa), o para-brisa e as janelas, vistos do banco do motorista, ficavam leitosos e cheios de pontinhos pretos. Era o reflexo do céu: os vidros são metálicos e usavam o cubemap `global_cubemap_metalblurred`. Como sobrou uma camada só de vidro (`fix_vidros_dae.py`), com `doubleSided`, esse reflexo aparecia também por dentro. Agora os vidros usam `BlackSkyCubemap`, o mesmo que o citybus de fábrica usa nos vidros internos: sem reflexo do ambiente, o vidro fica só com a película escura da textura. O brilho do sol (`pixelSpecular`) continua. Por fora quase não muda, porque a película já é escura. O `.dae` não foi gerado de novo.
+
+**Volante e ponteiros** (`gen_jbeam.py`, seção dos props):
+- O jogo gira a malha local do prop assim: X local → `idX`, Z local → `idY` e Y local → Z × X. O gerador punha o `idY` no plano da face, e não na normal. Por isso o volante ficava inclinado 55° para o lado errado, com o topo virado para o motorista, e os ponteiros saíam para fora do mostrador. Agora o `idY` fica na normal da face, (0, sen t, cos t). O volante ficou a 35° da horizontal, com a frente mais alta, como no script do PBSU (`rotX = -35`), e alinhado com a coluna. A rotação é `z = -1` (`PROP_SPIN`), para que positivo continue sendo horário para o motorista.
+- **Giro do volante:** gira no sentido horário com o esterço para a direita (conferido por captura a 47°). Antes ele girava ±950°, ou seja, 1.900° de batente a batente. O multiplicador do prop passou para −0,5, e ele agora gira ±475°, 950° de batente a batente, como o real. O `steeringWheelLock` do esterço continua 950: o jogo usa esse valor também para a velocidade do esterço no gamepad e no teclado (fator 450/lock). Com 475 o gamepad ficava duas vezes mais rápido, e a reta com `--filtro pad` piorou. O citybus e o semi de fábrica usam 900.
+- **Ponteiros:** agora aparecem. A calibração estava 26° atrasada, porque a ponta da malha do PBSU não aponta para a esquerda, e sim 26 a 28° abaixo dela. O velocímetro mostrava 40 com o ônibus a 50 km/h. Os offsets passaram de −45/−53,5 para −17,2/−27,2. Conferido no jogo: 580 rpm parado em cima do 5 e 0 km/h no zero.
+
+**Câmera "tremendo":** medi a pose da câmera do motorista quadro a quadro (30 qps), com um gravador no jogo de teste. O resultado: a câmera em si não treme.
+
+| Câmera do motorista | giro (rms, sem a parte abaixo de 2 Hz) | aceleração (rms, idem) |
+|---|---|---|
+| smallgrid, parado em marcha lenta | 0,003 °/s | 0,004 m/s² |
+| smallgrid, 50 km/h | 0,016 °/s | 0,010 m/s² |
+| west_coast_usa, IA a 50 km/h, antes | 0,35 °/s | 0,43 m/s² |
+| west_coast_usa, IA a 50 km/h, depois | 0,32 °/s | 0,42 m/s² |
+
+- Em relação à carroceria, a câmera se desloca menos de 0,4 mm entre 5 e 15 Hz, a 50 e a 80 km/h. O balanço lento (0,3 a 2 Hz) é de cerca de 1 mm de lado nas curvas. A carroceria inteira vibra 0,3 a 0,45 m/s² entre 5 e 15 Hz, o que dá menos de 0,3 mm de amplitude e não se vê.
+- Na mesma estrada, a arfagem e a rolagem do G8 ficaram parecidas com as do citybus de fábrica: arfagem 0,10°/0,08° rms (0,1–0,7 Hz / 0,7–2 Hz), contra 0,09°/0,06° do citybus; rolagem 0,18°/0,04°, contra 0,30°/0,03°.
+- A tremedeira que se via era dos vidros: os pontinhos pretos do reflexo cintilavam com o movimento, em cima de um vidro branco. Isso saiu junto com o reflexo. Não mexi na física da câmera: as vigas dela (900/200, nó de 2 kg) são as mesmas da câmera antiga do citybus.
+
+**Suspensão: altura, amortecedores, barras e ajoelhar** (parte `g8dd_air`; `gen_jbeam.py` e o novo `lua/controller/g8_nivel.lua`, mantido à mão):
+- **Tuning → Suspension** ganhou três variáveis:
+  - *Altura de rodagem* (`$alturaRodagem`), de −40 a +60 mm, em passos de 5 mm: muda a altura-alvo do nivelamento. Os batentes continuam presos ao eixo. Em +60 sobram 40 mm de curso de extensão, e em −40 a bolsa fica 10 mm acima do primeiro batente.
+  - *Amortecedores* (`$amortecimento`), de 0,6 a 1,6: multiplica os quatro coeficientes dos amortecedores.
+  - *Barras estabilizadoras* (`$barraEstab`), de 0,5 a 1,5.
+- **Teclas novas** (`inputmaps/keyboard.json` e `g8_1800dd.interaction.json`; as ações estão liberadas no `actionsEnabled` da parte `g8dd_air`):
+
+| Tecla | O que faz |
+|---|---|
+| Alt+I | Suspensão: sobe 20 mm, até +60 mm |
+| Alt+M | Suspensão: desce 20 mm, até −40 mm |
+| Alt+K | Ajoelhar: com o ônibus parado (< 5 km/h), abaixa só o eixo dianteiro em 70 mm (no máximo −80 mm). Levanta sozinho quando o ônibus passa de 5 km/h |
+
+  Passando de 40 km/h, o subir/descer volta sozinho para a altura de rodagem do Tuning.
+- **Defeito do jogo contornado:** no 0.40, o `reset()` do `pneumatics/autoLevelSuspension` grava `commitNewHeight = 0`, e 0 é verdadeiro em Lua. No primeiro passo depois do spawn, ele troca o alvo pelo comprimento que a bolsa tem naquele instante, e o `defaultTargetLength` se perde. O `g8_nivel` aplica o alvo de novo nos primeiros quadros depois de cada init/reset.
+- **A direção acompanha a altura** (`STEER_TRIM_MM`, −0,000035 por mm na barra de direção): a reta é muito sensível à altura da frente. Sem essa correção, ±40 mm faziam o ônibus puxar com raio de 1,4 a 2,5 km. O valor foi medido no jogo e compensa só a altura escolhida no Tuning. O subir/descer pelas teclas é para manobra e volta sozinho acima de 40 km/h.
+- **Altura de projeto + 4 mm** (`RIDE_TRIM`): por causa desse defeito, o ônibus sempre rodou cerca de 4 mm acima do projeto, e o `STEER_TRIM` e a convergência foram ajustados nessa altura. Com o alvo exato do projeto, o ônibus lotado puxou para a esquerda: raio de 8,4 km a 50 km/h com `--filtro pad`, em três repetições. Com +4 mm, foi para 13,7 km. Por isso o 0 da *Altura de rodagem* é a altura antiga.
+
+Altura medida no jogo (west_coast_usa, parado, motor ligado; piso dianteiro `f01l`, cerca de 30 s para assentar):
+
+| Comando | Piso dianteiro | Reservatório |
+|---|---|---|
+| Altura de rodagem +40 / −40 (Tuning) | +45 / −36 mm (piso − cubo) | — |
+| Alt+I três vezes (+60) | +57 mm | 134 → 123 psi |
+| Alt+M cinco vezes (−40) | −36 mm | — |
+| Alt+K a partir de −40 | −87 mm na frente, traseira parada | — |
+
+**Testes da skill** (smallgrid; antes = `main`, depois = esta branch com os valores padrão):
+
+| Teste | princesa antes | princesa depois | lotado antes | lotado depois |
+|---|---|---|---|---|
+| parado: quebradas / jitter | 0 / 0,027 m/s | 0 / 0,029 m/s | 0 / 0,035 m/s | 0 / 0,061 m/s |
+| reta 40 km/h, raio pad / direto | 27,2 / 42,7 km | 6,5 a 14,7 (3 corridas) / 10,5 km | 18,8 / 163,5 km | 9,4 e 10,3 / 15,9 km |
+| reta 50 km/h, raio pad / direto | 11,2 / 12,9 km | 33,6 / 13,6 km | 11,2 / 11,0 km | 17,8 / 18,0 km |
+| reta 60 km/h, raio pad / direto | 3.163 / 302 km | 12,7 / 23,2 km | 30,7 / 31,7 km | 26,4 / 19,3 km |
+| círculo: raio / acel. lateral máx. | 22,6 m / 6,83 m/s² | 21,9 m / 5,96 m/s² | 25,8 m / 5,27 m/s² | 26,1 m / 5,08 m/s² |
+| faixa: rumo final / guinada final | −1,3° / −0,002 rad/s | −0,1° / 0,0002 rad/s | 0,14° / 0,001 rad/s | −0,27° / 0,0007 rad/s |
+| freio a ~25 km/h: distância / desacel. / rumo | 3,1 m / 6,4 m/s² / 0,02° | 3,1 m / 6,23 m/s² / −0,08° | 3,6 m / 5,23 m/s² / −0,03° | 3,6 m / 5,19 m/s² / 0,05° |
+
+- **A reta a 40 km/h oscila muito de uma corrida para outra.** No smallgrid o Opticruise troca de marcha de 17 a 21 vezes nesse teste. Com a física padrão igual, três corridas no pad deram 6,5, 6,9 e 14,7 km, e o "antes" foi uma corrida só. A 50 e a 60 km/h, todas as corridas ficaram acima de 10 km.
+- **Reta a 50 km/h com outra altura** (com `STEER_TRIM_MM`): vazio a +40 mm, 28,7 km (pad); vazio a −40 mm, 44,3 km (pad); lotado a +40 mm, 11,8 / 13,0 km (pad / direto). Sem a correção, o vazio a +40 mm puxava para a direita (raio de 1,4 / 1,8 km) e a −40 mm para a esquerda (2,0 / 2,5 km).
+
+Verificações: `jbeam_check` 0 erros, `physcheck` 0,727 (igual) e `selfcol_check` 0 nós perto de triângulos.
+
+**A suspensão "ruim":** nos testes de smallgrid e na estrada, os números ficaram parecidos com os do citybus de fábrica. Não achei um defeito para corrigir, e o padrão não mudou (ζ ≈ 0,3). Numa volta de estrada com *Amortecedores* 1,25, a arfagem entre 0,7 e 2 Hz caiu de 0,08° para 0,03°. A IA faz trajetos diferentes a cada volta, então essa comparação é ruidosa. Se o usuário sentir o ônibus "boiando", é o primeiro ajuste a tentar.
+
+**Pendente / não testado:**
+- O display central e a barra de cima do painel continuam sendo buracos claros, porque são objetos `_cockpit_` que o `build_mesh.py` descarta. Corrigir isso exige mexer no `.dae`.
+- Sobraram 114 triângulos de vidro duplicados na cabine, e há 86 mil triângulos de `g8dd_crome` duplicados no modelo inteiro (mesmo material, então não pisca). Limpar exige gerar o `.dae` de novo.
+- Os vidros não têm mais reflexo do céu por fora. O jeito do jogo de fábrica (camada externa com reflexo e camada interna com `BlackSkyCubemap`) precisaria das duas camadas no `.dae`, que o `fix_vidros_dae.py` tira.
+- A correção da direção por altura (`STEER_TRIM_MM`) foi medida só a 50 km/h, em +40 e −40 mm. Não foi medida em +60 mm nem com o ônibus subido pelas teclas.
+- A câmera só foi medida a 30 qps (o jogo de teste fica limitado sem foco). Não testei com gamepad nem volante reais, nem com lombadas.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.
