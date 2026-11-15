@@ -297,6 +297,33 @@ Antes, em baixa velocidade o câmbio trocava a cada ~1,3 s, uma marcha por vez. 
 
 O roteiro completo de testes foi pulado: a mudança não mexe em estrutura nem em massa. Pendente: dirigir com volante e gamepad de verdade, e testar em serra longa com o ônibus lotado.
 
+## 15/11/2026: painel Scania Euro 6 e computador de bordo
+
+O usuário reclamou que o painel e o computador de bordo não funcionavam. O display central e a fileira de luzes-espia de cima eram buracos: pelo meio do painel se via o chão. Os buracos eram o objeto `_cockpit_battery_` do PBSU (display + as 5 luzes de cima) e as luzes `_cockpit_brake_`, `_cockpit_handbrake_` e `_cockpit_left/right_blinker_`, que o `build_mesh.py` descarta.
+
+- **Malha nova, fora do `g8dd.dae`:** o `_conversao_scripts/gen_painel_dae.py` grava esses 5 objetos (29 faces, com os UVs do `.3ds`) em `vehicles/g8_1800dd/g8dd_painel.dae` (7 kB), malha `g8dd_painel_tela`. O `gen_jbeam.py` a põe como flexbody da carroceria. O `g8dd.dae` não mudou.
+- **A face do painel inteira virou uma tela HTML:** o material `g8dd_instrumental_scania_euro_6` (mostrador, moldura e a malha nova) usa a textura `@g8dd_painel` (`gen_materials.py`). Quem desenha é `vehicles/g8_1800dd/painel/painel.html` (1024×512, 10 qps): a imagem antiga do painel vai de fundo, e o resto é desenhado por cima, nas coordenadas do UV. O controlador `lua/controller/g8_painel.lua` (parte `g8dd_body`, nome `painel`) manda os dados 10 vezes por segundo. Os dois arquivos são editados à mão. Os ponteiros continuam sendo os props de antes.
+- **O que aparece:**
+  - mostrador esquerdo: velocidade digital, hodômetro, trip e barra de diesel;
+  - mostrador direito: relógio (hora do computador), temperatura externa (do mapa), altura da suspensão ou "AJOELHADO" e barra de temperatura da água;
+  - caixa da direita (Opticruise): em cima o modo (A automático, M manual, R, N, P), embaixo a marcha engatada, em laranja durante a troca;
+  - caixa da esquerda: farol baixo (verde) ou alto (azul) e o retarder (R1 a R5: azul quando atua, cinza quando a alavanca está posta mas ele não freia);
+  - faixa de cima: diesel em %, autonomia e consumo instantâneo em l/h;
+  - luzes-espia: setas, freio de estacionamento (P), pressão de ar baixa (!) e STOP (abaixo de 5,5 bar, ou freio de mão puxado andando), motor (motor desligado ou `checkengine`) e alerta amarelo (reserva de diesel ou ajoelhado). Ao ligar a chave, todas acendem por 2 s, com a tela "SCANIA";
+  - **display central, 4 telas (Alt+O troca):** 1 consumo (l/100 km agora, ou l/h parado; média da viagem; autonomia), 2 pressão do ar (reservatório dos freios em bar, bolsas dianteiras/traseiras, altura, freio de estacionamento), 3 viagem (distância, tempo, velocidade média, diesel gasto) e 4 motor e freio (água, óleo, carga, rpm, retarder e freio-motor). Na linha de baixo ficam os avisos: vermelhos (freio de estacionamento andando, pressão de ar baixa) e amarelos (motor desligado, reserva de diesel, ajoelhamento, ABS).
+- O consumo vem da queda do volume do tanque, filtrada em ~3 s. A viagem zera no spawn e no reset (Ctrl+R). Sem média ainda (menos de 0,5 km), a autonomia supõe 35 l/100 km.
+- Tecla nova: **Alt+O**, ação `g8dd_painel_tela` (`g8_1800dd.interaction.json` e `inputmaps/keyboard.json`).
+
+Testado no jogo isolado (smallgrid), com capturas da câmera do motorista e de uma câmera livre perto do painel. Parado: N N, 0 km/h, 2,5–3,0 l/h em marcha lenta, P aceso, seta piscando, farol alto em azul. Andando: 66 km/h em A 10, 81,9 l/100 km acelerando, trip contando. Também conferi as 4 telas, o aviso de reserva (tanque a 5%: 5%, 85 km, "RESERVA DE DIESEL") e o retarder (R3). O Alt+O foi testado pela ação, depois de reiniciar o jogo. `parado`: princesa com 0 vigas quebradas e jitter de 0,001 m/s; lotado com 0 e 0,043 m/s. `jbeam_check` com 0 erros. No log, nenhum erro de textura, HTML ou Lua.
+
+Pendente / não testado:
+- Do banco do motorista, o aro do volante cobre a parte de cima do painel (luzes-espia e velocidade digital). É a posição do volante e da câmera; não mexi.
+- O termômetro da água marca sempre 80 °C, porque a térmica do motor está desligada no mod.
+- O hodômetro começa em 0 a cada spawn (é o `odometer` do jogo).
+- As luzes do painel de botões à esquerda (`_cockpit_low_beam_`, 2.084 faces com a textura `instrumentos o500`) continuam fora. Não deixam buraco.
+- A tela é emissiva (fator 0,8), e a moldura cinza do painel também brilha um pouco. Não vi à noite.
+- A 1024×512, os textos pequenos do display ficam um pouco borrados de longe.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.

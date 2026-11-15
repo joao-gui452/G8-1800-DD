@@ -16,12 +16,14 @@ Todos ficam em `_conversao_scripts/`. Rode da raiz, com o Python do Blender (`PY
 | `main.materials.json`, `skin.materials.json` (+ `_conversao_scripts/opacity_jobs*.json`) | `"$PY" -I _conversao_scripts/gen_materials.py _conversao_scripts/mesh_meta.json vehicles/g8_1800dd g8_1800dd _conversao_scripts/opacity_jobs.json` |
 | `g8dd.dae`, `mesh_meta.json`, build `.blend` | `blender -b --factory-startup --python _conversao_scripts/build_mesh.py -- _conversao_scripts/build_cfg.json` |
 | `textures/*_o.data.png` | `blender -b --python _conversao_scripts/gen_opacity.py -- <jobs.json>` |
+| `g8dd_painel.dae` (display e luzes-espia que faltam no painel) | `"$PY" -I _conversao_scripts/gen_painel_dae.py "marcopolo-paradiso-g8-1800-dd-scania/CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6/modelo/G8 Scania Princesa.3ds" vehicles/g8_1800dd/g8dd_painel.dae` (precisa do mod original) |
 
 No `gen_jbeam.py`, os dados reais (massas-alvo, cargas por eixo, áreas das bolsas, barras estabilizadoras, esterço, `STEER_TRIM`) são constantes no topo; pesos dos nós da carroceria e pressões das bolsas são calculados no fim (MASS TRIM). Depois de mexer em massa, eixo ou direção, meça de novo a reta nos dois filtros e o freio: `STEER_TRIM` e `$toe_F` foram ajustados no jogo.
 
-Os controladores em `vehicles/g8_1800dd/lua/controller/` são editados à mão, não gerados:
+Os controladores em `vehicles/g8_1800dd/lua/controller/`, o `g8_1800dd.interaction.json` e o `inputmaps/keyboard.json` são editados à mão, não gerados:
 - `g8_nivel.lua`: altura da suspensão e ajoelhar;
 - `g8_retarder.lua`;
+- `g8_painel.lua`: computador de bordo; manda os dados para `vehicles/g8_1800dd/painel/painel.html`, também editado à mão. Essa página é a textura `@g8dd_painel` da face inteira do painel (material `g8dd_instrumental_scania_euro_6`) e desenha nas coordenadas do UV da imagem 2048×1024 do painel;
 - `shiftLogic-g8_opticruise.lua`: cópia da lógica automática do jogo (BeamNG 0.40) com o pulo de marchas, nos blocos marcados `G8:`. Se o jogo mudar o `shiftLogic/automaticGearbox.lua` original, refaça a cópia e reaplique esses blocos.
 
 Em 11/11/2026 o `gen_jbeam.py` e o `gen_materials.py` reproduziam byte a byte os arquivos do mod. Confira isso de novo antes de mexer: se não reproduzirem mais, alguém editou à mão.
