@@ -1561,6 +1561,21 @@ main.d["variables"] = [["name", "type", "unit", "category", "default", "min", "m
 main.d["controller"] = [["fileName"], ["vehicleController", {}]]
 main.d["input"] = {"FFBcoef": 3}
 
+# ================================================================== MIRRORS (15/11/2026)
+# Glass meshes in g8dd_espelhos.dae and camera data in espelhos.json, both from gen_espelhos_dae.py (run it first).
+# The mirror camera rides on three nose nodes; refBaseTranslation = camera - idRef in vehicle axes.
+MIRROR_NODES = {"L": ("m00l", "r00l", "m00al"), "R": ("m00r", "r00r", "m00ar")}
+_esp_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "espelhos.json")
+if os.path.exists(_esp_path):
+    mir = body.sec("mirrors", ["mesh", "idRef:", "id1:", "id2:"])
+    for e in json.load(open(_esp_path, encoding="utf-8")):
+        ref, id1, id2 = MIRROR_NODES[e["side"]]
+        fb.add(e["mesh"], [P + "_body"])
+        off = {k: r3(e["camera"][i] - r3(nodes_pos[ref][i])) for i, k in enumerate("xyz")}
+        mir.add(e["mesh"], ref, id1, id2, {"refBaseTranslation": off, "baseRotationGlobal": e["baseRotationGlobal"],
+                                           "label": e["label"], "icon": e["icon"], "UiColumn": e["UiColumn"], "UiRow": 0})
+
+
 # ================================================================== WRITE
 def write(fname, parts):
     txt = "{\n" + ",\n".join(p.render() for p in parts) + "\n}\n"

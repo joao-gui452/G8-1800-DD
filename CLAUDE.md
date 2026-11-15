@@ -15,6 +15,7 @@ Todos ficam em `_conversao_scripts/`. Rode da raiz, com o Python do Blender (`PY
 | `g8dd.jbeam`, `g8dd_suspension.jbeam`, `g8dd_powertrain.jbeam`, `g8dd_skins.jbeam` | `"$PY" -I _conversao_scripts/gen_jbeam.py _conversao_scripts/mesh_meta.json _conversao_scripts/opacity_jobs_glow.json vehicles/g8_1800dd g8_1800dd` |
 | `main.materials.json`, `skin.materials.json` (+ `_conversao_scripts/opacity_jobs*.json`) | `"$PY" -I _conversao_scripts/gen_materials.py _conversao_scripts/mesh_meta.json vehicles/g8_1800dd g8_1800dd _conversao_scripts/opacity_jobs.json` |
 | `g8dd.dae`, `mesh_meta.json`, build `.blend` | `blender -b --factory-startup --python _conversao_scripts/build_mesh.py -- _conversao_scripts/build_cfg.json` |
+| `g8dd_espelhos.dae` (vidro dos retrovisores) + `_conversao_scripts/espelhos.json` (lido pelo `gen_jbeam.py`, rode antes dele) | `"$PY" -I _conversao_scripts/gen_espelhos_dae.py "marcopolo-paradiso-g8-1800-dd-scania/CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6/modelo/G8 Scania Princesa.3ds" vehicles/g8_1800dd` |
 | `textures/*_o.data.png` | `blender -b --python _conversao_scripts/gen_opacity.py -- <jobs.json>` |
 | `g8dd_painel.dae` (display e luzes-espia que faltam no painel) | `"$PY" -I _conversao_scripts/gen_painel_dae.py "marcopolo-paradiso-g8-1800-dd-scania/CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6/modelo/G8 Scania Princesa.3ds" vehicles/g8_1800dd/g8dd_painel.dae` (precisa do mod original) |
 

@@ -297,6 +297,19 @@ Antes, em baixa velocidade o câmbio trocava a cada ~1,3 s, uma marcha por vez. 
 
 O roteiro completo de testes foi pulado: a mudança não mexe em estrutura nem em massa. Pendente: dirigir com volante e gamepad de verdade, e testar em serra longa com o ônibus lotado.
 
+## 15/11/2026: retrovisores com imagem
+
+Os dois retrovisores externos (os "orelha de ônibus", à frente do nariz) agora refletem o que está atrás e ao lado do ônibus. Não há retrovisor interno no modelo do Proton.
+
+- **Malha:** o script novo `_conversao_scripts/gen_espelhos_dae.py` lê do `.3ds` original os vidros `_mirror1_anim001_off_` (esquerdo) e `_mirror2_anim001_off_` (direito), cada um com o painel principal e o pequeno de cima (grande angular), e grava um `.dae` separado e pequeno, `vehicles/g8_1800dd/g8dd_espelhos.dae` (20 KB), com as malhas `g8dd_mirror_L` e `g8dd_mirror_R`. O `g8dd.dae` não mudou: o vidro novo fica 4 mm à frente do vidro cromado antigo, que continua lá por baixo.
+- **Material:** `mirror`, o material de espelho do jogo (`vehicles/common`), com cubemap dinâmico. Nenhum material novo no `main.materials.json`.
+- **Normais:** feitas como no `fix_espelhos.py` do mi_v2. Cada painel é um espelho convexo apontado para que, do olho do motorista (câmera `driver`), o centro mostre a direção desejada: esquerdo principal 4° para fora e 4° para baixo (raio 1,6 m), grande angular 14° para fora e 12° para baixo (raio 0,6 m); direito principal 5° para fora (raio 1,2 m), grande angular 16° para fora (raio 0,5 m). Para mudar o que o espelho mostra, mude a tabela `MIRRORS` do script e gere de novo.
+- **Física:** o `gen_jbeam.py` ganhou a seção MIRRORS (lê `_conversao_scripts/espelhos.json`): as duas malhas entram nos `flexbodies` do grupo `g8dd_body` e na seção `mirrors`, com a câmera do espelho presa aos nós `m00l`/`r00l`/`m00al` (direito: `m00r`/`r00r`/`m00ar`). Nenhum nó ou viga novo.
+- No menu de espelhos do jogo aparecem como "Retrovisor esquerdo" e "Retrovisor direito".
+
+Testado no jogo isolado (smallgrid), com um citybus, uma pickup e um ETK 800 atrás: os dois espelhos mostram os veículos, o chão e o céu, e o esquerdo aparece com imagem na câmera do motorista. `parado` com 0 vigas quebradas em `princesa.pc` e `princesa_lotado.pc`; log sem erros. Cada espelho é uma renderização a mais da cena por quadro (2 no total).
+
+Pendente: o ângulo dos espelhos não foi ajustado dirigindo. O direito fica fora da tela na câmera padrão do motorista (é preciso virar a cabeça).
 ## 15/11/2026: painel Scania Euro 6 e computador de bordo
 
 O usuário reclamou que o painel e o computador de bordo não funcionavam. O display central e a fileira de luzes-espia de cima eram buracos: pelo meio do painel se via o chão. Os buracos eram o objeto `_cockpit_battery_` do PBSU (display + as 5 luzes de cima) e as luzes `_cockpit_brake_`, `_cockpit_handbrake_` e `_cockpit_left/right_blinker_`, que o `build_mesh.py` descarta.
