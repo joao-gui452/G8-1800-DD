@@ -462,7 +462,13 @@
     "class": "Material",
     "Stages": [
       {
-        "baseColorMap": "/vehicles/g8_1800dd/textures/instrumental_scania_euro_6.color.png",
+        "baseColorMap": "@g8dd_painel",
+        "emissiveMap": "@g8dd_painel",
+        "emissiveFactor": [
+          0.8,
+          0.8,
+          0.8
+        ],
         "roughnessFactor": 0.65,
         "metallicFactor": 0.0
       },

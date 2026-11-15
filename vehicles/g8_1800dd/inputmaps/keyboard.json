@@ -10,6 +10,7 @@
     {"control": "alt h", "action": "g8dd_retarder_modo"},
     {"control": "alt i", "action": "g8dd_susp_subir"},
     {"control": "alt m", "action": "g8dd_susp_descer"},
-    {"control": "alt k", "action": "g8dd_ajoelhar"}
+    {"control": "alt k", "action": "g8dd_ajoelhar"},
+    {"control": "alt o", "action": "g8dd_painel_tela"}
   ]
 }

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor><authoring_tool>G8 1800 DD _conversao_scripts/gen_painel_dae.py</authoring_tool></contributor>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="g8dd_instrumental_scania_euro_6-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <diffuse><color sid="diffuse">0.1 0.1 0.1 1</color></diffuse>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_materials>
+    <material id="g8dd_instrumental_scania_euro_6-material" name="g8dd_instrumental_scania_euro_6">
+      <instance_effect url="#g8dd_instrumental_scania_euro_6-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="g8dd_painel_tela-mesh" name="g8dd_painel_tela">
+      <mesh>
+        <source id="g8dd_painel_tela-mesh-positions">
+          <float_array id="g8dd_painel_tela-mesh-positions-array" count="129">0.646226 -5.54724 1.28279 0.57557 -5.54635 1.28122 0.646226 -5.52666 1.24643 0.57557 -5.52666 1.24643 0.57557 -5.5324 1.25656 0.57557 -5.54463 1.27819 0.646226 -5.54477 1.27843 0.646226 -5.53196 1.2558 0.646226 -5.54724 1.28279 0.57557 -5.54635 1.28122 0.646226 -5.54833 1.28471 0.575725 -5.54828 1.28463 0.587638 -5.56629 1.31644 0.604645 -5.56629 1.31644 0.620512 -5.56629 1.31644 0.636828 -5.56629 1.31644 0.636828 -5.55982 1.30502 0.620512 -5.55982 1.30502 0.604645 -5.55982 1.30502 0.587638 -5.55982 1.30502 0.652145 -5.55982 1.30502 0.652145 -5.56628 1.31644 0.636828 -5.56628 1.31644 0.636828 -5.55982 1.30502 0.57291 -5.55982 1.30502 0.57291 -5.56628 1.31644 0.587638 -5.56628 1.31644 0.587638 -5.55982 1.30502 0.687557 -5.56471 1.31365 0.685091 -5.56471 1.31365 0.685091 -5.5627 1.31011 0.687542 -5.5627 1.31011 0.687542 -5.56211 1.30906 0.691799 -5.56373 1.31192 0.687542 -5.56526 1.31462 0.536304 -5.56464 1.31353 0.536304 -5.56267 1.31005 0.533898 -5.56267 1.31005 0.533898 -5.56208 1.30901 0.529718 -5.56368 1.31184 0.53384 -5.56522 1.31456 0.53384 -5.56471 1.31365 0.536319 -5.56471 1.31365</float_array>
+          <technique_common>
+            <accessor source="#g8dd_painel_tela-mesh-positions-array" count="43" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="g8dd_painel_tela-mesh-normals">
+          <float_array id="g8dd_painel_tela-mesh-normals-array" count="129">-6.79151e-06 0.870243 0.492622 -5.44136e-06 0.87026 0.492592 0 0.870253 0.492605 -2.24088e-06 0.870246 0.492618 -4.80243e-06 0.870258 0.492596 -1.55602e-06 0.870263 0.492588 -8.66346e-06 0.870264 0.492586 -4.28646e-06 0.870259 0.492594 -7.21732e-06 0.870235 0.492637 -3.22745e-06 0.87027 0.492576 -3.22745e-06 0.87027 0.492576 -9.63447e-07 0.870289 0.492541 0 0.870246 0.492617 0 0.870246 0.492617 0 0.870246 0.492617 0 0.870246 0.492617 0 0.870246 0.492617 0 0.870246 0.492617 0 0.870246 0.492617 0 0.870246 0.492617 0 0.870251 0.492609 0 0.870251 0.492609 0 0.870251 0.492609 0 0.870251 0.492609 0 0.870251 0.492609 0 0.870251 0.492609 0 0.870251 0.492609 0 0.870251 0.492609 -3.71982e-05 0.870262 0.49259 0 0.870238 0.492631 0 0.870238 0.492631 -4.44699e-06 0.870246 0.492618 3.75936e-05 0.870298 0.492525 -3.67838e-05 0.870277 0.492562 -0.000172498 0.870396 0.492351 -8.04596e-06 0.870227 0.492651 0 0.870294 0.492533 4.26119e-05 0.870285 0.492549 0.000158642 0.870181 0.492732 7.84773e-05 0.870272 0.492572 0.000557054 0.870661 0.491883 0.000129063 0.870182 0.49273 0 0.868241 0.496137</float_array>
+          <technique_common>
+            <accessor source="#g8dd_painel_tela-mesh-normals-array" count="43" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="g8dd_painel_tela-mesh-map">
+          <float_array id="g8dd_painel_tela-mesh-map-array" count="86">0.388631 0.592289 0.610153 0.580753 0.388638 0.324044 0.61015 0.324045 0.61015 0.398829 0.610152 0.55835 0.388632 0.560188 0.388637 0.39317 0.388631 0.592289 0.610153 0.580753 0.388631 0.60652 0.609664 0.605894 0.572316 0.840598 0.518997 0.840598 0.469252 0.840598 0.418097 0.840598 0.418097 0.756339 0.469251 0.756339 0.518997 0.756339 0.572315 0.756339 0.370074 0.756339 0.370074 0.840598 0.418097 0.840598 0.418097 0.756339 0.618493 0.756339 0.618494 0.840598 0.572316 0.840598 0.572315 0.756339 0.259054 0.820039 0.266783 0.820038 0.266788 0.79388 0.259102 0.793881 0.259101 0.786116 0.245764 0.807283 0.259098 0.82719 0.733257 0.819152 0.733253 0.793431 0.740802 0.79343 0.740802 0.785774 0.753904 0.806686 0.740977 0.826689 0.740983 0.820015 0.73316 0.820013</float_array>
+          <technique_common>
+            <accessor source="#g8dd_painel_tela-mesh-map-array" count="43" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="g8dd_painel_tela-mesh-vertices">
+          <input semantic="POSITION" source="#g8dd_painel_tela-mesh-positions"/>
+        </vertices>
+        <triangles material="g8dd_instrumental_scania_euro_6-material" count="29">
+          <input semantic="VERTEX" source="#g8dd_painel_tela-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#g8dd_painel_tela-mesh-normals" offset="1"/>
+          <input semantic="TEXCOORD" source="#g8dd_painel_tela-mesh-map" offset="2" set="0"/>
+          <p>1 1 1 0 0 0 6 6 6 7 7 7 2 2 2 3 3 3 1 1 1 6 6 6 7 7 7 5 5 5 1 1 1 7 7 7 7 7 7 3 3 3 4 4 4 7 7 7 4 4 4 5 5 5 9 9 9 11 11 11 10 10 10 9 9 9 10 10 10 8 8 8 19 19 19 12 12 12 13 13 13 19 19 19 13 13 13 18 18 18 18 18 18 13 13 13 14 14 14 18 18 18 14 14 14 17 17 17 17 17 17 14 14 14 15 15 15 17 17 17 15 15 15 16 16 16 21 21 21 20 20 20 23 23 23 21 21 21 23 23 23 22 22 22 24 24 24 25 25 25 26 26 26 24 24 24 26 26 26 27 27 27 33 33 33 32 32 32 31 31 31 31 31 31 30 30 30 29 29 29 28 28 28 34 34 34 33 33 33 28 28 28 31 31 31 29 29 29 31 31 31 28 28 28 33 33 33 39 39 39 40 40 40 41 41 41 35 35 35 41 41 41 42 42 42 35 35 35 36 36 36 37 37 37 37 37 37 38 38 38 39 39 39 35 35 35 39 39 39 41 41 41 35 35 35 37 37 37 39 39 39</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="g8dd_painel_tela" name="g8dd_painel_tela" type="NODE">
+        <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <instance_geometry url="#g8dd_painel_tela-mesh" name="g8dd_painel_tela">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="g8dd_instrumental_scania_euro_6-material" target="#g8dd_instrumental_scania_euro_6-material">
+                <bind_vertex_input semantic="UVMap" input_semantic="TEXCOORD" input_set="0"/>
+              </instance_material>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>

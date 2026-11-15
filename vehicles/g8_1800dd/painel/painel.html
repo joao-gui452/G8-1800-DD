@@ -1,0 +1,213 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* G8 1800 DD: face do painel Scania Euro 6 + computador de bordo. Mantido a mao.
+   Lua: lua/controller/g8_painel.lua (chama update() 10x/s). A pagina inteira e a textura do material
+   g8dd_instrumental_scania_euro_6; as coordenadas abaixo sao as da imagem original 2048x1024 (o UV do painel),
+   e a pagina e escalada para o tamanho da textura (1024x512). */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+#c{position:absolute;left:0;top:0;width:2048px;height:1024px;transform-origin:0 0;font-family:Arial,Helvetica,sans-serif;color:#eef2f4}
+#bg{position:absolute;left:0;top:0;width:2048px;height:1024px}
+.a{position:absolute}
+.off .on-only{display:none}
+.hide{display:none}
+/* luzes-espia */
+.lamp{position:absolute;display:none}
+.lamp.lit{display:block}
+/* display central */
+#disp{left:800px;top:404px;width:448px;height:290px;background:#05080a;border:3px solid #1d2a30;overflow:hidden}
+#dh{height:46px;line-height:44px;padding:0 14px;font-size:27px;font-weight:bold;color:#ffb21e;background:#141c20;display:flex;justify-content:space-between}
+#dh span:last-child{color:#cfd8dc;font-weight:normal}
+#db{padding:6px 14px 0;font-size:26px;line-height:34px}
+#db .r{display:flex;justify-content:space-between;white-space:nowrap}
+#db .r b{color:#fff}
+#db .big{font-size:64px;line-height:70px;text-align:center;font-weight:bold;color:#fff}
+#db .u{font-size:26px;color:#9fb0b8;text-align:center;margin-top:-6px}
+#db .bar{height:22px;background:#1b2428;margin:7px 0 2px;position:relative}
+#db .bar i{position:absolute;left:0;top:0;bottom:0;background:#7be07b}
+#db .lbl{font-size:23px;line-height:26px;color:#cfd8dc;display:flex;justify-content:space-between}
+#dw{position:absolute;left:0;right:0;bottom:0;height:52px;line-height:52px;text-align:center;font-size:27px;font-weight:bold}
+#dw.red{background:#b51208;color:#fff}#dw.amber{background:#e07a00;color:#111}#dw.info{background:#141c20;color:#cfd8dc;font-weight:normal}
+#boot{position:absolute;inset:0;background:#05080a;display:none;flex-direction:column;align-items:center;justify-content:center}
+#boot.on{display:flex}
+#boot b{font-size:58px;letter-spacing:8px;color:#fff}#boot span{font-size:26px;color:#9fb0b8;margin-top:12px}
+/* faixa de cima (diesel e consumo) */
+#strip{left:760px;top:296px;width:500px;height:76px;font-size:34px;font-weight:bold;color:#9fe89f}
+#strip small{font-size:20px}
+#lphbar{position:absolute;left:258px;top:52px;width:232px;height:8px;background:#3a4246}
+#lphbar i{position:absolute;left:0;top:0;bottom:0;background:#eef2f4}
+/* mostradores */
+.dig{position:absolute;text-align:right;white-space:nowrap}
+#spd{left:300px;top:418px;width:190px;font-size:80px;font-weight:bold;line-height:80px}
+#spdu{left:492px;top:458px;font-size:24px}
+#odo{left:270px;top:500px;width:220px;font-size:42px;font-weight:bold}
+#odou{left:492px;top:516px;font-size:22px}
+#trp{left:330px;top:546px;width:160px;font-size:34px;font-weight:bold}
+#trpl{left:262px;top:556px;font-size:22px}
+#trpu{left:492px;top:558px;font-size:22px}
+#clk{left:1560px;top:418px;width:200px;text-align:center;font-size:58px;font-weight:bold}
+#tout{left:1560px;top:478px;width:200px;text-align:center;font-size:40px;font-weight:bold}
+#alt{left:1560px;top:528px;width:200px;text-align:center;font-size:26px;color:#cfd8dc}
+.seg{position:absolute;height:9px;background:#eef2f4;border-radius:3px}
+.seg.dim{background:#30383c}
+/* caixas laterais */
+#gbox{left:1262px;top:458px;width:74px;height:150px;text-align:center;font-weight:bold;color:#fff}
+#gm{font-size:60px;line-height:72px}#gn{font-size:60px;line-height:72px}
+#gbox.sh #gn{color:#ffb21e}
+#lbox{left:708px;top:462px;width:74px;height:156px;text-align:center}
+#rt{position:absolute;left:0;top:84px;width:74px;font-size:38px;font-weight:bold;color:#5fd0ff}
+#rtb{position:absolute;left:8px;top:132px;width:58px;height:12px;display:flex;gap:3px}
+#rtb i{flex:1;background:#26333a}#rtb i.on{background:#5fd0ff}
+</style></head><body><div id="c" class="off">
+<img id="bg" src="../textures/instrumental_scania_euro_6.color.png">
+<div class="on-only">
+ <!-- setas (verde) -->
+ <svg class="lamp" id="lL" style="left:497px;top:172px" width="60" height="52" viewBox="0 0 60 52"><path d="M2 26 L28 2 V16 H58 V36 H28 V50 Z" fill="#6fe36f"/></svg>
+ <svg class="lamp" id="lR" style="left:1491px;top:172px" width="60" height="52" viewBox="0 0 60 52"><path d="M58 26 L32 2 V16 H2 V36 H32 V50 Z" fill="#6fe36f"/></svg>
+ <!-- (!) freio: pressao de ar baixa -->
+ <svg class="lamp" id="lBrk" style="left:766px;top:168px" width="82" height="82" viewBox="0 0 82 82"><circle cx="41" cy="41" r="25" fill="none" stroke="#ff2a1a" stroke-width="6"/><path d="M12 18 A36 36 0 0 0 12 64 M70 18 A36 36 0 0 1 70 64" fill="none" stroke="#ff2a1a" stroke-width="6"/><rect x="37" y="25" width="8" height="21" fill="#ff2a1a"/><circle cx="41" cy="55" r="5" fill="#ff2a1a"/></svg>
+ <!-- STOP vermelho -->
+ <svg class="lamp" id="lStop" style="left:866px;top:166px" width="82" height="84" viewBox="0 0 82 84"><rect width="82" height="84" fill="#ff2a1a"/><path d="M41 10 L74 72 H8 Z" fill="none" stroke="#000" stroke-width="6"/><rect x="37" y="32" width="8" height="22" fill="#000"/><circle cx="41" cy="62" r="5" fill="#000"/></svg>
+ <!-- motor (amarelo) -->
+ <svg class="lamp" id="lEng" style="left:970px;top:172px" width="86" height="70" viewBox="0 0 86 70"><path d="M10 22 H22 V14 H48 V22 H62 L70 30 H80 V52 H70 L62 60 H22 L14 52 H6 V30 H10 Z" fill="none" stroke="#ffb21e" stroke-width="6"/></svg>
+ <!-- aviso amarelo -->
+ <svg class="lamp" id="lWarn" style="left:1076px;top:166px" width="82" height="84" viewBox="0 0 82 84"><rect x="3" y="3" width="76" height="78" fill="none" stroke="#ff8a00" stroke-width="5"/><path d="M41 12 L72 70 H10 Z" fill="none" stroke="#ff8a00" stroke-width="6"/><rect x="37" y="32" width="8" height="20" fill="#ff8a00"/><circle cx="41" cy="60" r="5" fill="#ff8a00"/></svg>
+ <!-- (P) freio de estacionamento -->
+ <svg class="lamp" id="lPark" style="left:1178px;top:168px" width="82" height="82" viewBox="0 0 82 82"><circle cx="41" cy="41" r="25" fill="none" stroke="#ff2a1a" stroke-width="6"/><path d="M12 18 A36 36 0 0 0 12 64 M70 18 A36 36 0 0 1 70 64" fill="none" stroke="#ff2a1a" stroke-width="6"/><text x="41" y="53" font-size="34" font-weight="bold" text-anchor="middle" fill="#ff2a1a" font-family="Arial">P</text></svg>
+ <!-- faixa de cima: diesel e consumo instantaneo -->
+ <div class="a" id="strip">
+  <svg class="a" style="left:0;top:6px" width="34" height="44" viewBox="0 0 34 44"><rect x="3" y="3" width="20" height="38" rx="3" fill="none" stroke="#eef2f4" stroke-width="4"/><rect x="7" y="8" width="12" height="10" fill="#eef2f4"/><path d="M23 14 H29 V36" fill="none" stroke="#eef2f4" stroke-width="4"/></svg>
+  <span class="a" id="fpct" style="left:40px;top:2px">100<small>%</small></span>
+  <span class="a" id="frng" style="left:40px;top:38px;font-size:28px">---<small>km</small></span>
+  <span class="a" id="lph" style="left:258px;top:4px;width:232px;text-align:right">--<small> l/h</small></span>
+  <div id="lphbar"><i id="lphb" style="width:0"></i></div>
+ </div>
+ <!-- mostrador esquerdo -->
+ <div class="dig" id="spd">0</div><div class="a" id="spdu">km/h</div>
+ <div class="dig" id="odo">0</div><div class="a" id="odou">km</div>
+ <div class="a" id="trpl">Trip</div><div class="dig" id="trp">0,0</div><div class="a" id="trpu">km</div>
+ <div id="fseg"></div>
+ <!-- mostrador direito -->
+ <div class="a" id="clk">--:--</div>
+ <div class="a" id="tout">--</div>
+ <div class="a" id="alt"></div>
+ <div id="tseg"></div>
+ <!-- caixa da marcha (Opticruise) -->
+ <div class="a" id="gbox"><div id="gm">N</div><div id="gn">N</div></div>
+ <!-- caixa da esquerda: farol e retarder -->
+ <div class="a" id="lbox">
+  <svg class="lamp" id="lLow" style="left:8px;top:10px" width="60" height="50" viewBox="0 0 60 50"><path d="M30 6 C14 6 10 18 10 25 C10 32 14 44 30 44 Z" fill="none" stroke="#6fe36f" stroke-width="5"/><path d="M36 12 L56 18 M36 22 L56 28 M36 32 L56 38" stroke="#6fe36f" stroke-width="5"/></svg>
+  <svg class="lamp" id="lHigh" style="left:8px;top:10px" width="60" height="50" viewBox="0 0 60 50"><path d="M30 6 C14 6 10 18 10 25 C10 32 14 44 30 44 Z" fill="#3d7bff" stroke="#3d7bff" stroke-width="5"/><path d="M36 10 H58 M36 20 H58 M36 30 H58 M36 40 H58" stroke="#3d7bff" stroke-width="5"/></svg>
+  <div id="rt"></div><div id="rtb"><i></i><i></i><i></i><i></i><i></i></div>
+ </div>
+ <!-- display central -->
+ <div class="a" id="disp"><div id="dh"><span id="dt"></span><span id="dclk"></span></div><div id="db"></div><div id="dw" class="info"></div>
+  <div id="boot"><b>SCANIA</b><span>Marcopolo Paradiso G8 1800 DD</span></div></div>
+</div>
+</div><script>
+var c = document.getElementById('c');
+function fit() { c.style.transform = 'scale(' + (window.innerWidth / 2048) + ',' + (window.innerHeight / 1024) + ')'; }
+fit(); window.addEventListener('resize', fit);
+function $(i) { return document.getElementById(i); }
+function br(x, d) { return (x || 0).toFixed(d === undefined ? 1 : d).replace('.', ','); }
+function th(x) { return Math.floor(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function segs(id, x0, x1, y, n) {
+  var h = '', w = (x1 - x0) / n;
+  for (var i = 0; i < n; i++) h += '<i class="seg dim" style="left:' + (x0 + i * w + 3) + 'px;top:' + y + 'px;width:' + (w - 8) + 'px"></i>';
+  $(id).innerHTML = h;
+}
+segs('fseg', 285, 515, 742, 6); segs('tseg', 1534, 1774, 754, 5);
+function fill(id, k) { var s = $(id).children; for (var i = 0; i < s.length; i++) s[i].className = i < k ? 'seg' : 'seg dim'; }
+function lamp(id, on) { $(id).className.baseVal = on ? 'lamp lit' : 'lamp'; }
+var bootUntil = 0, lastIgn = 0, frame = 0;
+var TITLES = ['CONSUMO', 'PRESSAO DO AR', 'VIAGEM', 'MOTOR E FREIO'];
+function row(a, b) { return '<div class="r"><span>' + a + '</span><b>' + b + '</b></div>'; }
+function bar(lbl, v, max, txt) {
+  return '<div class="lbl"><span>' + lbl + '</span><span>' + txt + '</span></div><div class="bar"><i style="width:' + Math.max(0, Math.min(100, v / max * 100)) + '%;background:' + (v < 5.5 && max > 10 ? '#ff5a3a' : '#7be07b') + '"></i></div>';
+}
+window.update = function (d) {
+  var now = Date.now(); frame++;
+  if (d.ign > 0 && lastIgn === 0) bootUntil = now + 2000;
+  lastIgn = d.ign;
+  c.className = d.ign > 0 ? '' : 'off';
+  if (!d.ign) return;
+  var test = now < bootUntil;              // teste das lampadas ao ligar a chave
+  $('boot').className = test ? 'on' : '';
+  // luzes-espia
+  var lowAir = d.run && d.air < 5.5, lowFuel = d.fuel < 0.1;
+  lamp('lL', test || d.sigL > 0); lamp('lR', test || d.sigR > 0);
+  lamp('lBrk', test || lowAir); lamp('lStop', test || lowAir || (d.park > 0 && d.speed > 3));
+  lamp('lEng', test || d.check > 0 || !d.run); lamp('lWarn', test || lowFuel || d.kneel > 0);
+  lamp('lPark', test || d.park > 0);
+  lamp('lHigh', test || d.high > 0); lamp('lLow', !test && d.high <= 0 && d.low > 0);
+  // faixa de cima
+  var kmh = d.speed, lph = d.lph, l100 = kmh > 5 ? lph / kmh * 100 : null;
+  var avg = d.tripKm > 0.5 ? d.tripL / d.tripKm * 100 : null;
+  var range = avg ? d.fuelL / avg * 100 : d.fuelL / 35 * 100;   // sem media ainda: 35 l/100 km
+  $('fpct').innerHTML = Math.round(d.fuel * 100) + '<small>%</small>';
+  $('frng').innerHTML = th(range) + '<small>km</small>';
+  $('lph').innerHTML = (d.run ? br(lph, 1) : '-,-') + '<small> l/h</small>';
+  $('lphb').style.width = Math.min(100, lph / 80 * 100) + '%';
+  // mostradores
+  $('spd').textContent = Math.round(kmh);
+  $('odo').textContent = th(d.odo);
+  $('trp').textContent = br(d.trip, 1);
+  $('clk').textContent = d.clock;
+  $('tout').innerHTML = Math.round(d.outT) + '<small style="font-size:24px"> °C</small>';
+  $('alt').textContent = d.kneel ? 'AJOELHADO' : (Math.abs(d.level) >= 1 ? 'Susp. ' + (d.level > 0 ? '+' : '') + Math.round(d.level) + ' mm' : '');
+  fill('fseg', test ? 6 : Math.ceil(d.fuel * 6 - 0.01));
+  fill('tseg', test ? 5 : (d.water < 50 ? 1 : d.water < 75 ? 2 : d.water < 100 ? 3 : d.water < 108 ? 4 : 5));
+  // marcha: em cima o modo (A = automatico, M = manual), embaixo a marcha
+  var g = String(d.gear), gi = d.gearIndex, m, n;
+  if (g === 'P' || g === 'N') { m = g; n = g; }
+  else if (g === 'R' || gi < 0) { m = 'R'; n = gi < -1 ? String(-gi) : '1'; }
+  else if (g.charAt(0) === 'M') { m = 'M'; n = gi > 0 ? String(gi) : 'N'; }
+  else { m = 'A'; n = gi > 0 ? String(gi) : 'N'; }
+  $('gm').textContent = m; $('gn').textContent = n;
+  $('gbox').className = 'a' + (d.shifting ? ' sh' : '');
+  // retarder
+  var rs = Math.max(d.ret, d.retLever);
+  $('rt').textContent = rs > 0 ? 'R' + rs : '';
+  $('rt').style.color = d.ret > 0 ? '#5fd0ff' : '#7f8f96';
+  var rb = $('rtb').children; for (var i = 0; i < rb.length; i++) rb[i].className = i < d.ret ? 'on' : '';
+  $('rtb').style.display = rs > 0 ? 'flex' : 'none';
+  // display central: telas (Alt+O)
+  $('dt').textContent = TITLES[d.page] || '';
+  $('dclk').textContent = Math.round(d.outT) + ' °C';
+  var h = '';
+  if (d.page === 0) {
+    h = l100 !== null ? '<div class="big">' + br(Math.min(l100, 199), 1) + '</div><div class="u">l/100 km agora</div>'
+                      : '<div class="big">' + (d.run ? br(lph, 1) : '-,-') + '</div><div class="u">l/h (parado)</div>';
+    h += row('Media da viagem', avg ? br(avg, 1) + ' l/100 km' : '--') + row('Autonomia', th(range) + ' km');
+  } else if (d.page === 1) {
+    h = bar('Circuitos 1 e 2 (freio)', d.air, 12, br(d.air, 1) + ' bar') +
+        row('Bolsas diant. / tras.', br(d.bagF, 1) + ' / ' + br(d.bagR, 1) + ' bar') +
+        row('Altura', d.kneel ? 'AJOELHADO' : ((d.level > 0 ? '+' : '') + Math.round(d.level) + ' mm')) +
+        row('Freio estac.', d.park > 0 ? 'APLICADO' : 'solto');
+  } else if (d.page === 2) {
+    var hh = Math.floor(d.tripH), mm = Math.floor((d.tripH - hh) * 60);
+    h = row('Distancia', br(d.tripKm, 1) + ' km') + row('Tempo', hh + ' h ' + (mm < 10 ? '0' : '') + mm + ' min') +
+        row('Vel. media', d.tripH > 0.003 ? Math.round(d.tripKm / d.tripH) + ' km/h' : '--') +
+        row('Diesel gasto', br(d.tripL, 1) + ' l');
+  } else {
+    h = row('Agua do motor', Math.round(d.water) + ' °C') + row('Oleo', Math.round(d.oil) + ' °C') +
+        row('Carga do motor', Math.round(d.load * 100) + ' %') + row('Rotacao', Math.round(d.rpm) + ' rpm') +
+        row('Retarder', (d.retLever > 0 ? d.retLever + '/5' : 'desl.') + (d.retAuto ? ' auto' : ' manual') + (d.exhaust ? ' +escape' : ''));
+  }
+  $('db').innerHTML = h;
+  // avisos: vermelhos primeiro, depois amarelos; sem aviso, a dica da tela
+  var red = [], amber = [];
+  if (d.park > 0 && kmh > 3) red.push('FREIO DE ESTACIONAMENTO');
+  if (lowAir) red.push('PRESSAO DE AR BAIXA');
+  if (!d.run) amber.push('MOTOR DESLIGADO');
+  if (lowFuel) amber.push('RESERVA DE DIESEL');
+  if (d.kneel) amber.push('AJOELHAMENTO ATIVO');
+  if (d.abs) amber.push('ABS ATUANDO');
+  var w = $('dw'), list = red.length ? red : amber;
+  if (list.length) {
+    w.className = red.length ? 'red' : 'amber';
+    w.textContent = list[Math.floor(now / 2500) % list.length];
+  } else {
+    w.className = 'info'; w.textContent = (d.page + 1) + '/4   Alt+O: proxima tela';
+  }
+};
+</script></body></html>
