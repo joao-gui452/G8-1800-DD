@@ -1,6 +1,6 @@
 # G8 1800 DD: regras para o Claude Code
 
-Mod do Marcopolo Paradiso G8 1800 DD (Scania 6x2) para o BeamNG.drive. A raiz do repositório é a pasta do mod, `mods/unpacked/G8 1800 DD`. O remoto é `github.com/joao-gui452/G8-1800-DD`, na branch `main`. O README explica o repo para quem chega. Este arquivo tem só as regras de trabalho.
+Mod do Marcopolo Paradiso G8 1800 DD 6x2, com chassi Scania ou Mercedes-Benz, para o BeamNG.drive. A raiz do repositório é a pasta do mod, `mods/unpacked/G8 1800 DD`. O remoto é `github.com/joao-gui452/G8-1800-DD`, na branch `main`. O README explica o repo para quem chega. Este arquivo tem só as regras de trabalho.
 
 ## Fluxo e git
 - Use a skill `beamng-mod` em qualquer alteração: worktree e branch `tarefa/<id>` em `C:\tmp\mt`, teste no jogo isolado e entrega por commit na branch. O usuário revisa e mescla no `main`. Ninguém commita no `main` nem faz push.
@@ -27,7 +27,10 @@ Os controladores em `vehicles/g8_1800dd/lua/controller/`, o `g8_1800dd.interacti
 - `g8_painel.lua`: computador de bordo; manda os dados para `vehicles/g8_1800dd/painel/painel.html`, também editado à mão. Essa página é a textura `@g8dd_painel` da face inteira do painel (material `g8dd_instrumental_scania_euro_6`) e desenha nas coordenadas do UV da imagem 2048×1024 do painel;
 - `shiftLogic-g8_opticruise.lua`: cópia da lógica automática do jogo (BeamNG 0.40) com o pulo de marchas, nos blocos marcados `G8:`. Se o jogo mudar o `shiftLogic/automaticGearbox.lua` original, refaça a cópia e reaplique esses blocos.
 
-Em 11/11/2026 o `gen_jbeam.py` e o `gen_materials.py` reproduziam byte a byte os arquivos do mod. Confira isso de novo antes de mexer: se não reproduzirem mais, alguém editou à mão.
+## Dois chassis (slot `g8dd_chassi`)
+O main tem o slot `g8dd_chassi`, com as peças `g8dd_chassi_scania` (padrão) e `g8dd_chassi_mercedes`, geradas na seção CHASSI do `gen_jbeam.py`. Cada peça traz os slots de motor e câmbio do seu chassi e a variável `$relDif` (relação do diferencial, usada no eixo de tração). Os slots do Scania mantêm os nomes antigos (`g8dd_engine`, `g8dd_transmission`); os do Mercedes são `g8dd_engine_mb`/`g8dd_transmission_mb`. As peças do Mercedes são cópias das do Scania (`copy.deepcopy`) com os dados trocados: mudou motor, câmbio, retarder ou vehicleController do Scania, confira se o Mercedes deve acompanhar. Carroceria, eixos, suspensão, tanque e massas são comuns; as configs do Scania não podem mudar de comportamento com mudanças só do Mercedes. Os 3D específicos de cada chassi ainda não existem; o plano está no LEIA-ME ("Chassi Scania e Mercedes-Benz").
+
+Em 15/11/2026 o `gen_materials.py` reproduzia byte a byte os materiais, e o `gen_jbeam.py` reproduzia o `g8dd.jbeam` do `main` só depois de corrigir um merge feito à mão (faltava uma vírgula nos flexbodies). Confira isso de novo antes de mexer: se não reproduzir mais, alguém editou à mão.
 
 ## Caminhos quebrados
 - `build_cfg.json` tem caminhos absolutos. Os de `model`, `tex_dir`, `skin_dir` e `lights_script` apontam para o mod original, e `veh_dir` aponta para o **mod real**. Já `alpha_json`, `meta_out` e `blend_out` apontam para a scratchpad de uma sessão antiga, que não existe mais. Antes de rodar o `build_mesh.py`, faça uma cópia do cfg com `veh_dir` no worktree, `alpha_json` = `_conversao_scripts/tex_alpha.json`, `meta_out` = `_conversao_scripts/mesh_meta.json` e `blend_out` em `_build/`.

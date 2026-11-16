@@ -2,7 +2,7 @@
 "g8_1800dd": {
     "information": {"authors": "Possato Jr, DOIDIN MODS, LC3D Mods, EdsonV12 (modelo PBSU) / conversao BeamNG", "name": "Marcopolo Paradiso G8 1800 DD", "value": 950000},
     "slotType": "main",
-    "slots2": [["name", "allowTypes", "denyTypes", "default", "description"], ["g8dd_body", ["g8dd_body"], [], "g8dd_body", "Carroceria", {"coreSlot": true}], ["g8dd_axle_F", ["g8dd_axle_F"], [], "g8dd_axle_F", "Eixo dianteiro", {"coreSlot": true}], ["g8dd_axle_D", ["g8dd_axle_D"], [], "g8dd_axle_D", "Eixo de tracao", {"coreSlot": true}], ["g8dd_axle_T", ["g8dd_axle_T"], [], "g8dd_axle_T", "Terceiro eixo", {"coreSlot": true}], ["g8dd_engine", ["g8dd_engine"], [], "g8dd_engine", "Motor", {"coreSlot": true}], ["g8dd_transmission", ["g8dd_transmission"], [], "g8dd_transmission", "Cambio", {"coreSlot": true}], ["g8dd_fueltank", ["g8dd_fueltank"], [], "g8dd_fueltank", "Tanque", {"coreSlot": true}], ["g8dd_air", ["g8dd_air"], [], "g8dd_air", "Suspensao a ar", {"coreSlot": true}], ["g8dd_carga", ["g8dd_carga"], [], "g8dd_carga_vazio", "Carga (passageiros e bagagem)"], ["g8dd_lights", ["g8dd_lights"], [], "g8dd_lights", "Iluminacao"], ["paint_design", ["paint_design"], [], "g8dd_skin_princesa_0241402", "Pintura"], ["soundscape_horn", ["soundscape_horn"], [], "soundscape_horn_12", "Buzina"]],
+    "slots2": [["name", "allowTypes", "denyTypes", "default", "description"], ["g8dd_body", ["g8dd_body"], [], "g8dd_body", "Carroceria", {"coreSlot": true}], ["g8dd_axle_F", ["g8dd_axle_F"], [], "g8dd_axle_F", "Eixo dianteiro", {"coreSlot": true}], ["g8dd_axle_D", ["g8dd_axle_D"], [], "g8dd_axle_D", "Eixo de tracao", {"coreSlot": true}], ["g8dd_axle_T", ["g8dd_axle_T"], [], "g8dd_axle_T", "Terceiro eixo", {"coreSlot": true}], ["g8dd_chassi", ["g8dd_chassi"], [], "g8dd_chassi_scania", "Chassi (Scania ou Mercedes-Benz)", {"coreSlot": true}], ["g8dd_fueltank", ["g8dd_fueltank"], [], "g8dd_fueltank", "Tanque", {"coreSlot": true}], ["g8dd_air", ["g8dd_air"], [], "g8dd_air", "Suspensao a ar", {"coreSlot": true}], ["g8dd_carga", ["g8dd_carga"], [], "g8dd_carga_vazio", "Carga (passageiros e bagagem)"], ["g8dd_lights", ["g8dd_lights"], [], "g8dd_lights", "Iluminacao"], ["paint_design", ["paint_design"], [], "g8dd_skin_princesa_0241402", "Pintura"], ["soundscape_horn", ["soundscape_horn"], [], "soundscape_horn_12", "Buzina"]],
     "refNodes": [["ref:", "back:", "left:", "up:", "leftCorner:", "rightCorner:"], ["f04r", "f05r", "f04l", "refup", "f00ll", "f00rr"]],
     "cameraExternal": {"distance": 17, "distanceMin": 6, "offset": {"x": 0, "y": 0.8, "z": 2.2}, "fov": 65},
     "cameraChase": {"distance": 17, "distanceMin": 10, "defaultRotation": {"x": 0, "y": -12, "z": 0}, "offset": {"x": 0, "y": 0.8, "z": 2.6}, "fov": 65},
@@ -4847,9 +4847,9 @@
         ["g8dd_body_04", ["g8dd_body"]],
         ["g8dd_body_05", ["g8dd_body"]],
         ["g8dd_body_06", ["g8dd_body"]],
+        ["g8dd_painel_tela", ["g8dd_body"]],
         ["g8dd_mirror_L", ["g8dd_body"]],
         ["g8dd_mirror_R", ["g8dd_body"]]
-        ["g8dd_painel_tela", ["g8dd_body"]]
     ],
     "props": [
         ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation", "min", "max", "offset", "multiplier"],

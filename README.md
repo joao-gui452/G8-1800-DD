@@ -1,13 +1,17 @@
-# Marcopolo Paradiso G8 1800 DD Scania para BeamNG.drive
+# Marcopolo Paradiso G8 1800 DD (Scania e Mercedes-Benz) para BeamNG.drive
 
-Mod do ônibus rodoviário de dois andares **Marcopolo Paradiso G8 1800 DD** com chassi **Scania 6x2**, para o BeamNG.drive 0.39 ou mais novo. É uma conversão não oficial do mod do Proton Bus Simulator (créditos no fim desta página). Modelo 3D, texturas e pinturas vieram desse mod. A física (jbeam), os materiais e o pipeline de conversão foram feitos neste projeto.
+Mod do ônibus rodoviário de dois andares **Marcopolo Paradiso G8 1800 DD** com chassi **Scania K 450 6x2** ou **Mercedes-Benz O 500 RSD 2445 6x2** (slot **Chassi**), para o BeamNG.drive 0.39 ou mais novo. É uma conversão não oficial do mod do Proton Bus Simulator (créditos no fim desta página). Modelo 3D, texturas e pinturas vieram desse mod. A física (jbeam), os materiais e o pipeline de conversão foram feitos neste projeto.
 
 No jogo, o ônibus aparece em **Marcopolo → Paradiso G8 1800 DD**.
 
 | Config (`.pc`) | Nome no jogo | Resumo |
 |---|---|---|
-| `princesa.pc` | Princesa 6x2 Automatico | Scania 13 litros, 450 cv / 2.350 Nm, câmbio Opticruise automatizado de 12 marchas, retarder, pintura Princesa |
-| `princesa_lotado.pc` | Princesa 6x2 Automatico (lotado) | A mesma, com passageiros e bagagem (21,5 t) |
+| `princesa.pc` | Princesa Scania K 450 6x2 Opticruise | Scania DC13, 450 cv / 2.350 Nm, câmbio Opticruise automatizado de 12 marchas, retarder, pintura Princesa |
+| `princesa_lotado.pc` | Princesa Scania K 450 6x2 Opticruise (lotado) | A mesma, com passageiros e bagagem (21,5 t) |
+| `princesa_mercedes.pc` | Princesa Mercedes-Benz O 500 RSD 2445 6x2 TraXon | Mercedes-Benz OM 460 LA, 449 cv / 2.200 Nm, câmbio ZF TraXon automatizado de 12 marchas, Intarder |
+| `princesa_mercedes_lotado.pc` | Princesa Mercedes-Benz O 500 RSD 2445 6x2 TraXon (lotado) | A mesma, com passageiros e bagagem (21,5 t) |
+
+Por enquanto os dois chassis usam o mesmo modelo 3D (rodas, cubos e painel são os do Scania do mod original). Os 3D próprios do Mercedes ainda vão chegar.
 
 Há 10 pinturas (9 da Princesa e a `base 6x2`), que podem ser trocadas no slot **Pintura**.
 

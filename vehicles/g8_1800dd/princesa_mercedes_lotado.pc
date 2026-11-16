@@ -1,0 +1,22 @@
+{
+  "format": 2,
+  "model": "g8_1800dd",
+  "parts": {
+    "g8dd_body": "g8dd_body",
+    "g8dd_axle_F": "g8dd_axle_F",
+    "g8dd_axle_D": "g8dd_axle_D",
+    "g8dd_axle_T": "g8dd_axle_T",
+    "g8dd_chassi": "g8dd_chassi_mercedes",
+    "g8dd_engine_mb": "g8dd_engine_om460",
+    "g8dd_transmission_mb": "g8dd_transmission_traxon",
+    "g8dd_fueltank": "g8dd_fueltank",
+    "g8dd_air": "g8dd_air",
+    "g8dd_carga": "g8dd_carga_cheio",
+    "g8dd_lights": "g8dd_lights",
+    "paint_design": "g8dd_skin_princesa_0241402",
+    "soundscape_horn": "soundscape_horn_12"
+  },
+  "vars": {
+    "$headlightPitchComp": 0
+  }
+}
