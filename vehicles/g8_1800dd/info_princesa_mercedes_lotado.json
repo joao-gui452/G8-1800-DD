@@ -1,0 +1,17 @@
+{
+  "Configuration": "Princesa Mercedes-Benz O 500 RSD 2445 6x2 TraXon (lotado)",
+  "Description": "Mercedes-Benz O 500 RSD 2445 6x2 com passageiros e bagagem (21,5 t): motor OM 460 LA de 449 cv e 2.200 Nm, cambio ZF TraXon de 12 marchas, Intarder e limitador de 100 km/h.",
+  "Drivetrain": "RWD",
+  "Fuel Type": "Diesel",
+  "Induction Type": "Turbo",
+  "Transmission": "Automated Manual",
+  "Power": 443,
+  "PowerPeakRPM": 1600,
+  "Torque": 2200,
+  "TorquePeakRPM": 1100,
+  "Weight": 21500,
+  "Value": 950000,
+  "Top Speed": 27.8,
+  "Config Type": "Factory",
+  "Population": 0
+}

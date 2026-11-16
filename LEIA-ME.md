@@ -337,6 +337,89 @@ Pendente / não testado:
 - A tela é emissiva (fator 0,8), e a moldura cinza do painel também brilha um pouco. Não vi à noite.
 - A 1024×512, os textos pequenos do display ficam um pouco borrados de longe.
 
+## 15/11/2026: chassi Scania e Mercedes-Benz
+
+O G8 agora tem duas versões, escolhidas no slot novo **Chassi** (`g8dd_chassi`, no main): **Scania K 450 6x2** (padrão, sem mudança de comportamento) e **Mercedes-Benz O 500 RSD 2445 6x2**. Esta etapa é só física, mecânica e configs. Os 3D próprios do Mercedes (rodas e cubos, painel, logos) ainda vão chegar.
+
+**Estrutura** (tudo no `gen_jbeam.py`, seção CHASSI; arquivo `g8dd_powertrain.jbeam`):
+
+| Peça do slot Chassi | Slots que ela traz | `$relDif` |
+|---|---|---|
+| `g8dd_chassi_scania` (padrão) | `g8dd_engine` → `g8dd_engine` (DC13), `g8dd_transmission` → `g8dd_transmission` (Opticruise + R4100) | 2,92 |
+| `g8dd_chassi_mercedes` | `g8dd_engine_mb` → `g8dd_engine_om460`, `g8dd_transmission_mb` → `g8dd_transmission_traxon` (TraXon + Intarder) | 2,846 |
+
+- Os slots do Scania mantêm os nomes antigos, então configs salvas antes continuam valendo (caem no Scania).
+- A relação do diferencial virou a variável `$relDif`, declarada pela peça de chassi e usada no eixo de tração. Ela aparece em **Tuning → Differentials** ("Relacao do diferencial", 2,4 a 3,6).
+- Carroceria, estrutura, eixos, suspensão a ar, tanque, massas e cargas por eixo são comuns. Não achei dado de peso por eixo que separe os dois chassis com a carroceria G8 (o chassi Mercedes nu, versão DD, pesa 8.740 kg).
+- As peças do Mercedes são cópias das do Scania (mesmos nós do motor e da caixa, mesmo turbo, conversor e controladores), com motor, câmbio, retarder e pontos de troca trocados.
+
+**Mercedes-Benz O 500 RSD 2445 6x2 (BlueTec 6)** é a versão 6x2 da Mercedes para carrocerias High Deck e Double Deck. O "RSDD" é o de 4 eixos (8x2), que o mod não tem.
+
+| Item | Dado real | No mod |
+|---|---|---|
+| Motor | OM 460 LA, 6 cilindros, 12,8 L; 449 cv a 1.600 rpm; 2.200 Nm a 1.100 rpm | curva líquida: 2.200 Nm de 1.100 a 1.400 rpm e 330 kW de 1.500 a 1.700 rpm; fora dos picos, estimada; corte em 2.150 rpm. Mesmo turbo e mesmo som do DC13 (I6 de 12,8 L), com sliders "(OM 460)" |
+| Câmbio | ZF TraXon 12TX automatizado, overdrive: 12,92 – 9,98 – 7,69 – 5,94 – 4,57 – 3,53 – 2,83 – 2,19 – 1,68 – 1,30 – 1,00 – 0,77; ré 12,03 / 9,29 | igual, com a mesma simulação do Opticruise (automático do jogo + conversor duro, troca de 0,6–0,9 s com acelerador a zero, pula marchas pela `g8_opticruise`); só a R1 |
+| Diferencial | 2,846 | `$relDif` 2,846 |
+| Retarder | ZF Intarder (opcional), até 4.000 Nm e 600 kW | 4.000 Nm no cardã até 600 kW (~98 km/h), potência constante acima |
+| Freio-motor | Top Brake, sem número oficial encontrado | estimado: ~300 kW a 2.300 rpm (1.250 Nm) |
+| Pneus | 295/80 R22,5 nos três eixos | iguais ao Scania |
+| Entre-eixos | 6.800 + 1.350 mm (versão DD) | geometria do modelo 3D, comum aos dois |
+| Terceiro eixo | a ficha (Indonésia) diz "Active Steerable Tag Axle" | continua rígido, como no Scania (ver pendências) |
+| Limitador | 100 km/h | 27,8 m/s |
+
+Pontos de troca do TraXon: subida de 1.200–1.300 rpm (pouco acelerador) a 1.700–1.800 rpm (pé no fundo); redução de 750–900 / 950–1.050 rpm. A 12ª (0,77) roda a ~1.120 rpm a 100 km/h, então a redução dela ficou mais baixa (850 / 900 rpm), para não caçar marcha em cruzeiro.
+
+Fontes:
+- Ficha Mercedes-Benz O 500 RSD 2445 A/T (Indonésia, 05/2024, Euro 5): OM 460 LA, 12.816 cm³, 2.200 Nm a 1.100 rpm, ZF TraXon 12TX BO 12,92–0,77, eixo 2,846, 295/80 R22,5, DD 8.740 kg, entre-eixos 6.800 + 1.350 mm. https://www.mercedes-benz-bus.com/content/dam/mb/id/models/o-500-rsd-2445/O%20500%20RSD%202445.pdf
+- Tribuna PR, 31/05/2024, "M.Benz amplia pacote de segurança de série para O 500 RSD de 450 cv": O 500 RSD 2445 6x2 para High Deck e Double Deck, OM 460 LA, 449 cv a 1.600 rpm, 2.200 Nm a 1.100 rpm, TraXon de 12 marchas de série, retarder opcional. https://www.tribunapr.com.br/noticias/automoveis/m-benz-amplia-pacote-de-seguranca-de-serie-para-o-500-rsd-de-450-cv/amp/
+- Truck & Bus Builder, 12/10/2022: linha O 500 Euro 6 (RS, RSD, RSDD) com OM 460 e ZF TraXon de 12 marchas. https://truckandbusbuilder.com/article/2022/10/12/mercedes-benz-euro-6-o-500-chassis-range-launched-with-new-transmission-and-safety-technologies
+- ZF, fichas do TraXon: relações do 12TX overdrive (12,92 … 0,77; ré 12,03 / 9,29) e Intarder até 4.000 Nm / 600 kW. https://www.zf.com/public/org/Product-data-sheet_TraXon-Torque_71520.pdf e https://www.zf.com/public/org/TransmissionE-MobilityDrivelineSystemsforTrucksVans_72596.pdf
+- Diário do Transporte, 14/09/2021: Paradiso G8 1800 DD sobre Mercedes-Benz O 500 RSDD (4 eixos) na Águia Branca. https://diariodotransporte.com.br/2021/09/14/audio-levare-e-grupo-guanabara-tambem-compraram-g8-e-aguia-branca-confirma-mais-unidades-com-foco-em-dd/amp/
+
+**Scania conferido de novo:** os dados do K 450 (DC13 450 cv, 2.350 Nm de 1.000 a 1.300 rpm, Opticruise de 12 marchas) batem com as fichas da Scania. Uma observação: na apresentação da nova geração no Brasil (Busworld Latin America, 19/08/2022, https://busworldlatinamerica.org/es/node/2654), a Scania diz que o 6x2 rodoviário vem com o **K 410** e que o K 450 é para o 8x2. Se a ideia for o 6x2 brasileiro mais comum, o certo seria o de 410 cv. Não mudei o Scania: esta tarefa não podia mudar os números dele.
+
+**Configurações** (miniaturas por enquanto copiadas das do Scania):
+
+| `.pc` | Nome no jogo |
+|---|---|
+| `princesa.pc` | Princesa Scania K 450 6x2 Opticruise |
+| `princesa_lotado.pc` | Princesa Scania K 450 6x2 Opticruise (lotado) |
+| `princesa_mercedes.pc` | Princesa Mercedes-Benz O 500 RSD 2445 6x2 TraXon |
+| `princesa_mercedes_lotado.pc` | Princesa Mercedes-Benz O 500 RSD 2445 6x2 TraXon (lotado) |
+
+O `info_princesa_lotado.json` também foi corrigido: dizia "Automatic", 450 hp e 33,3 m/s, diferente da config vazia.
+
+**Medido no jogo isolado** (smallgrid; Scania antes = `main`, depois = esta branch):
+
+| Teste | Scania vazio antes | Scania vazio depois | Scania lotado antes | Scania lotado depois | Mercedes vazio | Mercedes lotado |
+|---|---|---|---|---|---|---|
+| parado: quebradas / jitter | 0 / 0,001 m/s | 0 / 0,001 m/s | 0 / 0,043 m/s | 0 / 0,043 m/s | 0 / 0,001 m/s | 0 / 0,042 m/s |
+| largada 0–20 / 0–40 / 0–60 km/h | 4,3 / 8,3 / 14,1 s | 4,3 / 8,3 / 14,1 s | 4,8 / 9,6 / 17,1 s | 4,8 / 9,6 / 17,1 s | 4,5 / 9,3 / 15,2 s | 5,9 / 11,5 / 19,7 s |
+| largada 0–80 / 0–90 km/h | 22,1 / 26,9 s | 22,1 / 26,9 s | 27,2 / 33,3 s | 27,2 / 33,3 s | 23,5 / 28,0 s | 29,9 / 36,0 s |
+| marchas na largada (pé no fundo) | 1-3-5-7-9-11 | 1-3-5-7-9-11 | 1-3-5-7-9-11 | 1-3-5-7-9-11 | 1-2-4-6-8-9-10-12 | 1-2-3-4-5-7-8-9-10-11 |
+| largada: desvio lateral em 600 m | 16,6 m | 17,1 m | 21,2 e 22,1 m | 15,6 m | 14,0 m | 22,8 m |
+| reta 50 km/h, raio pad / direto | 30,3 km / – | 29,4 / 21,2 km | 25,3 km / – | 18,6 km / – | 36,3 / 7,8 e 22,9 km (60 km/h direto: 151 km) | 41,4 km / – |
+| freio a ~45 km/h: distância / desacel. / rumo | 11,9 m / 6,97 m/s² / −0,17° | 11,9 m / 6,97 m/s² / −0,30° | 10,3 m / 6,36 m/s² / −0,27° (de 42,8 km/h) | 10,4 m / 6,42 m/s² / −0,30° (de 43,2 km/h) | 10,4 m / 6,38 m/s² / −0,32° (de 43,4 km/h) | 8,3 m / 6,69 m/s² / −0,03° (de 38,5 km/h) |
+
+- **Scania:** os tempos de largada e as marchas deram iguais ao décimo de segundo. O jbeam dele mudou só na forma (o diferencial passou a ler `$relDif` = 2,92 e os slots de motor e câmbio passaram para a peça de chassi). Desvio da largada, raio da reta e rumo do freio variam de uma corrida para outra no smallgrid (o lotado deu 21,2 e 22,1 m antes, em duas corridas).
+- **Mercedes:** sai 1 s (vazio) a 2,6 s (lotado) mais devagar até 60 km/h que o Scania: tem 150 Nm a menos e o primeiro salto de marcha do TraXon é maior (12,92 → 9,98). Os degraus do TraXon (~1,29) são maiores que os do Opticruise (~1,24), então lotado ele pula menos marchas. A 100 km/h ele chega em 12ª (overdrive), a ~1.120 rpm.
+- A primeira reta a 50 km/h com entrada direta no Mercedes deu 7,8 km; repetida, 22,9 km. Na mesma corrida ele trocava de marcha, o que deixa a medida ruidosa.
+- `jbeam_check` 0 erros; `physcheck` 0,729, igual ao `main` (o `selfcol_check` não foi rodado: nenhum nó mudou). Log do jogo sem erros. Lido no jogo, com a config Mercedes: motor "Mercedes-Benz OM 460 LA" (torque máximo com turbo de 2.207 Nm), câmbio "TraXon" 12,92 … 0,77, diferencial 2,846, corte em 2.150 rpm.
+
+**`g8dd.jbeam` do `main` corrigido:** o merge dos retrovisores com o painel foi resolvido à mão no arquivo gerado, e faltava uma vírgula na lista de `flexbodies` (o jogo aceitava). O `gen_jbeam.py` gera o arquivo certo; a única diferença é a posição da linha `g8dd_painel_tela`.
+
+**Onde entram os 3D de cada chassi** (quando chegarem):
+- **Rodas e cubos:** hoje as malhas `g8dd_wheel_FL/FR/RL/RR/TL/TR` estão nos `flexbodies` das peças de eixo (comuns), e a textura do cubo dianteiro (`aro_f`, do mod original) tem a estrela da Mercedes, o que fica errado no Scania. O plano: tirar essas malhas das peças de eixo e pôr nos `flexbodies` das peças `g8dd_chassi_scania` e `g8dd_chassi_mercedes` (os grupos `wheel_FL` etc. funcionam em qualquer peça), cada uma com a sua malha e o seu material (ex.: `g8dd_aro_f_scania` / `g8dd_aro_f_mb`), num `.dae` pequeno e separado, como o `g8dd_espelhos.dae`, sem mexer no `g8dd.dae`.
+- **Painel e cluster:** a face do painel é a textura HTML `@g8dd_painel` (`painel/painel.html` + `g8_painel.lua`), com fundo `instrumental_scania_euro_6` e tela de boot "SCANIA". Para o Mercedes: outra malha e outro material de painel nos `flexbodies` da peça de chassi e um `painel_mb.html` (ou um parâmetro do controlador `painel`, declarado pela peça de chassi, que escolhe fundo e logotipo). Os ponteiros são `props` do `g8dd_body`; se o cluster do Mercedes tiver outra escala, eles passam para a peça de chassi.
+- **Logos e emblemas:** malhas próprias num `.dae` separado, como `flexbodies` da peça de chassi.
+
+**Pendente / não testado:**
+- **Terceiro eixo direcional:** a ficha do O 500 RSD 2445 (Indonésia) traz terceiro eixo esterçante ativo. No Brasil não achei confirmação. Fazer isso exige mudar a geometria do eixo traseiro (manga, barra e controle) e ficou de fora.
+- A curva do OM 460 fora dos picos, o freio-motor Top Brake e o Intarder (a curva, e ele ser opcional no real) são estimados. O retarder do Mercedes não foi medido no jogo.
+- Som: o Mercedes usa o mesmo I6 de 12,8 L do Scania; o jogo não tem um som de OM 460.
+- Não testei círculo, troca de faixa nem descida de serra com o Mercedes; não dirigi com volante ou gamepad de verdade; só no smallgrid.
+- O painel continua o do Scania (boot "SCANIA", "Opticruise") nas configs Mercedes.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.

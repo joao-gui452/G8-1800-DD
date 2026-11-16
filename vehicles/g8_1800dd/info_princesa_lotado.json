@@ -1,15 +1,17 @@
 {
-  "Configuration": "Princesa 6x2 Automatico (lotado)",
-  "Description": "Scania 6x2 com passageiros e bagagem: 21,5 t no total.",
+  "Configuration": "Princesa Scania K 450 6x2 Opticruise (lotado)",
+  "Description": "Scania K 450 6x2 com passageiros e bagagem (21,5 t): motor DC13 de 450 cv e 2.350 Nm, cambio automatizado Opticruise de 12 marchas, retarder e limitador de 100 km/h.",
   "Drivetrain": "RWD",
   "Fuel Type": "Diesel",
   "Induction Type": "Turbo",
-  "Transmission": "Automatic",
-  "Power": 450,
+  "Transmission": "Automated Manual",
+  "Power": 444,
+  "PowerPeakRPM": 1800,
   "Torque": 2350,
+  "TorquePeakRPM": 1100,
   "Weight": 21500,
   "Value": 950000,
-  "Top Speed": 33.3,
+  "Top Speed": 27.8,
   "Config Type": "Factory",
   "Population": 0
 }

@@ -1,5 +1,5 @@
 """Generate the G8 1800 DD jbeam files (BeamNG coords: +x left, -y forward, +z up)."""
-import sys, os, json, math, re
+import sys, os, json, math, re, copy
 
 meta_path, glow_path, veh_dir, veh = sys.argv[1:5]
 meta = json.load(open(meta_path, encoding="utf-8"))
@@ -1063,7 +1063,7 @@ for key, groups in (("F", {"FL": ["wheel_FL", "tire_FL", "wheelhub_FL"], "FR": [
 axle_parts["D"].sec("powertrain", ["type", "name", "inputName", "inputIndex"])
 pt = axle_parts["D"].secs["powertrain"]
 pt.add("differential", "differential_R", "driveshaft", 1,
-       {"diffType": ["open", "locked"], "lockTorque": 1500000, "gearRatio": 2.92, "uiName": "Diferencial traseiro",
+       {"diffType": ["open", "locked"], "lockTorque": 1500000, "gearRatio": "$relDif", "uiName": "Diferencial traseiro",
         "defaultVirtualInertia": 4, "friction": 20, "dynamicFriction": 0.008, "torqueLossCoef": 0.03})
 pt.add("differential", "differential_RL", "differential_R", 1, {"diffType": "dually", "gearRatio": 1, "lockTorque": 2000000,
        "friction": 16, "dynamicFriction": 0.027, "uiName": "Rodado duplo esquerdo", "defaultVirtualInertia": 2})
@@ -1138,11 +1138,12 @@ def _interp(tab, x):
     return tab[-1][1]
 
 
-def _base_torque():
-    """Tabela 'torque' do jbeam (antes do turbo) que reproduz a curva DC13_TORQUE liquida no jogo."""
+def _base_torque(curve=None):
+    """Tabela 'torque' do jbeam (antes do turbo) que reproduz a curva liquida (DC13_TORQUE ou OM460_TORQUE) no jogo."""
+    curve = curve or DC13_TORQUE
     eff = [(r, e) for r, e, _ in TURBO_DEF]
     rows = [["rpm", "torque"], [0, 0], [300, 450]]
-    for rpm, t in DC13_TORQUE + [(2400, 0)]:
+    for rpm, t in curve + [(2400, 0)]:
         fr = ENG_FRICTION + ENG_DYN_FRICTION * rpm * math.pi / 30 if t > 0 else 0
         mult = 1 + 0.06 * _interp(TURBO_PSI_MEDIDO, rpm) * _interp(eff, rpm)
         rows.append([rpm, round((t + fr) / mult)])
@@ -1267,6 +1268,74 @@ trans.d["vehicleController"] = {
 }
 trans.d["actionsEnabled"] = [["id"], ["g8dd_retarder_up"], ["g8dd_retarder_down"], ["g8dd_retarder_modo"],
                              ["increaseRetarderLevel"], ["decreaseRetarderLevel"]]
+
+# ================================================================== CHASSI (Scania ou Mercedes-Benz)  15/11/2026
+# Slot g8dd_chassi no main: cada peca de chassi traz os slots do motor e do cambio dela e a relacao do diferencial
+# ($relDif, usada no eixo de tracao). Carroceria, estrutura, eixos, suspensao a ar, tanque e massas sao comuns.
+# Scania: as pecas g8dd_engine / g8dd_transmission de sempre (os slots mantem o nome, as .pc antigas continuam valendo).
+# Mercedes-Benz O 500 RSD 2445 6x2 (BlueTec 6, versao para High Deck e Double Deck; pesquisa 15/11/2026, fontes no LEIA-ME):
+#   OM 460 LA 12,8 L, 449 cv a 1.600 rpm, 2.200 Nm a 1.100 rpm; ZF TraXon 12TX overdrive 12,92 ... 0,77;
+#   eixo 2,846; Intarder ZF (opcional) ate 4.000 Nm / 600 kW.  Sem dado oficial: curva fora dos picos e Top Brake.
+# Os 3D de cada chassi (rodas/cubos, painel, logos) entram depois: veja "Chassi Scania e Mercedes-Benz" no LEIA-ME.
+def _chassi(name, info, value, slots, rel_dif):
+    c = Part(P + "_chassi_" + name, P + "_chassi", info, value)
+    c.d["slots2"] = [["name", "allowTypes", "denyTypes", "default", "description"]] + \
+        [[t, [t], [], d, desc, {"coreSlot": True}] for t, d, desc in slots]
+    c.d["variables"] = [["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
+                        ["$relDif", "range", ":1", "Differentials", rel_dif, 2.4, 3.6, "Relacao do diferencial",
+                         "Reducao do eixo de tracao (padrao = a do chassi de fabrica)", {"stepDis": 0.001}]]
+    return c
+
+
+chassi_sc = _chassi("scania", "Chassi Scania K 450 6x2", 0, [(P + "_engine", P + "_engine", "Motor"),
+                                                              (P + "_transmission", P + "_transmission", "Cambio")], 2.92)
+chassi_mb = _chassi("mercedes", "Chassi Mercedes-Benz O 500 RSD 2445 6x2", 0,
+                    [(P + "_engine_mb", P + "_engine_om460", "Motor"),
+                     (P + "_transmission_mb", P + "_transmission_traxon", "Cambio")], 2.846)
+
+# ---- motor Mercedes-Benz OM 460 LA (BlueTec 6): mesmos nos/vigas/turbo/som do DC13 (I6 12,8 L, mesma massa), outra curva
+# Curva liquida no volante (Nm): 2.200 Nm de 1.100 a 1.400 rpm (pico oficial a 1.100), 330 kW de 1.500 a 1.700
+# (449 cv a 1.600 rpm, oficial), resto estimado; corte em 2.150 rpm.
+OM460_TORQUE = [(600, 1100), (700, 1450), (800, 1800), (900, 2050), (1000, 2170), (1100, 2200), (1200, 2200),
+                (1300, 2200), (1400, 2200), (1500, 2100), (1600, 1970), (1700, 1850), (1800, 1700), (1900, 1520),
+                (2000, 1300), (2100, 950), (2200, 500), (2300, 100)]
+eng_mb = copy.deepcopy(eng)
+eng_mb.name = P + "_engine_om460"
+eng_mb.d["information"]["name"] = "Mercedes-Benz OM 460 LA 449 cv BlueTec 6"
+eng_mb.d["slotType"] = P + "_engine_mb"
+eng_mb.d["variables"] = [["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
+                         ["$somMotorG8", "range", "dB", "Engine", -3, -15, 0, "Volume do motor (OM 460)", "Volume do motor e do escape.", {"stepDis": 1}],
+                         ["$somEstouroG8", "range", "dB", "Engine", -4, -12, 6, "Estouro do diesel (OM 460)", "Ganho dos medios e agudos (estouro da combustao).", {"stepDis": 1}]]
+eng_mb.d["mainEngine"].update({
+    "torque": _base_torque(OM460_TORQUE),
+    # freio-motor Top Brake (valvula de descompressao + escape): sem dado oficial, estimado ~300 kW a 2.300 rpm
+    "torqueCompressionBrake": [["rpm", "torque"], [0, 0], [600, 180], [1000, 400], [1400, 650], [1800, 900],
+                               [2200, 1150], [2400, 1250], [2700, 1300]],
+    "revLimiterRPM": 2150, "uiName": "Mercedes-Benz OM 460 LA"})
+
+# ---- cambio ZF TraXon 12TX overdrive (12TX2610 TO): mesma simulacao do Opticruise (automatico do jogo + conversor duro,
+# troca 0,6-0,9 s com acelerador a zero, pula marchas pela shiftLogic g8_opticruise); so mudam relacoes e pontos de troca.
+# A re e a R1 (12,03); a R2 (9,29) nao entra (o automatico do jogo so usa uma re).
+TRAXON_12TX_OD = [-12.03, 0, 12.92, 9.98, 7.69, 5.94, 4.57, 3.53, 2.83, 2.19, 1.68, 1.30, 1.00, 0.77]
+trans_mb = copy.deepcopy(trans)
+trans_mb.name = P + "_transmission_traxon"
+trans_mb.d["information"]["name"] = "ZF TraXon 12 marchas (overdrive) + Intarder"
+trans_mb.d["slotType"] = P + "_transmission_mb"
+trans_mb.d["gearbox"].update({"uiName": "TraXon", "gearRatios": TRAXON_12TX_OD})
+# Intarder ZF: 4.000 Nm no cardan ate 600 kW (Scania R4100: 4.100 Nm / ~500 kW). Mesma tabela no rotor (x 0,4914)
+# escalada para 4.000 Nm, patamar ate 600 kW (rotor a 2.914 rpm = cardan a 1.432 rpm, ~98 km/h) e potencia constante depois.
+_INT_T = 4000 * 0.4914
+_INT_RPM = 600000 / _INT_T * 30 / math.pi
+trans_mb.d["retarder"]["brakeTorque"] = [["rpm", "torque"]] + \
+    [[r, round(t * _INT_T / 2015)] for r, t in trans.d["retarder"]["brakeTorque"][1:] if r <= 1500] + \
+    [[round(_INT_RPM), round(_INT_T)]] + [[r, round(_INT_T * _INT_RPM / r)] for r in (3500, 4000, 5000, 6000, 7000, 8000)]
+# pontos de troca do OM 460: torque maximo 1.100-1.400, potencia maxima 1.500-1.700. A 12a (0,77) cruza a 100 km/h a
+# ~1.120 rpm: a reducao dela fica abaixo disso (850/900) para nao cacar marcha em cruzeiro.
+trans_mb.d["vehicleController"].update({
+    "lowShiftUpRPM": _per_gear([1200, 1200, 1200, 1250, 1250, 1250, 1300, 1300, 1300, 1300, 1300, 1300]),
+    "highShiftUpRPM": _per_gear([1700, 1750, 1800, 1800, 1800, 1800, 1800, 1800, 1800, 1800, 1800, 1800]),
+    "lowShiftDownRPM": _per_gear([0, 750, 800, 850, 850, 850, 900, 900, 900, 900, 900, 850]),
+    "highShiftDownRPM": _per_gear([0, 950, 1000, 1000, 1050, 1050, 1050, 1050, 1050, 1050, 1050, 900])})
 
 fuel = Part(P + "_fueltank", P + "_fueltank", "Tanque de diesel 600 L", 3000)
 fuel.d["variables"] = [["name", "type", "unit", "category", "default", "min", "max", "title", "description"],
@@ -1539,8 +1608,7 @@ main.d["slots2"] = [
     [P + "_axle_F", [P + "_axle_F"], [], P + "_axle_F", "Eixo dianteiro", {"coreSlot": True}],
     [P + "_axle_D", [P + "_axle_D"], [], P + "_axle_D", "Eixo de tracao", {"coreSlot": True}],
     [P + "_axle_T", [P + "_axle_T"], [], P + "_axle_T", "Terceiro eixo", {"coreSlot": True}],
-    [P + "_engine", [P + "_engine"], [], P + "_engine", "Motor", {"coreSlot": True}],
-    [P + "_transmission", [P + "_transmission"], [], P + "_transmission", "Cambio", {"coreSlot": True}],
+    [P + "_chassi", [P + "_chassi"], [], P + "_chassi_scania", "Chassi (Scania ou Mercedes-Benz)", {"coreSlot": True}],
     [P + "_fueltank", [P + "_fueltank"], [], P + "_fueltank", "Tanque", {"coreSlot": True}],
     [P + "_air", [P + "_air"], [], P + "_air", "Suspensao a ar", {"coreSlot": True}],
     [P + "_carga", [P + "_carga"], [], P + "_carga_vazio", "Carga (passageiros e bagagem)"],
@@ -1586,7 +1654,7 @@ def write(fname, parts):
 
 write(P + ".jbeam", [main, body, lights])
 write(P + "_suspension.jbeam", [axle_parts["F"], axle_parts["D"], axle_parts["T"], air, load_empty, load_full])
-write(P + "_powertrain.jbeam", [eng, trans, fuel])
+write(P + "_powertrain.jbeam", [chassi_sc, chassi_mb, eng, trans, eng_mb, trans_mb, fuel])
 write(P + "_skins.jbeam", skin_objs)
 total = sum(node_mass.values()) + 8 * WHEEL_KG + FUEL_KG
 print(json.dumps({"nodes": len(nodes_pos), "sprung_mass": round(M), "total_mass_est": round(total),

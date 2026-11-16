@@ -6,6 +6,7 @@
     "g8dd_axle_F": "g8dd_axle_F",
     "g8dd_axle_D": "g8dd_axle_D",
     "g8dd_axle_T": "g8dd_axle_T",
+    "g8dd_chassi": "g8dd_chassi_scania",
     "g8dd_engine": "g8dd_engine",
     "g8dd_transmission": "g8dd_transmission",
     "g8dd_fueltank": "g8dd_fueltank",

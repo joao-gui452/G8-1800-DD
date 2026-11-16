@@ -1,0 +1,17 @@
+{
+  "Configuration": "Princesa Mercedes-Benz O 500 RSD 2445 6x2 TraXon",
+  "Description": "Mercedes-Benz O 500 RSD 2445 6x2 BlueTec 6: motor OM 460 LA de 12,8 litros, 449 cv e 2.200 Nm, cambio automatizado ZF TraXon de 12 marchas (overdrive), Intarder de 4.000 Nm e limitador de 100 km/h.",
+  "Drivetrain": "RWD",
+  "Fuel Type": "Diesel",
+  "Induction Type": "Turbo",
+  "Transmission": "Automated Manual",
+  "Power": 443,
+  "PowerPeakRPM": 1600,
+  "Torque": 2200,
+  "TorquePeakRPM": 1100,
+  "Weight": 17200,
+  "Value": 950000,
+  "Top Speed": 27.8,
+  "Config Type": "Factory",
+  "Population": 0
+}
