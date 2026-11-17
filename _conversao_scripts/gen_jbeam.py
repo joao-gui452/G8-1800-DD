@@ -1400,6 +1400,18 @@ for sgn, s, ref in ((1, "L", FR), (-1, "R", FRr)):
     light("%s_reverse_%s" % (P, s), "led_modern_white_5W", "Luz de re " + s, "reverse",
           (sgn * 1.20, 7.82, 1.05), (0, 0, 0), rr)
 lights.d["slots2"] = [["name", "allowTypes", "denyTypes", "default", "description"]] + L
+# Overlay lights (16/11/2026): DRL / front signal strip, rear LED strip (reverse + signal), brake LEDs and side
+# markers, which the PBSU model only drew as sprites.  Mesh g8dd_luzes.dae, its materials and glowMap entries
+# come from gen_luzes.py (run it first).  The DRL electrics (g8_drl_L/R) follow the stock vivace.
+_luz_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "luzes.json")
+if os.path.exists(_luz_path):
+    _luz = json.load(open(_luz_path, encoding="utf-8"))
+    lfb = lights.sec("flexbodies", ["mesh", "[group]:", "nonFlexMaterials"])
+    for m in _luz["meshes"]:
+        lfb.add(m, [P + "_body"])
+    glow.update(_luz["glowMap"])            # same dict as body.d["glowMap"], rendered at write time
+    lights.d["components"] = {"electrics": {"customValues": [["electricsName", "electricsFunction", "electricsDefault"]]
+                                            + _luz["customValues"]}}
 
 # ================================================================== SKINS
 skin_objs = []

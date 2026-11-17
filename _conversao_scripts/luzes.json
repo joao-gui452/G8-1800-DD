@@ -1,0 +1,110 @@
+{
+ "meshes": [
+  "g8dd_luz_drl_L",
+  "g8dd_luz_setaF_L",
+  "g8dd_luz_freio_L",
+  "g8dd_luz_re_L",
+  "g8dd_luz_setaT_L",
+  "g8dd_luz_drl_R",
+  "g8dd_luz_setaF_R",
+  "g8dd_luz_freio_R",
+  "g8dd_luz_re_R",
+  "g8dd_luz_setaT_R",
+  "g8dd_luz_freio_alto",
+  "g8dd_luz_lateral_L",
+  "g8dd_luz_lateral_R"
+ ],
+ "glowMap": {
+  "g8dd_luz_drl_L": {
+   "simpleFunction": {
+    "g8_drl_L": 1
+   },
+   "off": "g8dd_luz_drl_L",
+   "on": "g8dd_luz_drl_L_on",
+   "on_intense": "g8dd_luz_drl_L_on_intense"
+  },
+  "g8dd_luz_setaF_L": {
+   "simpleFunction": "signal_L",
+   "off": "g8dd_luz_setaF_L",
+   "on": "g8dd_luz_setaF_L_on"
+  },
+  "g8dd_luz_freio_L": {
+   "simpleFunction": "brakelights",
+   "off": "g8dd_luz_freio_L",
+   "on": "g8dd_luz_freio_L_on"
+  },
+  "g8dd_luz_re_L": {
+   "simpleFunction": "reverse",
+   "off": "g8dd_luz_re_L",
+   "on": "g8dd_luz_re_L_on"
+  },
+  "g8dd_luz_setaT_L": {
+   "simpleFunction": "signal_L",
+   "off": "g8dd_luz_setaT_L",
+   "on": "g8dd_luz_setaT_L_on"
+  },
+  "g8dd_luz_drl_R": {
+   "simpleFunction": {
+    "g8_drl_R": 1
+   },
+   "off": "g8dd_luz_drl_R",
+   "on": "g8dd_luz_drl_R_on",
+   "on_intense": "g8dd_luz_drl_R_on_intense"
+  },
+  "g8dd_luz_setaF_R": {
+   "simpleFunction": "signal_R",
+   "off": "g8dd_luz_setaF_R",
+   "on": "g8dd_luz_setaF_R_on"
+  },
+  "g8dd_luz_freio_R": {
+   "simpleFunction": "brakelights",
+   "off": "g8dd_luz_freio_R",
+   "on": "g8dd_luz_freio_R_on"
+  },
+  "g8dd_luz_re_R": {
+   "simpleFunction": "reverse",
+   "off": "g8dd_luz_re_R",
+   "on": "g8dd_luz_re_R_on"
+  },
+  "g8dd_luz_setaT_R": {
+   "simpleFunction": "signal_R",
+   "off": "g8dd_luz_setaT_R",
+   "on": "g8dd_luz_setaT_R_on"
+  },
+  "g8dd_luz_freio_alto": {
+   "simpleFunction": "brakelights",
+   "off": "g8dd_luz_freio_alto",
+   "on": "g8dd_luz_freio_alto_on"
+  },
+  "g8dd_luz_lateral_L": {
+   "simpleFunction": {
+    "lowhighbeam": 0.4,
+    "signal_L": 0.6
+   },
+   "off": "g8dd_luz_lateral_L",
+   "on": "g8dd_luz_lateral_L_on",
+   "on_intense": "g8dd_luz_lateral_L_on_intense"
+  },
+  "g8dd_luz_lateral_R": {
+   "simpleFunction": {
+    "lowhighbeam": 0.4,
+    "signal_R": 0.6
+   },
+   "off": "g8dd_luz_lateral_R",
+   "on": "g8dd_luz_lateral_R_on",
+   "on_intense": "g8dd_luz_lateral_R_on_intense"
+  }
+ },
+ "customValues": [
+  [
+   "g8_drl_L",
+   "clamp(electrics.ignitionLevel - 1, 0, 1) * (1 - 0.6 * electrics.lowhighbeam) * (1 - clamp(electrics.signal_left_input + electrics.hazard_enabled, 0, 1))",
+   0
+  ],
+  [
+   "g8_drl_R",
+   "clamp(electrics.ignitionLevel - 1, 0, 1) * (1 - 0.6 * electrics.lowhighbeam) * (1 - clamp(electrics.signal_right_input + electrics.hazard_enabled, 0, 1))",
+   0
+  ]
+ ]
+}

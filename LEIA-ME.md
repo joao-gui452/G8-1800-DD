@@ -420,6 +420,35 @@ O `info_princesa_lotado.json` também foi corrigido: dizia "Automatic", 450 hp e
 - Não testei círculo, troca de faixa nem descida de serra com o Mercedes; não dirigi com volante ou gamepad de verdade; só no smallgrid.
 - O painel continua o do Scania (boot "SCANIA", "Opticruise") nas configs Mercedes.
 
+## 16/11/2026: faróis, DRL, lanternas, setas e ré
+
+O usuário reclamou que "as luzes da lanterna e farol estão ruins", que "o farol de turno (DRL) não funciona" e que estava "tudo muito plástico". Olhando no jogo, de dia e de noite:
+
+- **DRL (o "gancho" de LED do farol) nunca acendia.** No PBSU o DRL e a seta dianteira são *sprites* (`led direito/esquerdo`, `seta direita/esquerda`), não faces acesas. A malha do gancho existe (textura `foco`), mas o `build_mesh.py` a pôs no material do farol baixo e a imagem de brilho `focoN` tem os dois ganchos pintados de preto.
+- **A seta dianteira não tinha lente acesa:** só a luz âmbar no chão. Atrás, a seta acendia âmbar sobre pedaços do chevron vermelho, cortados por região, e não na faixa branca de LED onde ela fica.
+- **Ré:** a luz branca iluminava o chão, mas nenhuma lente acendia (não havia material de ré na malha).
+- **Freio:** a faixa vermelha sob o vidro traseiro (z 2,44) só acendia como lanterna, nunca como freio. As lentes acesas usavam a própria `lanterna.png` como brilho, e o fundo cinza da lente brilhava rosado.
+- **Lanternas laterais (delimitadoras âmbar, 5 por lado):** só existiam como sprite no PBSU; no BeamNG não havia nada.
+- **"Plástico":** as lâmpadas tinham rugosidade 0,1, sem camada de verniz, e o brilho aceso era fraco (farol baixo 2.500 nits, lanterna 400) perto dos faróis de fábrica (`us_semi_lights`: 7.500 / 10.000 nits).
+- Os faróis (spotlights) estão no lugar e iluminam a pista até longe, parecido com o citybus de fábrica, visto de lado. Não mexi neles.
+
+**O que mudou:**
+- Gerador novo, `_conversao_scripts/gen_luzes.py` (Blender, regra no `CLAUDE.md`). Ele copia do `g8dd.dae` as faces do gancho do DRL, das lanternas traseiras e da faixa de freio alta, afasta as cópias 1,5 a 4,5 mm para fora e grava `g8dd_luzes.dae` (290 kB; o `g8dd.dae` não foi tocado). Cada grupo tem um material invisível que o `glowMap` troca por um brilho aditivo, recortado pela forma do LED (máscaras `textures/luz_*.data.png`, feitas das texturas do mod):
+  - DRL (`g8_drl_L/R`, como no vivace de fábrica): acende com o motor ligado, cai para luz de posição com o farol ligado e apaga do lado que está dando seta;
+  - seta dianteira: o mesmo gancho em âmbar;
+  - traseira: freio (chevron e faixa alta), ré (faixa branca) e seta (faixa em âmbar);
+  - laterais: 5 lentes âmbar de 10 × 3,5 cm por lado, nas posições do PBSU; acendem fracas com a lanterna e fortes com a seta e o alerta.
+- `gen_materials.py`: todas as lâmpadas ganharam verniz (`clearCoat` 1, rugosidade 0) e `pixelSpecular`; a lanterna traseira usa `lanternaon` (só as formas de LED) como brilho e ficou mais escura apagada; brilho do farol baixo 6.000 nits, alto 9.000, lanterna 1.200, freio 7.000, setas 14.000.
+- `gen_jbeam.py`, na seção LIGHTS: lê `luzes.json` (flexbodies, `glowMap` e os elétricos do DRL).
+
+**Medido no jogo** (smallgrid, `princesa.pc`): capturas antes/depois de dia e de noite, de frente, de trás, de lado e do teto, com farol baixo, alto, freio, ré e alerta. DRL, setas, ré e freio acendem nas lentes certas e só quando ligados. `parado` (luzes não mexem na física; só para conferir o spawn): Scania vazio 0 vigas quebradas / jitter 0,001 m/s, lotado 0 / 0,043, Mercedes vazio 0 / 0,001, lotado 0 / 0,042, iguais aos de antes. O DRL foi conferido também no Mercedes. `jbeam_check` 0 erros; log sem erros.
+
+**Pendente / não testado:**
+- A cor e o brilho foram ajustados a olho, só no smallgrid, sem estrada nem neblina. Não dirigi à noite.
+- Os faróis continuam pequenos acesos (são os LEDs do modelo); não há lente de vidro na frente do farol, só o verniz.
+- Não há luz de neblina no modelo; não foi criada.
+- O sequencial da seta traseira (G8 real) não foi feito: a faixa toda acende junto.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.

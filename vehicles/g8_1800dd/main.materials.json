@@ -527,8 +527,11 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/crome_farol.color.png",
-        "roughnessFactor": 0.1,
-        "metallicFactor": 1.0
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true
       },
       {},
       {},
@@ -547,15 +550,18 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/crome_farol.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 1.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
         "emissiveMap": "/vehicles/g8_1800dd/textures/crome_farol.color.png",
         "emissiveFactor": [
           1,
           1,
           1
         ],
-        "emissiveIntensityNits": 4000
+        "emissiveIntensityNits": 9000
       },
       {},
       {},
@@ -574,8 +580,11 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
-        "metallicFactor": 0.0
+        "roughnessFactor": 0.05,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true
       },
       {},
       {},
@@ -594,15 +603,18 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
         "emissiveMap": "/vehicles/g8_1800dd/textures/focon.color.png",
         "emissiveFactor": [
           1,
           1,
           1
         ],
-        "emissiveIntensityNits": 4000
+        "emissiveIntensityNits": 9000
       },
       {},
       {},
@@ -621,8 +633,11 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/crome_farol.color.png",
-        "roughnessFactor": 0.1,
-        "metallicFactor": 1.0
+        "roughnessFactor": 0.05,
+        "metallicFactor": 1.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true
       },
       {},
       {},
@@ -641,15 +656,18 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/crome_farol.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 1.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
         "emissiveMap": "/vehicles/g8_1800dd/textures/crome_farol.color.png",
         "emissiveFactor": [
           1,
           1,
           1
         ],
-        "emissiveIntensityNits": 2500
+        "emissiveIntensityNits": 6000
       },
       {},
       {},
@@ -668,8 +686,11 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
-        "metallicFactor": 0.0
+        "roughnessFactor": 0.05,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true
       },
       {},
       {},
@@ -688,15 +709,18 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
         "emissiveMap": "/vehicles/g8_1800dd/textures/focon.color.png",
         "emissiveFactor": [
           1,
           1,
           1
         ],
-        "emissiveIntensityNits": 2500
+        "emissiveIntensityNits": 6000
       },
       {},
       {},
@@ -715,8 +739,11 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
-        "metallicFactor": 0.0
+        "roughnessFactor": 0.05,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true
       },
       {},
       {},
@@ -735,15 +762,18 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
         "emissiveMap": "/vehicles/g8_1800dd/textures/focon.color.png",
         "emissiveFactor": [
           1,
           0.6,
           0.1
         ],
-        "emissiveIntensityNits": 300
+        "emissiveIntensityNits": 1500
       },
       {},
       {},
@@ -762,8 +792,17 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
@@ -785,15 +824,63 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
-        "emissiveMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
+        "emissiveMap": "/vehicles/g8_1800dd/textures/lanternaon.color.png",
         "emissiveFactor": [
           1,
-          0.5,
+          0.06,
           0.03
         ],
-        "emissiveIntensityNits": 1500,
+        "emissiveIntensityNits": 1200,
+        "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "alphaTest": true,
+    "alphaRef": 100,
+    "doubleSided": true
+  },
+  "g8dd_lamp_signal_L_lanterna_on_intense": {
+    "name": "g8dd_lamp_signal_L_lanterna_on_intense",
+    "mapTo": "g8dd_lamp_signal_L_lanterna_on_intense",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
+        "emissiveMap": "/vehicles/g8_1800dd/textures/lanternaon.color.png",
+        "emissiveFactor": [
+          1,
+          0.06,
+          0.03
+        ],
+        "emissiveIntensityNits": 7000,
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
@@ -815,8 +902,17 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
@@ -838,15 +934,63 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
-        "emissiveMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
+        "emissiveMap": "/vehicles/g8_1800dd/textures/lanternaon.color.png",
         "emissiveFactor": [
           1,
-          0.5,
+          0.06,
           0.03
         ],
-        "emissiveIntensityNits": 1500,
+        "emissiveIntensityNits": 1200,
+        "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "alphaTest": true,
+    "alphaRef": 100,
+    "doubleSided": true
+  },
+  "g8dd_lamp_signal_R_lanterna_on_intense": {
+    "name": "g8dd_lamp_signal_R_lanterna_on_intense",
+    "mapTo": "g8dd_lamp_signal_R_lanterna_on_intense",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
+        "roughnessFactor": 0.05,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
+        "emissiveMap": "/vehicles/g8_1800dd/textures/lanternaon.color.png",
+        "emissiveFactor": [
+          1,
+          0.06,
+          0.03
+        ],
+        "emissiveIntensityNits": 7000,
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
@@ -868,8 +1012,11 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
-        "metallicFactor": 0.0
+        "roughnessFactor": 0.05,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true
       },
       {},
       {},
@@ -888,15 +1035,18 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
         "emissiveMap": "/vehicles/g8_1800dd/textures/focon.color.png",
         "emissiveFactor": [
           1,
-          0.08,
-          0.04
+          0.06,
+          0.03
         ],
-        "emissiveIntensityNits": 400
+        "emissiveIntensityNits": 1200
       },
       {},
       {},
@@ -915,8 +1065,17 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
@@ -938,15 +1097,24 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
-        "emissiveMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
+        "emissiveMap": "/vehicles/g8_1800dd/textures/lanternaon.color.png",
         "emissiveFactor": [
           1,
-          0.08,
-          0.04
+          0.06,
+          0.03
         ],
-        "emissiveIntensityNits": 400,
+        "emissiveIntensityNits": 1200,
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
@@ -968,8 +1136,11 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
-        "metallicFactor": 0.0
+        "roughnessFactor": 0.05,
+        "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true
       },
       {},
       {},
@@ -988,15 +1159,18 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
         "emissiveMap": "/vehicles/g8_1800dd/textures/focon.color.png",
         "emissiveFactor": [
           1,
-          0.08,
-          0.04
+          0.06,
+          0.03
         ],
-        "emissiveIntensityNits": 400
+        "emissiveIntensityNits": 1200
       },
       {},
       {},
@@ -1015,15 +1189,18 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/foco.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
         "emissiveMap": "/vehicles/g8_1800dd/textures/focon.color.png",
         "emissiveFactor": [
           1,
-          0.08,
-          0.04
+          0.06,
+          0.03
         ],
-        "emissiveIntensityNits": 2000
+        "emissiveIntensityNits": 7000
       },
       {},
       {},
@@ -1042,8 +1219,17 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
@@ -1065,15 +1251,24 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
-        "emissiveMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
+        "emissiveMap": "/vehicles/g8_1800dd/textures/lanternaon.color.png",
         "emissiveFactor": [
           1,
-          0.08,
-          0.04
+          0.06,
+          0.03
         ],
-        "emissiveIntensityNits": 400,
+        "emissiveIntensityNits": 1200,
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
@@ -1095,15 +1290,24 @@
     "Stages": [
       {
         "baseColorMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
-        "roughnessFactor": 0.1,
+        "roughnessFactor": 0.05,
         "metallicFactor": 0.0,
-        "emissiveMap": "/vehicles/g8_1800dd/textures/lanterna.color.png",
+        "clearCoatFactor": 1,
+        "clearCoatRoughnessFactor": 0,
+        "pixelSpecular": true,
+        "baseColorFactor": [
+          0.55,
+          0.55,
+          0.55,
+          1
+        ],
+        "emissiveMap": "/vehicles/g8_1800dd/textures/lanternaon.color.png",
         "emissiveFactor": [
           1,
-          0.08,
-          0.04
+          0.06,
+          0.03
         ],
-        "emissiveIntensityNits": 2000,
+        "emissiveIntensityNits": 7000,
         "opacityMap": "/vehicles/g8_1800dd/textures/lanterna_o.data.png"
       },
       {},
