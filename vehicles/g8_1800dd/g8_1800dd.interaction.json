@@ -42,6 +42,12 @@
       "onDown": "controller.getControllerSafe('painel').proximaTela()",
       "title": "Painel: proxima tela",
       "desc": "Troca a tela do computador de bordo (consumo, pressao do ar, viagem, motor e freio)"
+    },
+    "g8dd_central_tela": {
+      "order": 3.2,
+      "onDown": "controller.getControllerSafe('central').proximaTela()",
+      "title": "Central multimidia: proxima tela",
+      "desc": "Troca a tela da central multimidia (mapa perto, mapa longe, relogio)"
     }
   }
 }

@@ -1,0 +1,126 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" type="text/css" href="/ui/ui-vue/src/styles/other/navigator.css">
+<style>
+/* G8 1800 DD: central multimidia (16/11/2026). Mantido a mao.
+   Textura @g8dd_central (800x500) da tela g8dd_central.dae; Lua: lua/controller/g8_central.lua.
+   O mapa e o navegador do proprio jogo (/ui/ui-vue/src/services/navigator-class.js, o mesmo das telas do
+   ETK 800 e do Vivace): o GE manda o mapa do nivel (map.setData, ui_uinavi.requestVehicleDashboardMap),
+   o Lua manda posicao/rumo (upd) e a rota do GPS (rota, do core_groundMarkers). Telas: 0 mapa, 1 mapa afastado,
+   2 inicio (relogio). */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:800px;height:500px;overflow:hidden;background:#000;font-family:"Noto Sans",Arial,Helvetica,sans-serif;color:#eef2f4}
+#scr{position:absolute;inset:0}
+#scr.off{display:none}
+#overflow-wrap{position:absolute;left:0;top:0;width:800px;height:500px;overflow:hidden;background:#23282b}
+#me{position:absolute;left:372px;top:330px;width:56px;height:64px;z-index:5;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+#top{position:absolute;left:0;top:0;right:0;height:64px;z-index:6;background:rgba(10,14,16,.86);display:flex;align-items:center;
+  padding:0 18px;font-size:34px;font-weight:bold;justify-content:space-between}
+#top .t{font-size:46px}
+#top .s{font-size:34px;font-weight:normal;color:#cfd8dc}
+#north{position:absolute;right:16px;top:78px;width:64px;height:64px;z-index:6;border-radius:50%;background:rgba(10,14,16,.8);border:3px solid #cfd8dc}
+#north svg{width:100%;height:100%}
+#bot{position:absolute;left:0;right:0;bottom:0;height:84px;z-index:6;display:flex;align-items:stretch}
+#spd{width:200px;background:rgba(10,14,16,.9);text-align:center;font-size:58px;font-weight:bold;line-height:84px}
+#spd small{font-size:22px;font-weight:normal;color:#9fb0b8}
+#rt{flex:1;background:rgba(10,14,16,.78);padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:42px;font-weight:bold}
+#rt .n{font-size:30px;font-weight:normal;color:#9fb0b8}
+#rt.on{background:rgba(20,70,140,.92)}
+#zoom{position:absolute;left:16px;top:78px;z-index:6;font-size:24px;background:rgba(10,14,16,.8);padding:4px 10px;border-radius:6px;color:#cfd8dc}
+#home{position:absolute;inset:0;z-index:7;background:radial-gradient(ellipse at 50% 35%,#1c2a33 0%,#070a0c 75%);display:none;flex-direction:column;align-items:center;justify-content:center}
+#home.on{display:flex}
+#hclk{font-size:150px;font-weight:bold;line-height:150px;letter-spacing:2px}
+#hdate{font-size:36px;color:#cfd8dc;margin-top:6px}
+#hrow{display:flex;gap:28px;margin-top:34px;font-size:32px}
+#hrow div{background:rgba(255,255,255,.07);border-radius:10px;padding:10px 22px;text-align:center}
+#hrow small{display:block;font-size:20px;color:#9fb0b8}
+#boot{position:absolute;inset:0;z-index:9;background:#333 url("g8_logo.png") center/cover no-repeat;display:none}
+#boot.on{display:block}
+#wait{position:absolute;left:0;right:0;top:220px;text-align:center;z-index:4;font-size:30px;color:#cfd8dc}
+</style></head><body>
+<div id="scr" class="off">
+  <div id="overflow-wrap">
+    <div id="mapContainer"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg></div>
+  </div>
+  <div id="wait">Carregando mapa...</div>
+  <svg id="me" viewBox="0 0 56 64"><path d="M28 2 L54 62 L28 48 L2 62 Z" fill="#ff7a00" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>
+  <div id="top"><span class="t" id="clk">--:--</span><span class="s" id="tmp">-- &deg;C</span><span>G8 NAV</span></div>
+  <div id="north"><svg viewBox="0 0 64 64"><g id="nr"><path d="M32 6 L41 32 L32 28 L23 32 Z" fill="#ff3b30"/><path d="M32 58 L41 32 L32 36 L23 32 Z" fill="#cfd8dc"/><text x="32" y="22" font-size="0" fill="#fff">N</text></g></svg></div>
+  <div id="zoom">PERTO</div>
+  <div id="bot"><div id="spd">0<small> km/h</small></div><div id="rt"><span class="n">Sem rota (tecla M: mapa)</span></div></div>
+  <div id="home"><div id="hclk">--:--</div><div id="hdate"></div>
+    <div id="hrow"><div><small>Externa</small><span id="htmp">--</span></div><div><small>Destino</small><span id="hdst">--</span></div><div><small>Velocidade</small><span id="hspd">0</span></div></div></div>
+</div>
+<div id="boot"></div>
+<script src="/ui/ui-vue/src/services/navigator-class.js"></script>
+<script>
+var OX = 400, OY = 362;                        // posicao do onibus na tela (centro da seta)
+window.map = new bngNavigator({
+  container: "#mapContainer",
+  backgroundRgb: [35, 40, 43],
+  roadColors: ["#E8ECEEFF", "#A8A88CFF", "#8A7460FF"],
+  routes: true,
+  routeColor: "#2F8CFFFF",
+  resolution: 2048,
+  scale: 1.0,
+  offsetX: OX, offsetY: OY,
+  pitch: 50,
+  speedPitch: 2,
+});
+// o mapa chega do GE (map.setData); some o aviso quando chegar
+map.layers.map.terrainOpacity = 0.3;                     // imagem do terreno do nivel bem apagada: ruas em destaque
+if (map.layers.route) map.layers.route.lineWidth = 22;     // a linha da rota do jogo (10) some na tela pequena
+var _setData = map.setData.bind(map);
+var mapReady = false, routeVer = -1;
+map.setData = function (d) { _setData(d); mapReady = true; document.getElementById("wait").style.display = "none"; };
+
+var $ = function (id) { return document.getElementById(id); };
+var ZOOM = [1.6, 0.55], page = -1, dist = 0, spd = 0, bootUntil = 0, lastIgn = 0;
+function fmtKm(m) { return m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1).replace(".", ",") + " km" : (Math.round(m / 10) * 10) + " m"; }
+function setPage(p) {
+  if (p === page) return;
+  page = p;
+  $("home").className = p === 2 ? "on" : "";
+  if (p < 2) { map.setScale(ZOOM[p]); $("zoom").innerText = p === 0 ? "PERTO" : "LONGE"; }
+}
+// Lua -> 15x/s: x, y, rotation, speed (km/h), ign, page, clock, date, temp
+function upd(d) {
+  var now = Date.now();
+  if (d.ign >= 1 && lastIgn < 1) bootUntil = now + 2500;   // ligou a chave: logo G8 por 2,5 s
+  lastIgn = d.ign;
+  $("scr").className = d.ign >= 1 ? "" : "off";
+  $("boot").className = (d.ign >= 1 && now < bootUntil) ? "on" : "";
+  if (d.ign < 1) return;
+  setPage(d.page);
+  spd = d.speed;
+  map.updateData({ x: d.x, y: d.y, rotation: d.rotation, speed: d.speed });
+  $("nr").setAttribute("transform", "rotate(" + (d.rotation % 360).toFixed(1) + " 32 32)");
+  $("clk").innerText = $("hclk").innerText = d.clock;
+  $("hdate").innerText = d.date;
+  $("tmp").innerHTML = $("htmp").innerHTML = Math.round(d.temp) + " &deg;C";
+  $("spd").innerHTML = Math.round(d.speed) + "<small> km/h</small>";
+  $("hspd").innerText = Math.round(d.speed) + " km/h";
+}
+// Lua (via GE) -> 1x/s: rota do GPS (markers = x1,y1,x2,y2,...) e distancia restante (m)
+function rota(d) {
+  var m = d && d.markers;
+  if (!Array.isArray(m) || m.length < 4) {
+    map.setRoute(null); dist = 0;
+    $("rt").className = ""; $("rt").innerHTML = '<span class="n">Sem rota (tecla M: mapa)</span>';
+    $("hdst").innerText = "--";
+    return;
+  }
+  // a camada de rota do jogo so redesenha o trecho que mudou; se o tamanho do mapa mudou (o mapa chegou depois
+  // da rota), o canvas foi limpo e ela precisa desenhar tudo de novo
+  if (mapReady) {
+    var ver = map.layers.map.dimensions.ver;
+    if (ver !== routeVer) { map.setRoute(null); routeVer = ver; }
+    map.setRoute({ markers: m, color: "#2F8CFFFF" });
+  }
+  dist = d.dist || 0;
+  var eta = spd > 8 ? Math.round(dist / (spd / 3.6) / 60) : null;
+  $("rt").className = "on";
+  $("rt").innerHTML = "<span>Destino " + fmtKm(dist) + "</span><span class='n' style='color:#dce9ff'>" + (eta !== null ? "~" + Math.max(1, eta) + " min" : "") + "</span>";
+  $("hdst").innerText = fmtKm(dist);
+}
+</script>
+</body></html>

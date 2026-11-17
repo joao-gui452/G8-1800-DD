@@ -533,8 +533,11 @@ for m in meta["meshes"]:
 # painel: display central e luzes-espia (g8dd_painel.dae, gen_painel_dae.py) com a textura HTML do computador de
 # bordo; o controlador g8_painel.lua (mantido a mao) desenha painel/painel.html.  Alt+O troca a tela do display.
 fb.add(P + "_painel_tela", [P + "_body"])
-body.d["controller"] = [["fileName"], ["g8_painel", {"name": "painel"}]]
-body.d["actionsEnabled"] = [["id"], ["g8dd_painel_tela"]]
+# central multimidia (16/11/2026): tela g8dd_central.dae (gen_central_dae.py) com a textura HTML @g8dd_central;
+# o controlador g8_central.lua (mantido a mao) desenha central/central.html: mapa do jogo e relogio.  Alt+G troca a tela.
+fb.add(P + "_central_tela", [P + "_body"])
+body.d["controller"] = [["fileName"], ["g8_painel", {"name": "painel"}], ["g8_central", {"name": "central"}]]
+body.d["actionsEnabled"] = [["id"], ["g8dd_painel_tela"], ["g8dd_central_tela"]]
 
 # --- prop frames (steering wheel + needles): local Z = tilted rotation axis
 props = body.sec("props", ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation",

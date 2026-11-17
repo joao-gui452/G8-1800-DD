@@ -18,6 +18,7 @@ Todos ficam em `_conversao_scripts/`. Rode da raiz, com o Python do Blender (`PY
 | `g8dd_espelhos.dae` (vidro dos retrovisores) + `_conversao_scripts/espelhos.json` (lido pelo `gen_jbeam.py`, rode antes dele) | `"$PY" -I _conversao_scripts/gen_espelhos_dae.py "marcopolo-paradiso-g8-1800-dd-scania/CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6/modelo/G8 Scania Princesa.3ds" vehicles/g8_1800dd` |
 | `textures/*_o.data.png` | `blender -b --python _conversao_scripts/gen_opacity.py -- <jobs.json>` |
 | `g8dd_painel.dae` (display e luzes-espia que faltam no painel) | `"$PY" -I _conversao_scripts/gen_painel_dae.py "marcopolo-paradiso-g8-1800-dd-scania/CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6/modelo/G8 Scania Princesa.3ds" vehicles/g8_1800dd/g8dd_painel.dae` (precisa do mod original) |
+| `g8dd_central.dae` (tela da central multimídia) | `"$PY" -I _conversao_scripts/gen_central_dae.py "marcopolo-paradiso-g8-1800-dd-scania/CDO Marcopolo Paradiso G8 1800 DD SCANIA EURO 6/modelo/G8 Scania Princesa.3ds" vehicles/g8_1800dd/g8dd_central.dae` (precisa do mod original) |
 
 No `gen_jbeam.py`, os dados reais (massas-alvo, cargas por eixo, áreas das bolsas, barras estabilizadoras, esterço, `STEER_TRIM`) são constantes no topo; pesos dos nós da carroceria e pressões das bolsas são calculados no fim (MASS TRIM). Depois de mexer em massa, eixo ou direção, meça de novo a reta nos dois filtros e o freio: `STEER_TRIM` e `$toe_F` foram ajustados no jogo.
 
@@ -25,6 +26,7 @@ Os controladores em `vehicles/g8_1800dd/lua/controller/`, o `g8_1800dd.interacti
 - `g8_nivel.lua`: altura da suspensão e ajoelhar;
 - `g8_retarder.lua`;
 - `g8_painel.lua`: computador de bordo; manda os dados para `vehicles/g8_1800dd/painel/painel.html`, também editado à mão. Essa página é a textura `@g8dd_painel` da face inteira do painel (material `g8dd_instrumental_scania_euro_6`) e desenha nas coordenadas do UV da imagem 2048×1024 do painel;
+- `g8_central.lua`: central multimídia; mapa do jogo (o navegador `navigator-class.js` das telas do ETK 800/Vivace), posição, rumo e rota do GPS para `vehicles/g8_1800dd/central/central.html` (textura `@g8dd_central`, 800×500), também editado à mão;
 - `shiftLogic-g8_opticruise.lua`: cópia da lógica automática do jogo (BeamNG 0.40) com o pulo de marchas, nos blocos marcados `G8:`. Se o jogo mudar o `shiftLogic/automaticGearbox.lua` original, refaça a cópia e reaplique esses blocos.
 
 ## Dois chassis (slot `g8dd_chassi`)
