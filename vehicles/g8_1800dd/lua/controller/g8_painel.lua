@@ -6,7 +6,7 @@
 -- Carregado pela parte g8dd_body (gen_jbeam.py) com o nome "painel":
 --   controller.getControllerSafe('painel').proximaTela()   troca a tela do computador de bordo (Alt+O)
 -- Dados: electrics do jogo, tanques (mainTank, mainAirTank), g8_retarder (electrics retarder_*), g8_nivel (getLevel).
--- A termica do motor esta desligada no mod (watertemp fica em 80); o termometro mostra esse valor.
+-- Agua e oleo: electrics watertemp/oiltemp da termica do motor (ligada em 20/11/2026 na tarefa da termica; antes ficava fixa em 80).
 -- Chassi Mercedes-Benz (20/11/2026): a peca g8dd_chassi_mercedes declara a secao "g8dd_painel_cfg" (gen_jbeam.py,
 -- CABINE). Com ela, os mesmos dados vao para o cluster Mercedes: painel/painel_mb.html (face, @g8dd_painel_mb) e
 -- painel/painel_mb_tela.html (display central, @g8dd_painel_mb_tela); a electric g8dd_chassi_mb = 1 faz o glowMap da
