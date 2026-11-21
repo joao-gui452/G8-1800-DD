@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* G8 1800 DD, chassi Mercedes-Benz O 500 RSD 2445: display central do cluster (computador de bordo). Mantido a mao.
+   Textura @g8dd_painel_mb_tela, 256 x 384 (o UV do display do mi_v2, como o dashboard.html dele).
+   Lua: lua/controller/g8_painel.lua (update() 10x/s, mesmos dados do painel Scania). Alt+O troca a tela.
+   Como no O 500 RS/RSD: relogio, temperatura externa, hodometros e autonomia no computador de bordo; marcha do
+   cambio automatizado ZF TraXon (A = automatico, M = manual) e o estagio do freio auxiliar (Intarder). */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:256px;height:384px;overflow:hidden;background:#000}
+#scr{position:relative;width:256px;height:384px;background:linear-gradient(#11181c,#080c0e);color:#e8eef0;font-family:Arial,Helvetica,sans-serif}
+#scr{filter:url(#lin)}/* o jogo le a textura HTML como linear: sRGB -> linear */
+#scr.off{background:#000}#scr.off>*{display:none}
+#top{display:flex;justify-content:space-between;padding:8px 12px 5px;font-size:22px;border-bottom:2px solid #34434a}
+#gbox{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 2px;height:74px}
+#gm{font-size:22px;color:#9fb0b8;line-height:24px}#gm b{display:block;font-size:30px;color:#fff}
+#gn{font-size:64px;font-weight:bold;line-height:66px;color:#fff;min-width:70px;text-align:right}
+#gbox.sh #gn{color:#ffb21e}
+#ret{display:flex;gap:3px;padding:0 12px;height:14px}#ret i{flex:1;background:#1f2a30}#ret i.on{background:#3fb7ff}
+#pg{position:absolute;left:0;right:0;top:132px;height:150px;padding:4px 12px 0;border-top:2px solid #34434a}
+#pt{font-size:18px;font-weight:bold;color:#ffb21e;height:24px}
+#pb{font-size:20px;line-height:27px}
+.r{display:flex;justify-content:space-between;white-space:nowrap}.r b{color:#fff}
+.big{font-size:44px;line-height:48px;text-align:center;font-weight:bold;color:#fff}
+.u{font-size:17px;color:#9fb0b8;text-align:center;margin-top:-2px}
+.bar{height:12px;background:#1f2a30;margin:3px 0 4px;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;background:#7be07b}
+.lbl{font-size:17px;line-height:20px;display:flex;justify-content:space-between;color:#cfd8dc}
+#odo{position:absolute;left:0;right:0;top:284px;height:40px;padding:4px 12px;font-size:19px;border-top:2px solid #34434a}
+#msg{position:absolute;left:0;right:0;bottom:0;height:58px;line-height:58px;text-align:center;font-size:19px;font-weight:bold;border-top:2px solid #34434a}
+#msg.red{background:#7a0d08;color:#fff}#msg.amber{background:#6b4a00;color:#ffe9a8}#msg.info{color:#9fb0b8;font-weight:normal;font-size:16px}
+#boot{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#05080a;text-align:center}
+#boot.on{display:flex}
+#bb{font-size:24px;font-weight:bold;letter-spacing:1px;margin-top:16px}#bm{font-size:20px;color:#9fb0b8;margin-top:8px}
+</style></head><body><svg width="0" height="0" style="position:absolute"><filter id="lin" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent="2.2"/><feFuncG type="gamma" exponent="2.2"/><feFuncB type="gamma" exponent="2.2"/></feComponentTransfer></filter></svg>
+<div id="scr" class="off">
+<div id="top"><span id="clk">--:--</span><span id="tout"></span></div>
+<div id="gbox"><div id="gm">TraXon<b id="gmode">N</b></div><div id="gn">N</div></div>
+<div id="ret"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="pg"><div id="pt"></div><div id="pb"></div></div>
+<div id="odo"><div class="r"><span id="odov">0 km</span><span id="trpv">Trip 0,0</span></div></div>
+<div id="msg" class="info"></div>
+<div id="boot">
+ <svg width="96" height="96" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="#d7dde0" stroke-width="5"/>
+  <path d="M0 -44 L7 -5 L38 22 L0 9 L-38 22 L-7 -5 Z" fill="#d7dde0"/></svg>
+ <div id="bb">Mercedes-Benz</div><div id="bm">O 500 RSD 2445</div></div>
+</div><script>
+function $(i) { return document.getElementById(i); }
+function br(x, d) { return (x || 0).toFixed(d === undefined ? 1 : d).replace('.', ','); }
+function th(x) { return Math.floor(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function row(a, b) { return '<div class="r"><span>' + a + '</span><b>' + b + '</b></div>'; }
+function bar(lbl, v, max, txt, warn) {
+  return '<div class="lbl"><span>' + lbl + '</span><span>' + txt + '</span></div><div class="bar"><i style="width:' +
+    Math.max(0, Math.min(100, v / max * 100)) + '%;background:' + (warn ? '#ff5a3a' : '#7be07b') + '"></i></div>';
+}
+var bootUntil = 0, lastIgn = 0;
+var TITLES = ['CONSUMO', 'AR COMPRIMIDO', 'VIAGEM', 'MOTOR E FREIO'];
+window.update = function (d) {
+  var now = Date.now(), scr = $('scr');
+  if (d.ign > 0 && lastIgn === 0) bootUntil = now + 2200;
+  lastIgn = d.ign;
+  scr.className = d.ign > 0 ? '' : 'off';
+  if (!d.ign) return;
+  $('boot').className = now < bootUntil ? 'on' : '';
+  $('clk').textContent = d.clock;
+  $('tout').textContent = Math.round(d.outT) + ' °C';
+  // marcha do TraXon: modo (A/M/R/N) e marcha
+  var g = String(d.gear), gi = d.gearIndex, m, n;
+  if (g === 'P' || g === 'N') { m = 'N'; n = 'N'; }
+  else if (g === 'R' || gi < 0) { m = 'R'; n = 'R' + (gi < -1 ? -gi : 1); }
+  else if (g.charAt(0) === 'M') { m = 'M'; n = gi > 0 ? String(gi) : 'N'; }
+  else { m = 'A'; n = gi > 0 ? String(gi) : 'N'; }
+  $('gmode').textContent = m; $('gn').textContent = n;
+  $('gbox').className = d.shifting ? 'sh' : '';
+  var rb = $('ret').children; for (var i = 0; i < rb.length; i++) rb[i].className = i < d.ret ? 'on' : '';
+  // telas (Alt+O)
+  var kmh = d.speed, lph = d.lph, l100 = kmh > 5 ? lph / kmh * 100 : null;
+  var avg = d.tripKm > 0.5 ? d.tripL / d.tripKm * 100 : null;
+  var range = avg ? d.fuelL / avg * 100 : d.fuelL / 35 * 100;
+  $('pt').textContent = TITLES[d.page] || '';
+  var h = '';
+  if (d.page === 0) {
+    h = l100 !== null ? '<div class="big">' + br(Math.min(l100, 199), 1) + '</div><div class="u">l/100 km agora</div>'
+                      : '<div class="big">' + (d.run ? br(lph, 1) : '-,-') + '</div><div class="u">l/h (parado)</div>';
+    h += row('Media', avg ? br(avg, 1) + ' l/100' : '--') + row('Autonomia', th(range) + ' km');
+  } else if (d.page === 1) {
+    h = bar('Circuito 1', d.air, 12, br(d.air, 1) + ' bar', d.air < 5.5) + bar('Circuito 2', d.air, 12, br(d.air, 1) + ' bar', d.air < 5.5) +
+        row('Bolsas D/T', br(d.bagF, 1) + ' / ' + br(d.bagR, 1) + (d.kneel ? ' AJ' : ''));
+  } else if (d.page === 2) {
+    var hh = Math.floor(d.tripH), mm = Math.floor((d.tripH - hh) * 60);
+    h = row('Distancia', br(d.tripKm, 1) + ' km') + row('Tempo', hh + ' h ' + (mm < 10 ? '0' : '') + mm) +
+        row('Vel. media', d.tripH > 0.003 ? Math.round(d.tripKm / d.tripH) + ' km/h' : '--') + row('Diesel', br(d.tripL, 1) + ' l');
+  } else {
+    h = row('Agua', Math.round(d.water) + ' °C') + row('Oleo', Math.round(d.oil) + ' °C') +
+        row('Carga', Math.round(d.load * 100) + ' %') +
+        row('Intarder', (d.retLever > 0 ? d.retLever + '/5' : 'desl.') + (d.retAuto ? ' auto' : '')) +
+        row('Top Brake', d.exhaust ? 'atuando' : '--');
+  }
+  $('pb').innerHTML = h;
+  $('odov').textContent = th(d.odo) + ' km';
+  $('trpv').textContent = 'Trip ' + br(d.trip, 1);
+  // avisos
+  var red = [], amber = [], lowAir = d.run && d.air < 5.5;
+  if (d.park > 0 && kmh > 3) red.push('FREIO ESTACIONAMENTO');
+  if (lowAir) red.push('PRESSAO DE AR BAIXA');
+  if (!d.run) amber.push('MOTOR DESLIGADO');
+  if (d.fuel < 0.1) amber.push('RESERVA DE DIESEL');
+  if (d.kneel) amber.push('AJOELHAMENTO ATIVO');
+  if (d.abs) amber.push('ABS ATUANDO');
+  var w = $('msg'), list = red.length ? red : amber;
+  if (list.length) { w.className = red.length ? 'red' : 'amber'; w.textContent = list[Math.floor(now / 2500) % list.length]; }
+  else { w.className = 'info'; w.textContent = (d.page + 1) + '/4  Alt+O: proxima tela'; }
+};
+</script></body></html>

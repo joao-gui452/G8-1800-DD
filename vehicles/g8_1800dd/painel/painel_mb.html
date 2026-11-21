@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* G8 1800 DD, chassi Mercedes-Benz O 500 RSD: face do cluster (mostradores e luzes-espia). Mantido a mao.
+   Textura @g8dd_painel_mb (1024 x 1024 = o UV da arte Painel_Instrumentos do mi_v2, painel_mb_fundo.png).
+   Lua: lua/controller/g8_painel.lua (update() 10x/s, so no chassi Mercedes). Display central: painel_mb_tela.html.
+   A arte esta esticada no UV (2,15 x mais alta que larga): o que e redondo se desenha no plano do mostrador, em
+   metros, pela matriz GEO.m de painel_mb_geo.js (gerado por _conversao_scripts/gen_cabine_mb.py).
+   Rodoviario (O 500 RS/RSD, painel INS2010, manual de operacao): conta-giros com faixa verde economica, amarela de
+   freio-motor e vermelha de sobrerrotacao; indicador de combustivel com barra de ARLA 32. */
+*{margin:0;padding:0}
+html,body{width:1024px;height:1024px;overflow:hidden;background:#1d1e21}
+#bg,#ov{position:absolute;left:0;top:0;width:1024px;height:1024px}
+.lamp{display:none}.lamp.lit{display:inline}
+#c.off .on-only{display:none}
+/* o jogo le a textura HTML como linear: as cores do SVG passam por sRGB -> linear (o fundo ja vem linear) */
+#ov{filter:url(#lin)}
+</style></head><body><svg width="0" height="0" style="position:absolute"><filter id="lin" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent="2.2"/><feFuncG type="gamma" exponent="2.2"/><feFuncB type="gamma" exponent="2.2"/></feComponentTransfer></filter></svg>
+<div id="c" class="off">
+<img id="bg" src="painel_mb_fundo.png">
+<svg id="ov" width="1024" height="1024" viewBox="0 0 1024 1024"></svg>
+</div>
+<script src="painel_mb_geo.js"></script>
+<script>
+var G = window.GEO, M = G.m, NS = 'http://www.w3.org/2000/svg';
+var ov = document.getElementById('ov');
+function el(tag, attrs, parent) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || ov).appendChild(e); return e;
+}
+// grupo no plano do mostrador (metros)
+var plane = el('g', {transform: 'matrix(' + M[0] + ',0,0,' + M[2] + ',' + M[1] + ',' + M[3] + ')'});
+function ang(g, v) { return g.a0 + g.degPorUnidade * v; }                 // graus, horario
+function pt(g, a, r) { var t = a * Math.PI / 180; return [g.c[0] + r * Math.cos(t), g.c[1] + r * Math.sin(t)]; }
+function band(g, v0, v1, r0, r1, color, parent) {
+  var a0 = ang(g, v0), a1 = ang(g, v1), big = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  var p = [pt(g, a0, r1), pt(g, a1, r1), pt(g, a1, r0), pt(g, a0, r0)];
+  return el('path', {d: 'M' + p[0] + ' A' + r1 + ' ' + r1 + ' 0 ' + big + ' 1 ' + p[1] + ' L' + p[2] +
+                        ' A' + r0 + ' ' + r0 + ' 0 ' + big + ' 0 ' + p[3] + ' Z', fill: color}, parent || plane);
+}
+// conta-giros do OM 460 LA: tira as faixas do urbano (verde 1.100-1.700, vermelha 2.400+) e desenha as do rodoviario
+var T = G.gauges.rpm, ro = T.len + 0.0004;
+band(T, 1000, 3000, ro + 0.0002, ro + 0.0030, '#0b0b0c');
+band(T, 1050, 1500, ro + 0.0006, ro + 0.0026, '#1fb24c');               // economica (torque maximo 1.100-1.400)
+band(T, 1500, 2150, ro + 0.0006, ro + 0.0026, '#f0c018');               // freio-motor (Top Brake)
+band(T, 2150, 2400, ro + 0.0006, ro + 0.0016, '#f0c018');               // amarelo e vermelho sobrepostos
+band(T, 2150, 2400, ro + 0.0016, ro + 0.0026, '#e2261c');
+band(T, 2400, 3000, ro + 0.0006, ro + 0.0026, '#e2261c');               // sobrerrotacao
+// icones das luzes-espia: desenhados em mm, centrados, e esticados como a arte (px por mm = M[0]/1000, M[2]/1000)
+var lamps = {};
+function icon(id, x0, y0, x1, y1, mm, body) {
+  var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, s = mm / 10;     // o icone tem ~10 unidades: mm = tamanho final
+  var g = el('g', {'class': 'lamp on-only', transform: 'translate(' + cx + ',' + cy + ') scale(' + (M[0] / 1000 * s) + ',' + (M[2] / 1000 * s) + ')'});
+  g.innerHTML = body; lamps[id] = g; return g;
+}
+var L = G.lamps;
+var ARROW_L = '<path d="M-5 0 L0 -4.5 V-2 H5 V2 H0 V4.5 Z" fill="#35e04a"/>';
+var ARROW_R = '<path d="M5 0 L0 -4.5 V-2 H-5 V2 H0 V4.5 Z" fill="#35e04a"/>';
+icon('setaE', L.mi5_mat_055[0], L.mi5_mat_055[1], L.mi5_mat_055[2], L.mi5_mat_055[3], 6, ARROW_L);
+icon('setaD', L.mi5_mat_056[0], L.mi5_mat_056[1], L.mi5_mat_056[2], L.mi5_mat_056[3], 6, ARROW_R);
+// janelas pretas da arte (cima: farol alto e freio de estacionamento; baixo: freio auxiliar e ar/ABS)
+icon('alto', 275, 225, 340, 290, 9, '<path d="M0 -4 C-5 -4 -6 -1 -6 0 C-6 1 -5 4 0 4 Z" fill="#2f6dff"/><path d="M1.5 -3.5 H6 M1.5 -1.2 H6 M1.5 1.2 H6 M1.5 3.5 H6" stroke="#2f6dff" stroke-width="1.1"/>');
+icon('freioMao', 712, 230, 785, 285, 9, '<circle r="3.6" fill="none" stroke="#ff2a1a" stroke-width="0.9"/><path d="M-4.8 -3 A5.6 5.6 0 0 0 -4.8 3 M4.8 -3 A5.6 5.6 0 0 1 4.8 3" fill="none" stroke="#ff2a1a" stroke-width="0.9"/><text y="1.9" font-size="5.4" font-weight="bold" text-anchor="middle" fill="#ff2a1a" font-family="Arial">P</text>');
+icon('retarder', 318, 910, 390, 980, 9, '<path d="M-5 -3.5 H5 V3.5 H-5 Z" fill="none" stroke="#3fb7ff" stroke-width="0.9"/><text y="2" font-size="5.4" font-weight="bold" text-anchor="middle" fill="#3fb7ff" font-family="Arial">R</text>');
+icon('arBaixo', 640, 915, 730, 988, 9, '<circle r="3.6" fill="none" stroke="#ff2a1a" stroke-width="0.9"/><path d="M-4.8 -3 A5.6 5.6 0 0 0 -4.8 3 M4.8 -3 A5.6 5.6 0 0 1 4.8 3" fill="none" stroke="#ff2a1a" stroke-width="0.9"/><path d="M0 -2.4 V0.8" stroke="#ff2a1a" stroke-width="1.1"/><circle cy="2.2" r="0.6" fill="#ff2a1a"/>');
+icon('abs', 732, 915, 822, 988, 9, '<circle r="4.6" fill="none" stroke="#ffb21e" stroke-width="0.9"/><text y="1.6" font-size="3.6" font-weight="bold" text-anchor="middle" fill="#ffb21e" font-family="Arial">ABS</text>');
+icon('stop', L.mi5_mat_052[0], L.mi5_mat_052[1], L.mi5_mat_052[2], L.mi5_mat_052[3], 9, '<rect x="-5" y="-4" width="10" height="8" fill="#ff2a1a"/><text y="1.4" font-size="3.6" font-weight="bold" text-anchor="middle" fill="#000" font-family="Arial">STOP</text>');
+icon('motor', L.mi5_mat_053[0], L.mi5_mat_053[1], L.mi5_mat_053[2], L.mi5_mat_053[3], 9, '<path d="M-4 -1.5 H-3 V-2.6 H1 V-1.5 H2.4 L3.4 -0.4 H4.6 V2.4 H3.4 L2.4 3.4 H-3 L-3.8 2.4 H-4.8 V-0.4 H-4 Z" fill="none" stroke="#ffb21e" stroke-width="0.8"/>');
+// indicador de ARLA 32 dentro do de combustivel: as faces do mi5 (mi5_mat_050) ficam com o fundo do mostrador e
+// ganham 5 segmentos acesos (o mod nao simula o ARLA: sempre cheio)
+var A = L.mi5_mat_050;
+el('rect', {x: A[0], y: A[1], width: A[2] - A[0], height: A[3] - A[1], fill: '#0b0b0c'}, ov);
+for (var i = 0; i < 5; i++) {
+  el('rect', {'class': 'on-only', x: A[0] + (A[2] - A[0]) * (0.22 + 0.12 * i), y: A[1] + (A[3] - A[1]) * 0.62,
+              width: (A[2] - A[0]) * 0.09, height: (A[3] - A[1]) * 0.16, fill: '#4aa8e8'}, ov);
+}
+var bootUntil = 0, lastIgn = 0;
+function lamp(id, on) { lamps[id].setAttribute('class', on ? 'lamp lit on-only' : 'lamp on-only'); }
+window.update = function (d) {
+  var now = Date.now(), c = document.getElementById('c');
+  if (d.ign > 0 && lastIgn === 0) bootUntil = now + 2000;
+  lastIgn = d.ign;
+  c.className = d.ign > 0 ? '' : 'off';
+  if (!d.ign) return;
+  var test = now < bootUntil, lowAir = d.run && d.air < 5.5;
+  lamp('setaE', test || d.sigL > 0); lamp('setaD', test || d.sigR > 0);
+  lamp('alto', test || d.high > 0); lamp('freioMao', test || d.park > 0);
+  lamp('retarder', test || d.ret > 0 || d.exhaust > 0);
+  lamp('arBaixo', test || lowAir); lamp('abs', test || d.abs > 0);
+  lamp('stop', test || lowAir || (d.park > 0 && d.speed > 3));
+  lamp('motor', test || d.check > 0 || !d.run);
+};
+</script></body></html>

@@ -7,6 +7,10 @@
 --   controller.getControllerSafe('painel').proximaTela()   troca a tela do computador de bordo (Alt+O)
 -- Dados: electrics do jogo, tanques (mainTank, mainAirTank), g8_retarder (electrics retarder_*), g8_nivel (getLevel).
 -- A termica do motor esta desligada no mod (watertemp fica em 80); o termometro mostra esse valor.
+-- Chassi Mercedes-Benz (20/11/2026): a peca g8dd_chassi_mercedes declara a secao "g8dd_painel_cfg" (gen_jbeam.py,
+-- CABINE). Com ela, os mesmos dados vao para o cluster Mercedes: painel/painel_mb.html (face, @g8dd_painel_mb) e
+-- painel/painel_mb_tela.html (display central, @g8dd_painel_mb_tela); a electric g8dd_chassi_mb = 1 faz o glowMap da
+-- peca esconder o cluster Scania. Sem a secao (Scania), nada muda.
 
 local M = {}
 M.type = "auxiliary"
@@ -23,6 +27,8 @@ local fuelTank, airTank
 local lastFuel, fuelRate = nil, 0            -- litros/s, filtrado
 local tripFuel, tripTime, tripDist = 0, 0, 0 -- desde o spawn/reset
 local lastOdo
+local MB = false                             -- chassi Mercedes (g8dd_painel_cfg)
+local TEX_MB, TEX_MB_TELA = "@g8dd_painel_mb", "@g8dd_painel_mb_tela"
 
 local function clock()
   local ok, s = pcall(os.date, "%H:%M")
@@ -52,12 +58,20 @@ local function init()
   resetTrip()
   fuelTank = energyStorage.getStorage("mainTank")
   airTank = energyStorage.getStorage("mainAirTank")
-  htmlTexture.create(TEX, "local://local/vehicles/g8_1800dd/painel/painel.html", W, H, 10, "automatic")
+  local cfg = v.data.g8dd_painel_cfg
+  MB = type(cfg) == "table" and cfg.marca == "mercedes"
+  if MB then
+    htmlTexture.create(TEX_MB, "local://local/vehicles/g8_1800dd/painel/painel_mb.html", 1024, 1024, 10, "automatic")
+    htmlTexture.create(TEX_MB_TELA, "local://local/vehicles/g8_1800dd/painel/painel_mb_tela.html", 256, 384, 10, "automatic")
+  else
+    htmlTexture.create(TEX, "local://local/vehicles/g8_1800dd/painel/painel.html", W, H, 10, "automatic")
+  end
 end
 
 local function updateGFX(dt)
   local e = electrics.values
   local ws = abs(e.wheelspeed or 0)
+  if MB then e.g8dd_chassi_mb = 1 end        -- glowMap da peca Mercedes: esconde o cluster Scania
 
   -- consumo: diferenca do volume do tanque, filtrada (~3 s)
   local vol = fuelTank and fuelTank.remainingVolume
@@ -86,7 +100,7 @@ local function updateGFX(dt)
   local air = airTank and max(0, (airTank.currentPressure or 101325) - 101325) / 1e5 or 0   -- bar relativo
   local envK = obj.getEnvTemperature and obj:getEnvTemperature() or 293.15
 
-  htmlTexture.call(TEX, "update", {
+  local d = {
     ign = e.ignitionLevel or 0, run = (e.engineRunning or 0) > 0 and 1 or 0,
     speed = ws * 3.6, rpm = e.rpm or 0,
     gear = tostring(e.gear or "N"), gearIndex = e.gearIndex or 0, shifting = e.isShifting and 1 or 0,
@@ -101,7 +115,13 @@ local function updateGFX(dt)
     ret = e.retarder_stage or 0, retLever = e.retarder_levelIndex or 0, retAuto = e.retarder_auto or 0,
     exhaust = e.exhaustBrake or 0, level = level * 1000, kneel = kneel and 1 or 0,
     abs = (e.absActive == true or (tonumber(e.absActive) or 0) > 0) and 1 or 0, page = page
-  })
+  }
+  if MB then
+    htmlTexture.call(TEX_MB, "update", d)
+    htmlTexture.call(TEX_MB_TELA, "update", d)
+  else
+    htmlTexture.call(TEX, "update", d)
+  end
 end
 
 M.init = init
