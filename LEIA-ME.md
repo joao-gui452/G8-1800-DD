@@ -60,7 +60,7 @@ As ações de fábrica *Increase/Decrease Retarder Level* também funcionam e po
 - **O som não foi medido no jogo:** a captura de áudio da instância de teste saiu muda. Ficou sem comparação em dBA com o som antigo. O volume padrão é −3 dB, abaixo do antigo (0 dB), mas os eventos de som são outros.
 - **Nível B do Opticruise** (shift logic própria: sair em 2ª ou 3ª quando vazio, pular marchas e usar +/− no automático) não foi feito. No modo Arcade o câmbio sai sempre em 1ª e sobe uma marcha por vez. No modo Realistic vira caixa manual com embreagem automática.
 - O raio do pneu continua 0,535 m. Com o 295/80 R22,5 real (0,508 m), a 100 km/h a rotação sobe para ~1.525 rpm.
-- A térmica do motor (radiador, ventoinha, aquecimento pelo retarder) continua desligada.
+- ~~A térmica do motor (radiador, ventoinha, aquecimento pelo retarder) continua desligada.~~ Ligada em 20/11/2026 (veja "térmica do motor e motor afogando na água").
 - Ideia: usar os sons do PBSR (ar da troca do Opticruise, alavanca, freio de mão) como camadas extras. Esses arquivos são de terceiros e não foram para o repositório. É preciso pedir licença antes.
 - Não testei com passageiros (não há config carregada), com gamepad, nem em descida de serra de verdade (só no plano).
 ## 12/11/2026: vidros e cabine do motorista
@@ -331,7 +331,7 @@ Testado no jogo isolado (smallgrid), com capturas da câmera do motorista e de u
 
 Pendente / não testado:
 - Do banco do motorista, o aro do volante cobre a parte de cima do painel (luzes-espia e velocidade digital). É a posição do volante e da câmera; não mexi.
-- O termômetro da água marca sempre 80 °C, porque a térmica do motor está desligada no mod.
+- ~~O termômetro da água marca sempre 80 °C, porque a térmica do motor está desligada no mod.~~ Resolvido em 20/11/2026: o termômetro mostra a temperatura real.
 - O hodômetro começa em 0 a cada spawn (é o `odometer` do jogo).
 - As luzes do painel de botões à esquerda (`_cockpit_low_beam_`, 2.084 faces com a textura `instrumentos o500`) continuam fora. Não deixam buraco.
 - A tela é emissiva (fator 0,8), e a moldura cinza do painel também brilha um pouco. Não vi à noite.
@@ -419,6 +419,40 @@ O `info_princesa_lotado.json` também foi corrigido: dizia "Automatic", 450 hp e
 - Som: o Mercedes usa o mesmo I6 de 12,8 L do Scania; o jogo não tem um som de OM 460.
 - Não testei círculo, troca de faixa nem descida de serra com o Mercedes; não dirigi com volante ou gamepad de verdade; só no smallgrid.
 - O painel continua o do Scania (boot "SCANIA", "Opticruise") nas configs Mercedes.
+
+## 20/11/2026: térmica do motor e motor afogando na água
+
+Pedido do usuário: "o motor não para de funcionar na água e já aparece aquecido mesmo com isso desabilitado nas configs".
+
+**Causas (confirmadas no código do jogo 0.40 e no jogo):**
+- **Motor já quente:** a térmica do motor estava desligada (`thermalsEnabled: false`). Assim o `combustionEngineThermals.lua` do jogo sai antes de ler a opção "começar com o motor aquecido" (`startThermalsPreHeated`) e usa o valor interno, que é "ligado": água, óleo e bloco nasciam a 80 °C e ficavam ali. Com a opção desligada, medido antes: 80,0 °C no spawn, com 15 °C de ambiente.
+- **Motor não afogava:** faltava a entrada de ar com detecção de água (`waterDamage`). Sem ela o jogo nunca afoga o motor. Medido antes: 40 s com 3,5 m de água, motor ligado, `canFlood = false`.
+
+**O que mudou** (`gen_jbeam.py`, peça do motor; o OM 460 do Mercedes herda pelo `deepcopy`):
+- Térmica ligada, com valores do us_semi e do citybus de fábrica ajustados para um diesel de 12,7–12,8 L de ônibus: bloco de ferro (os 8 nós do motor, 1.185 kg), 50 L de líquido de arrefecimento, 37 L de óleo, radiador de 1,0 m² com ventoinha mecânica (viscosa), termostato a 90 °C, radiador de óleo com termostato a 95 °C.
+- Nós novos, leves e sem colisão, presos na carroceria: `in1` (tomada de ar, lateral esquerda da traseira, a ~2,6 m do chão), `rad1`/`rad2` (radiador, ao lado do motor) e `ex0`/`ex1` (escape saindo por baixo da traseira, lado direito). Os 15 kg desses nós saíram dos nós do motor (150 → 148,125 kg), para a massa e o centro de gravidade não mudarem; as massas da carroceria e as pressões das bolsas mudaram só na 2ª casa decimal.
+- O escape precisa de ponta para a térmica funcionar. A ponta tem `exhaustAudioMufflingCoef: 0`, que mantém o som do escape tão abafado quanto antes (sem ponta, o jogo abafava por inteiro). A fumaça do diesel agora sai do escape.
+- O retarder (Scania R4100 e Intarder do Mercedes) já jogava o calor da frenagem na água pelo próprio jogo (`coolantEnergyCoef`). Agora o `g8_retarder.lua` corta a força com a água quente, como os reais: 100 % até 100 °C, caindo até 25 % a 112 °C.
+- O painel já lia `watertemp`/`oiltemp`; só mudou o comentário do `g8_painel.lua`. O termômetro agora mostra a temperatura real.
+
+**Medido no jogo isolado (smallgrid, 15 °C de ambiente):**
+- Opção "motor aquecido" desligada: Scania e Mercedes nascem com água a 15,2 °C (antes 80,0). Ligada: 80,1 °C (termostato − 10, como os de fábrica).
+- Aquecimento a plena carga (lotado, acelerador 100 % segurando ~40 km/h no freio, como uma subida longa): água 15 → 47 °C em 105 s, 71 °C em 186 s, 88 °C em 248 s e 90,4 °C em 268 s. Depois fica em 90,5–90,8 °C (óleo 95 °C) por 7 min seguidos, sem ferver.
+- Numa `largada` de 45 s, a água sobe de 15 para 26 °C.
+- Água (WaterBlock criado no smallgrid, ônibus parado em marcha lenta): com 1,5 m e 2,5 m de água (1.004 dos 1.154 nós molhados, tomada de ar seca a 2,63 m) o motor segue funcionando por 40 s. Com 2,8 m (tomada submersa) o motor afoga e apaga em menos de 3 s, no Scania e no Mercedes. Em marcha lenta afoga em ~3,6 s; com giro alto, mais rápido.
+- Retarder com a água forçada a 110 °C: força caiu para 91 % enquanto a água (filtrada no electrics) subia de 97 para 104 °C.
+- Regressão, Scania vazio: `largada` 0–100 km/h em 42,0 s (antes 42,2), desvio 16,8 m em 600 m (antes 18,4); `freio` de 50 km/h igual ao antes (~1,7 s até parar, rumo −0,23°, antes −0,33°). `parado` nas 4 configs: 0 vigas quebradas, jitter 0,001 (vazio) e 0,045 m/s (lotado). `jbeam_check` 0 erros, `physcheck` e `selfcol_check` sem alerta novo.
+
+**Efeitos colaterais:**
+- O motor agora pode superaquecer e se estragar (radiador amassado numa batida traseira, falta de óleo etc.), como os de fábrica. Ver ponteiro e computador de bordo.
+- Com a opção "motor aquecido" desligada, o ônibus nasce frio e leva ~4 min de carga pesada (mais no trânsito) para chegar a 90 °C.
+- Na água acima de ~2,6 m o motor trava (calço hidráulico): só volta com reset/reparo (Ctrl+R), como nos de fábrica.
+
+**Pendente / não testado:**
+- Descida de serra longa com o retarder (o calor do retarder na água e o corte de força só foram vistos com a água forçada).
+- Não dirigi em mapa com água de verdade; o teste de água foi com um WaterBlock criado no smallgrid.
+- A posição da tomada de ar (lateral esquerda, ~2,6 m) e do escape são estimadas; confira com fotos do G8 1800 DD.
+- O som da ventoinha (`Mechanical_01`) não foi ouvido.
 
 ## Arquivos do projeto
 
