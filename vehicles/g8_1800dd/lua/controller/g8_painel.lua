@@ -6,7 +6,7 @@
 -- Carregado pela parte g8dd_body (gen_jbeam.py) com o nome "painel":
 --   controller.getControllerSafe('painel').proximaTela()   troca a tela do computador de bordo (Alt+O)
 -- Dados: electrics do jogo, tanques (mainTank, mainAirTank), g8_retarder (electrics retarder_*), g8_nivel (getLevel).
--- Agua e oleo: electrics watertemp/oiltemp da termica do motor (ligada em 20/11/2026; antes ficava fixa em 80).
+-- A termica do motor esta desligada no mod (watertemp fica em 80); o termometro mostra esse valor.
 
 local M = {}
 M.type = "auxiliary"
