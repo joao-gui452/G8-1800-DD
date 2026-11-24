@@ -30,10 +30,12 @@ ROUGH = {"pirelli_fr01": 0.85, "black_piano": 0.15, "tecido_03": 0.9, "cortinas"
 # lamp: (electric/function, emissive tint, nits) ; tailbrake gets an extra intense layer for the brakes
 # cabin parts whose PBSU faces point away from the driver (seen as holes in the cab)
 TWO_SIDED = {"instrumental_scania_euro_6"}
-LAMP = {"lowbeam": ("lowhighbeam", [1, 1, 1], 2500), "highbeam": ("highbeam", [1, 1, 1], 4000),
-        "tail": ("lowhighbeam", [1, 0.08, 0.04], 400), "tailbrake": (None, [1, 0.08, 0.04], 400),
-        "signal_L": ("signal_L", [1, 0.5, 0.03], 1500), "signal_R": ("signal_R", [1, 0.5, 0.03], 1500),
-        "reverse": ("reverse", [1, 1, 1], 1500), "marker": ("lowhighbeam", [1, 0.6, 0.1], 300)}
+# 16/11/2026: brighter, nearer the stock LED lamps (us_semi_lights: 7500 nits on, 10000 intense)
+LAMP = {"lowbeam": ("lowhighbeam", [1, 1, 1], 6000), "highbeam": ("highbeam", [1, 1, 1], 9000),
+        "tail": ("lowhighbeam", [1, 0.06, 0.03], 1200), "tailbrake": (None, [1, 0.06, 0.03], 1200),
+        "signal_L": ("signal_L", [1, 0.35, 0.0], 6000), "signal_R": ("signal_R", [1, 0.35, 0.0], 6000),
+        "reverse": ("reverse", [1, 1, 1], 1500), "marker": ("lowhighbeam", [1, 0.6, 0.1], 1500)}
+LAMP_BRAKE = 7000       # tailbrake with the brake on
 
 
 def stage0(**kw):
@@ -98,16 +100,29 @@ for name, d in sorted(meta["materials"].items()):
         main[name] = apply_mode(material(name, st), mode, png)
         continue
     if kind == "lamp":
-        func, tint, nits = LAMP[d["lamp"]]
-        base = stage0(baseColorMap=TEXP + png, roughnessFactor=0.1, metallicFactor=metal)
+        lamp = d["lamp"]
+        if s == "lanterna" and lamp.startswith("signal"):
+            # 16/11/2026: these rear-lamp faces hold part of the red chevron, not the amber LEDs; the signal
+            # (and reverse) light is the LED-strip overlay of gen_luzes.py, so they glow like the rest
+            lamp = "tailbrake"
+        func, tint, nits = LAMP[lamp]
+        # 16/11/2026 "tudo muito plastico": a glass layer (clear coat, mirror smooth) over every lamp, and
+        # pixelSpecular, as on the stock lights (us_semi_lights*); reflectors stay metallic
+        base = stage0(baseColorMap=TEXP + png, roughnessFactor=0.05, metallicFactor=metal, clearCoatFactor=1,
+                      clearCoatRoughnessFactor=0, pixelSpecular=True)
+        if s == "lanterna":     # the red LED shapes are painted full red: darker, a tinted lens when off
+            base["baseColorFactor"] = [0.55, 0.55, 0.55, 1]
         main[name] = apply_mode(material(name, dict(base)), mode, png, True)
-        emap = TEXP + meta["textures"].get("focoN.png", png) if s == "foco" else TEXP + png
+        # glow pictures: focoN for foco; lanternaon (only the red LED shapes) for the rear lamp, whose own
+        # picture has a grey lens that glowed pink
+        emap = (TEXP + meta["textures"].get("focoN.png", png) if s == "foco" else
+                TEXP + meta["textures"].get("lanternaon.png", png) if s == "lanterna" else TEXP + png)
         on = dict(base, emissiveMap=emap, emissiveFactor=tint, emissiveIntensityNits=nits)
         main[name + "_on"] = apply_mode(material(name + "_on", on), mode, png, True)
         g = {"off": name, "on": name + "_on"}
-        if d["lamp"] == "tailbrake":
+        if lamp == "tailbrake":
             main[name + "_on_intense"] = apply_mode(
-                material(name + "_on_intense", dict(on, emissiveIntensityNits=2000)), mode, png, True)
+                material(name + "_on_intense", dict(on, emissiveIntensityNits=LAMP_BRAKE)), mode, png, True)
             g.update({"simpleFunction": {"lowhighbeam": 0.4, "brakelights": 0.6}, "on_intense": name + "_on_intense"})
         else:
             g["simpleFunction"] = func

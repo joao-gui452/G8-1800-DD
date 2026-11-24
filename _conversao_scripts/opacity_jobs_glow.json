@@ -27,12 +27,20 @@
  "g8dd_lamp_signal_L_lanterna": {
   "off": "g8dd_lamp_signal_L_lanterna",
   "on": "g8dd_lamp_signal_L_lanterna_on",
-  "simpleFunction": "signal_L"
+  "simpleFunction": {
+   "lowhighbeam": 0.4,
+   "brakelights": 0.6
+  },
+  "on_intense": "g8dd_lamp_signal_L_lanterna_on_intense"
  },
  "g8dd_lamp_signal_R_lanterna": {
   "off": "g8dd_lamp_signal_R_lanterna",
   "on": "g8dd_lamp_signal_R_lanterna_on",
-  "simpleFunction": "signal_R"
+  "simpleFunction": {
+   "lowhighbeam": 0.4,
+   "brakelights": 0.6
+  },
+  "on_intense": "g8dd_lamp_signal_R_lanterna_on_intense"
  },
  "g8dd_lamp_tail_foco": {
   "off": "g8dd_lamp_tail_foco",
