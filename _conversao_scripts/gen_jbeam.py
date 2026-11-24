@@ -540,8 +540,9 @@ body.d["controller"] = [["fileName"], ["g8_painel", {"name": "painel"}], ["g8_ce
 body.d["actionsEnabled"] = [["id"], ["g8dd_painel_tela"], ["g8dd_central_tela"]]
 
 # --- prop frames (steering wheel + needles): local Z = tilted rotation axis
-props = body.sec("props", ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation",
-                           "min", "max", "offset", "multiplier"])
+PROPS_HDR = ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation",
+             "min", "max", "offset", "multiplier"]
+scania_props = []       # 20/11/2026: the Scania wheel and needles go to the part g8dd_chassi_scania (CABINE, below)
 ns.opt(collision=False)
 ns.opt(selfCollision=False)
 bs.opt(**BEAM_RESET)
@@ -585,9 +586,9 @@ for key, (func, nn, mn, mx, mult, off, tilt) in PROP_DEF.items():
     beam(body, nn + "0", nn + "x")
     beam(body, nn + "0", nn + "y")
     beam(body, nn + "x", nn + "y")
-    props.add(func, P + "_" + key, nn + "0", nn + "x", nn + "y", {"x": 0, "y": 0, "z": 0},
-              {"x": 0, "y": 0, "z": PROP_SPIN}, {"x": 0, "y": 0, "z": 0}, mn, mx, off, round(mult, 4),
-              {"baseTranslationGlobal": {"x": r3(c[0]), "y": r3(c[1] + lift * math.sin(t)), "z": r3(c[2] + lift * math.cos(t))}})
+    scania_props.append([func, P + "_" + key, nn + "0", nn + "x", nn + "y", {"x": 0, "y": 0, "z": 0},
+                         {"x": 0, "y": 0, "z": PROP_SPIN}, {"x": 0, "y": 0, "z": 0}, mn, mx, off, round(mult, 4),
+                         {"baseTranslationGlobal": {"x": r3(c[0]), "y": r3(c[1] + lift * math.sin(t)), "z": r3(c[2] + lift * math.cos(t))}}])
 ns.opt(collision=True)
 ns.opt(selfCollision=True)
 
@@ -1087,7 +1088,7 @@ n.opt(group=P + "_engine")
 for nm, x, y, z in (("en1l", 0.35, 7.40, 0.75), ("en1r", -0.35, 7.40, 0.75), ("en2l", 0.35, 6.55, 0.75),
                     ("en2r", -0.35, 6.55, 0.75), ("en3l", 0.35, 7.40, 1.55), ("en3r", -0.35, 7.40, 1.55),
                     ("en4l", 0.35, 6.55, 1.55), ("en4r", -0.35, 6.55, 1.55)):
-    node(eng, nm, x, y, z, 150, **({"isExhaust": "mainEngine"} if nm == "en4l" else {}))
+    node(eng, nm, x, y, z, 148.125, engineGroup="engine_block", **({"isExhaust": "mainEngine"} if nm == "en4l" else {}))
 n.opt(group=P + "_transmission")
 for nm, x, y, z in (("tra1", 0, 5.95, 0.95), ("tra2l", 0.20, 6.15, 0.68), ("tra2r", -0.20, 6.15, 0.68),
                     ("tra3l", 0.18, 6.20, 1.20), ("tra3r", -0.18, 6.20, 1.20)):
@@ -1116,6 +1117,40 @@ for e, ts_ in (("en1l", ["f13l", "f12ll", "f13ll"]), ("en1r", ["f13r", "f12rr", 
     attach(eng, e, ts_)
 for t, ts_ in (("tra2l", ["f11l", "f10l"]), ("tra2r", ["f11r", "f10r"]), ("tra1", ["f11l", "f11r"])):
     attach(eng, t, ts_)
+
+# ---- termica do motor e agua (20/11/2026): nos que o combustionEngineThermals e a deteccao de agua do jogo pedem.
+# Sem eles a termica ficava desligada (agua sempre a 80 graus, mesmo com "motor aquecido" desligado nas opcoes) e o
+# motor nunca afogava.  Nos leves, sem colisao, presos na carroceria (nao mudam a estrutura).
+#   en1..en4: engineGroup engine_block (massa termica do bloco, 1.185 kg: os 15 kg dos nos novos sairam daqui, para
+#             a massa e o centro de gravidade do onibus nao mudarem)
+#   in1: tomada de ar do motor, na lateral esquerda da traseira, ~2,6 m do chao (abaixo das janelas de cima), como
+#        nos DD de motor traseiro; o motor afoga quando ela fica submersa (waterDamage, como o citybus/us_semi)
+#   rad1/rad2: radiador na lateral esquerda do cofre, ao lado do motor
+#   ex0/ex1: escapamento saindo por baixo da traseira, lado direito; exhaustAudioMufflingCoef 0 mantem o som abafado
+#            como era (sem ponta de escape o jogo abafava o som do escape por inteiro)
+n = nodes_sec(eng)
+n.opt(collision=False)
+n.opt(selfCollision=False)
+n.opt(group="")
+node(eng, "in1", 1.20, 7.35, 2.60, 3, engineGroup="engine_intake")
+node(eng, "rad1", 1.10, 6.80, 0.85, 3, engineGroup="g8dd_radiator")
+node(eng, "rad2", 1.10, 6.80, 1.45, 3, engineGroup="g8dd_radiator")
+node(eng, "ex0", -0.75, 7.30, 0.45, 3)
+node(eng, "ex1", -0.75, 7.72, 0.45, 3, exhaustAudioMufflingCoef=0)
+n.opt(collision=True)
+n.opt(selfCollision=True)
+b = beams_sec(eng)
+b.opt(beamSpring=2001000, beamDamp=100, beamDeform=40000, beamStrength="FLT_MAX")
+attach(eng, "in1", ["m12l", "u12l", "m13l", "u13l"])
+attach(eng, "rad1", ["k11all", "k12ll", "b11al", "b12l"])
+attach(eng, "rad2", ["b11al", "b12l", "m11al", "m12l"])
+beam(eng, "rad1", "rad2")
+attach(eng, "ex0", ["f12r", "f12rr", "f13r"])
+attach(eng, "ex1", ["f13r", "f13rr", "f12rr"])
+b.opt(isExhaust="mainEngine")
+beam(eng, "en4l", "ex0")
+beam(eng, "ex0", "ex1")
+b.opt(isExhaust=False)
 
 # ---- Scania K 450 6x2 Euro 6: DC13 164 (450 cv) + Opticruise GRS895R + retarder R4100 (pesquisa 12/11/2026)
 # Curva liquida no volante (Nm), oficial de 900 a 1800 rpm (grafico Scania K-chassis HF Travel), resto estimado.
@@ -1168,7 +1203,7 @@ eng.d["mainEngine"] = {
     "burnEfficiency": [[0, 0.20], [0.1, 0.25], [0.3, 0.32], [0.4, 0.46], [0.7, 0.44], [1, 0.42]],
     "energyStorage": "mainTank", "requiredEnergyType": "diesel",
     "particulates": 0.05, "instantAfterFireCoef": 0, "sustainedAfterFireCoef": 0,
-    "thermalsEnabled": False, "maxTorqueRating": 4000, "maxOverTorqueDamage": 1500,
+    "thermalsEnabled": True, "maxTorqueRating": 4000, "maxOverTorqueDamage": 1500,
     "torqueReactionNodes:": ["en1l", "en1r", "en3l"], "breakTriggerBeam": "engine", "uiName": "Scania DC13",
     "soundConfig": "soundConfig", "soundConfigExhaust": "soundConfigExhaust",
     "starterSample": "event:>Engine>Starter>i6dt_12800cc_stock_2014_01_mn_eng",
@@ -1179,6 +1214,19 @@ eng.d["mainEngine"] = {
     "starterThrottleKillTime": 0.8, "idleRPMStartRate": 0.7, "idleRPMStartCoef": 0.8,
     "turbocharger": "turbocharger",
 }
+# termica (20/11/2026), valores do us_semi/citybus de fabrica ajustados para o DC13/OM 460 de onibus: radiador traseiro
+# grande com ventoinha mecanica (viscosa), 50 L de liquido de arrefecimento, 37 L de oleo, termostato a 90 graus.
+# A temperatura de partida segue a opcao do jogo (Opcoes > Jogabilidade, "motor ja aquecido": startThermalsPreHeated).
+# O retarder (coolantEnergyCoef 1) joga o calor da frenagem na agua, como no real; o g8_retarder corta a forca com a agua quente.
+eng.d["mainEngine"].update({
+    "engineBlockMaterial": "iron", "oilVolume": 37, "coolantVolume": 50, "engineBlockAirCoolingEfficiency": 70,
+    "radiatorArea": 1.0, "radiatorEffectiveness": 12000, "radiatorFanType": "mechanical", "radiatorFanMaxAirSpeed": 5,
+    "thermostatTemperature": 90, "oilRadiatorArea": 0.4, "oilRadiatorEffectiveness": 2000, "oilThermostatTemperature": 95,
+    "radiatorFanLoopEvent": "event:>Vehicle>Cooling Fan>Mechanical_01", "radiatorFanVolume": 0.75,
+    "waterDamage": {"[engineGroup]:": ["engine_intake"]},
+    "radiator": {"[engineGroup]:": ["g8dd_radiator"]},
+    "engineBlock": {"[engineGroup]:": ["engine_block"]},
+})
 eng.d["turbocharger"] = {
     "hissLoopEvent": "event:>Vehicle>Forced_Induction>Turbo_04>turbo_hiss",
     "whineLoopEvent": "event:>Vehicle>Forced_Induction>turbo_semi_01>turbo_spin",
@@ -1646,6 +1694,35 @@ if os.path.exists(_esp_path):
         mir.add(e["mesh"], ref, id1, id2, {"refBaseTranslation": off, "baseRotationGlobal": e["baseRotationGlobal"],
                                            "label": e["label"], "icon": e["icon"], "UiColumn": e["UiColumn"], "UiRow": 0})
 
+
+# ================================================================== CABINE: VOLANTE E PAINEL DE CADA CHASSI (20/11/2026)
+# Scania: o volante e os ponteiros de sempre, agora na peca g8dd_chassi_scania (mesmas linhas e nos sw/gs/gr do body).
+# Mercedes-Benz: volante e cluster do Millenium V O 500 U do usuario (mod mi_v2), copiados por gen_cabine_mb.py (rode
+# antes; grava g8dd_cabine_mb.dae, cabine_mb.materials.json e cabine_mb.json). O volante usa a moldura, o giro e o
+# multiplicador do volante Scania; os ponteiros usam a moldura gs0/gsx/gsy (mesma normal do mostrador) com o pivo em
+# baseTranslationGlobal: nenhum no ou viga novo. O cluster Scania (material g8dd_instrumental_scania_euro_6: face,
+# caixa e g8dd_painel_tela) e trocado por um material invisivel pelo glowMap desta peca, com a electric g8dd_chassi_mb
+# que o g8_painel.lua liga quando acha a secao "g8dd_painel_cfg" (so a peca Mercedes a declara).
+_sp = chassi_sc.sec("props", PROPS_HDR)
+for _r in scania_props:
+    _sp.add(*_r)
+_cab_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cabine_mb.json")
+if os.path.exists(_cab_path):
+    _cab = json.load(open(_cab_path, encoding="utf-8"))
+    _mp = chassi_mb.sec("props", PROPS_HDR)
+    _sw = [r for r in scania_props if r[0] == "steering"][0]
+    _mp.add(*([_sw[0], _cab["volante"]["mesh"]] + _sw[2:]))
+    for _p in _cab["ponteiros"]:
+        _mp.add(_p["func"], _p["mesh"], "gs0", "gsx", "gsy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": PROP_SPIN},
+                {"x": 0, "y": 0, "z": 0}, 0, _p["max"], 0, _p["mult"],
+                {"baseTranslationGlobal": dict(zip("xyz", _p["pivot"]))})
+    _mfb = chassi_mb.sec("flexbodies", ["mesh", "[group]:", "nonFlexMaterials"])
+    _mfb.add(_cab["painel"], [P + "_body"])
+    _mfb.add(_cab["fundo"], [P + "_body"])
+    chassi_mb.d["glowMap"] = {P + "_instrumental_scania_euro_6": {"simpleFunction": {"g8dd_chassi_mb": 1},
+                                                                   "off": P + "_instrumental_scania_euro_6",
+                                                                   "on": P + "_mb_oculto"}}
+    chassi_mb.d["g8dd_painel_cfg"] = {"marca": "mercedes", "modelo": "O 500 RSD 2445", "cambio": "TraXon"}
 
 # ================================================================== WRITE
 def write(fname, parts):

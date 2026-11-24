@@ -16,6 +16,7 @@ local min, max, ceil, abs = math.min, math.max, math.ceil, math.abs
 
 local retarder, engine
 local stages, pedalRange, minSpeed, exhaustFromStage = 5, 0.3, 3 / 3.6, 1
+local derateStart, derateRange = 100, 12    -- graus C: retarder com forca cheia ate 100, 25 % a 112
 local leverStage, stage, autoMode = 0, 0, true
 local leverInput, leverTimer = 0, 0
 local repeatTime, repeatDelay = 0.3, 0.5   -- segurar: primeiro passo extra apos 0,5 s, depois a cada 0,3 s
@@ -85,7 +86,9 @@ local function updateGFX(dt)
     stage = 0
   end
 
-  local coef = stage / stages
+  -- protecao termica (como o R4100/Intarder reais): o calor do retarder vai para a agua do motor; acima de
+  -- 100 graus a forca cai, ate 25 % a 112 graus (20/11/2026)
+  local coef = stage / stages * clamp(1 - ((e.watertemp or 0) - derateStart) / derateRange * 0.75, 0.25, 1)
   if coef ~= lastCoef then
     retarder:setRetarderCoef(coef)
     lastCoef = coef
