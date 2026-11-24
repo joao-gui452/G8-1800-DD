@@ -143,6 +143,14 @@ if PAINEL in main:
     main[PAINEL]["Stages"][0] = {"baseColorMap": "@g8dd_painel", "emissiveMap": "@g8dd_painel",
                                  "emissiveFactor": [0.8, 0.8, 0.8], "roughnessFactor": 0.65, "metallicFactor": 0.0}
 
+# Multimedia screen (16/11/2026): g8dd_central.dae (gen_central_dae.py), HTML texture @g8dd_central drawn by
+# central/central.html (navigation map of the game, clock), fed by lua/controller/g8_central.lua.  Like the stock
+# vivace/etk800 screens: dark base colour, the picture only as emissive (with the picture also as base colour the
+# cabin light washed it out), matte enough not to mirror the sky.
+main[P + "_central_tela"] = material(P + "_central_tela", stage0(
+    baseColorFactor=[0.03, 0.03, 0.03, 1], emissiveMap="@g8dd_central", emissiveFactor=[1, 1, 1],
+    roughnessFactor=0.9, metallicFactor=0.0))
+
 # dedupe opacity jobs
 seen, uj = set(), []
 for j in jobs:

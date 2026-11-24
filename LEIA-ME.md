@@ -60,7 +60,7 @@ As ações de fábrica *Increase/Decrease Retarder Level* também funcionam e po
 - **O som não foi medido no jogo:** a captura de áudio da instância de teste saiu muda. Ficou sem comparação em dBA com o som antigo. O volume padrão é −3 dB, abaixo do antigo (0 dB), mas os eventos de som são outros.
 - **Nível B do Opticruise** (shift logic própria: sair em 2ª ou 3ª quando vazio, pular marchas e usar +/− no automático) não foi feito. No modo Arcade o câmbio sai sempre em 1ª e sobe uma marcha por vez. No modo Realistic vira caixa manual com embreagem automática.
 - O raio do pneu continua 0,535 m. Com o 295/80 R22,5 real (0,508 m), a 100 km/h a rotação sobe para ~1.525 rpm.
-- A térmica do motor (radiador, ventoinha, aquecimento pelo retarder) continua desligada.
+- ~~A térmica do motor (radiador, ventoinha, aquecimento pelo retarder) continua desligada.~~ Ligada em 20/11/2026 (veja "térmica do motor e motor afogando na água").
 - Ideia: usar os sons do PBSR (ar da troca do Opticruise, alavanca, freio de mão) como camadas extras. Esses arquivos são de terceiros e não foram para o repositório. É preciso pedir licença antes.
 - Não testei com passageiros (não há config carregada), com gamepad, nem em descida de serra de verdade (só no plano).
 ## 12/11/2026: vidros e cabine do motorista
@@ -331,7 +331,7 @@ Testado no jogo isolado (smallgrid), com capturas da câmera do motorista e de u
 
 Pendente / não testado:
 - Do banco do motorista, o aro do volante cobre a parte de cima do painel (luzes-espia e velocidade digital). É a posição do volante e da câmera; não mexi.
-- O termômetro da água marca sempre 80 °C, porque a térmica do motor está desligada no mod.
+- ~~O termômetro da água marca sempre 80 °C, porque a térmica do motor está desligada no mod.~~ Resolvido em 20/11/2026: o termômetro mostra a temperatura real.
 - O hodômetro começa em 0 a cada spawn (é o `odometer` do jogo).
 - As luzes do painel de botões à esquerda (`_cockpit_low_beam_`, 2.084 faces com a textura `instrumentos o500`) continuam fora. Não deixam buraco.
 - A tela é emissiva (fator 0,8), e a moldura cinza do painel também brilha um pouco. Não vi à noite.
@@ -448,6 +448,95 @@ O usuário reclamou que "as luzes da lanterna e farol estão ruins", que "o faro
 - Os faróis continuam pequenos acesos (são os LEDs do modelo); não há lente de vidro na frente do farol, só o verniz.
 - Não há luz de neblina no modelo; não foi criada.
 - O sequencial da seta traseira (G8 real) não foi feito: a faixa toda acende junto.
+## 16/11/2026: mapa na central multimídia
+
+A tela escura à direita do painel (a central multimídia) agora mostra o mapa do jogo com a posição do ônibus, girando com ele, e a rota do GPS quando há um destino marcado.
+
+- **Malha nova, fora do `g8dd.dae`:** a tela apagada é o `_key_off_` do PBSU, que continua no `g8dd.dae`. A cópia acesa (`_emissive_key_stage1_`, 16 faces) era descartada pelo `build_mesh.py`. O script novo `_conversao_scripts/gen_central_dae.py` grava essa cópia 2 mm à frente, com um UV limpo de 0 a 1 projetado no plano da tela (0,229 × 0,143 m), em `vehicles/g8_1800dd/g8dd_central.dae` (malha `g8dd_central_tela`). O `gen_jbeam.py` a põe como flexbody da carroceria. O `g8dd.dae` não mudou.
+- **Material** `g8dd_central_tela` (`gen_materials.py`): fundo escuro e a imagem só como emissiva, com a textura HTML `@g8dd_central`, como as telas do Vivace e do ETK 800. Com a imagem também na cor base, a luz da cabine apagava o mapa.
+- **O mapa é o do próprio jogo.** `vehicles/g8_1800dd/central/central.html` (800×500, 15 qps) usa o `navigator-class.js` do jogo, o mesmo das telas de navegação do ETK 800 e do Vivace. O controlador `lua/controller/g8_central.lua` (parte `g8dd_body`, nome `central`) faz o mesmo que o `beamNavigator` do jogo: pede ao GE o mapa do nível (`ui_uinavi.requestVehicleDashboardMap`) e manda posição, rumo e velocidade 15 vezes por segundo. Uma vez por segundo, ele também pede ao GE a rota do GPS (`core_groundMarkers`, a linha azul do mapa grande, tecla M) e a distância que falta. Funciona em qualquer mapa que tenha rede de estradas. Os dois arquivos são editados à mão.
+- **Telas (Alt+G, ação `g8dd_central_tela`):** mapa perto (zoom 1,6), mapa longe (0,55) e início (relógio grande, data, temperatura externa, distância ao destino e velocidade). No mapa: hora e temperatura em cima, bússola, velocidade e "Destino x km ~n min" embaixo, ou "Sem rota" sem destino. Chave desligada: tela preta. Ao ligar a chave, aparece o logo G8 (a imagem `tela g8 on.png` do PBSU, em `central/g8_logo.png`) por 2,5 s.
+- A camada de rota do jogo só redesenha o trecho que mudou. Se a rota chega antes do mapa, o canvas é limpo quando o mapa chega, e ela não desenhava mais nada. A página redesenha a rota inteira quando o tamanho do mapa muda.
+
+Testado no jogo isolado em west_coast_usa, com capturas de perto e do olho do motorista olhando para a central. Parado e andando de 59 a 92 km/h pela rodovia, com o AI dirigindo pela rota: o mapa gira com o ônibus, a rota azul segue à frente e a distância cai (2,1 → 1,9 → 1,5 km). Também conferi o zoom longe, a tela de início, o logo ao ligar a chave e a tela sem rota. FPS: o jogo de teste rodava a ~21 qps, presos pela GPU (`FramePresent`), com e sem a central. O tempo de quadro ficou igual dentro do ruído (~48 ms nos dois casos), e o `UIpixelsToGPU` subiu ~0,1–0,2 ms. `parado` no smallgrid: princesa 0 vigas quebradas, jitter 0,001 m/s; lotado 0 e 0,043; Mercedes 0 e 0,001; Mercedes lotado 0 e 0,043. `jbeam_check` com 0 erros. No log, nenhum erro de HTML, JS, textura ou Lua.
+
+Pendente / não testado:
+- Na câmera padrão do motorista, a central aparece só em parte, no canto direito de baixo; para ler, é preciso virar a cabeça.
+- Não testei à noite nem em mapas de mod sem rede de estradas (aí só aparecem o terreno e a grade).
+- O traçado da rota é o centro da via do jogo, que pode ficar um pouco ao lado da seta em pistas largas.
+- Não há rádio nem música: a "multimídia" é só o mapa e a tela de início.
+## 20/11/2026: térmica do motor e motor afogando na água
+
+Pedido do usuário: "o motor não para de funcionar na água e já aparece aquecido mesmo com isso desabilitado nas configs".
+
+**Causas (confirmadas no código do jogo 0.40 e no jogo):**
+- **Motor já quente:** a térmica do motor estava desligada (`thermalsEnabled: false`). Assim o `combustionEngineThermals.lua` do jogo sai antes de ler a opção "começar com o motor aquecido" (`startThermalsPreHeated`) e usa o valor interno, que é "ligado": água, óleo e bloco nasciam a 80 °C e ficavam ali. Com a opção desligada, medido antes: 80,0 °C no spawn, com 15 °C de ambiente.
+- **Motor não afogava:** faltava a entrada de ar com detecção de água (`waterDamage`). Sem ela o jogo nunca afoga o motor. Medido antes: 40 s com 3,5 m de água, motor ligado, `canFlood = false`.
+
+**O que mudou** (`gen_jbeam.py`, peça do motor; o OM 460 do Mercedes herda pelo `deepcopy`):
+- Térmica ligada, com valores do us_semi e do citybus de fábrica ajustados para um diesel de 12,7–12,8 L de ônibus: bloco de ferro (os 8 nós do motor, 1.185 kg), 50 L de líquido de arrefecimento, 37 L de óleo, radiador de 1,0 m² com ventoinha mecânica (viscosa), termostato a 90 °C, radiador de óleo com termostato a 95 °C.
+- Nós novos, leves e sem colisão, presos na carroceria: `in1` (tomada de ar, lateral esquerda da traseira, a ~2,6 m do chão), `rad1`/`rad2` (radiador, ao lado do motor) e `ex0`/`ex1` (escape saindo por baixo da traseira, lado direito). Os 15 kg desses nós saíram dos nós do motor (150 → 148,125 kg), para a massa e o centro de gravidade não mudarem; as massas da carroceria e as pressões das bolsas mudaram só na 2ª casa decimal.
+- O escape precisa de ponta para a térmica funcionar. A ponta tem `exhaustAudioMufflingCoef: 0`, que mantém o som do escape tão abafado quanto antes (sem ponta, o jogo abafava por inteiro). A fumaça do diesel agora sai do escape.
+- O retarder (Scania R4100 e Intarder do Mercedes) já jogava o calor da frenagem na água pelo próprio jogo (`coolantEnergyCoef`). Agora o `g8_retarder.lua` corta a força com a água quente, como os reais: 100 % até 100 °C, caindo até 25 % a 112 °C.
+- O painel já lia `watertemp`/`oiltemp`; só mudou o comentário do `g8_painel.lua`. O termômetro agora mostra a temperatura real.
+
+**Medido no jogo isolado (smallgrid, 15 °C de ambiente):**
+- Opção "motor aquecido" desligada: Scania e Mercedes nascem com água a 15,2 °C (antes 80,0). Ligada: 80,1 °C (termostato − 10, como os de fábrica).
+- Aquecimento a plena carga (lotado, acelerador 100 % segurando ~40 km/h no freio, como uma subida longa): água 15 → 47 °C em 105 s, 71 °C em 186 s, 88 °C em 248 s e 90,4 °C em 268 s. Depois fica em 90,5–90,8 °C (óleo 95 °C) por 7 min seguidos, sem ferver.
+- Numa `largada` de 45 s, a água sobe de 15 para 26 °C.
+- Água (WaterBlock criado no smallgrid, ônibus parado em marcha lenta): com 1,5 m e 2,5 m de água (1.004 dos 1.154 nós molhados, tomada de ar seca a 2,63 m) o motor segue funcionando por 40 s. Com 2,8 m (tomada submersa) o motor afoga e apaga em menos de 3 s, no Scania e no Mercedes. Em marcha lenta afoga em ~3,6 s; com giro alto, mais rápido.
+- Retarder com a água forçada a 110 °C: força caiu para 91 % enquanto a água (filtrada no electrics) subia de 97 para 104 °C.
+- Regressão, Scania vazio: `largada` 0–100 km/h em 42,0 s (antes 42,2), desvio 16,8 m em 600 m (antes 18,4); `freio` de 50 km/h igual ao antes (~1,7 s até parar, rumo −0,23°, antes −0,33°). `parado` nas 4 configs: 0 vigas quebradas, jitter 0,001 (vazio) e 0,045 m/s (lotado). `jbeam_check` 0 erros, `physcheck` e `selfcol_check` sem alerta novo.
+
+**Efeitos colaterais:**
+- O motor agora pode superaquecer e se estragar (radiador amassado numa batida traseira, falta de óleo etc.), como os de fábrica. Ver ponteiro e computador de bordo.
+- Com a opção "motor aquecido" desligada, o ônibus nasce frio e leva ~4 min de carga pesada (mais no trânsito) para chegar a 90 °C.
+- Na água acima de ~2,6 m o motor trava (calço hidráulico): só volta com reset/reparo (Ctrl+R), como nos de fábrica.
+
+**Pendente / não testado:**
+- Descida de serra longa com o retarder (o calor do retarder na água e o corte de força só foram vistos com a água forçada).
+- Não dirigi em mapa com água de verdade; o teste de água foi com um WaterBlock criado no smallgrid.
+- A posição da tomada de ar (lateral esquerda, ~2,6 m) e do escape são estimadas; confira com fotos do G8 1800 DD.
+- O som da ventoinha (`Mechanical_01`) não foi ouvido.
+## 20/11/2026: volante e painel Mercedes-Benz no chassi O 500 RSD
+
+Pedido do usuário: "no mercedes, pega o volante do miV e o painel também, mas tenta deixar mais parecido com o chassi rodoviário da vida real". Até aqui, as configs Mercedes usavam o volante e o cluster do Scania.
+
+**O que veio do `mi_v2` (Millenium V O 500 U)**, pelo script novo `_conversao_scripts/gen_cabine_mb.py` (Blender; só lê o `mi_v2`):
+- volante Mercedes de 4 braços com os botões do multifuncional (`mi5_volante`, 4.995 faces) e a textura refeita no `mi_v2` (`volante_mi5` → `textures/mb_volante.color.png`);
+- o cluster INS2010: face com velocímetro, conta-giros, combustível e pressão do ar (`mi5_painel_instr`), as janelas das luzes-espia, o display central e os 4 ponteiros laranja;
+- a arte dos mostradores (`Painel_Instrumentos`, gerada no `mi_v2`), reduzida para 1024 px em `painel/painel_mb_fundo.png`.
+
+Tudo num `.dae` pequeno e novo, `vehicles/g8_1800dd/g8dd_cabine_mb.dae` (2,3 MB). O `g8dd.dae` não mudou. O cluster foi girado do plano do mi5 (62° da horizontal) para o plano do cluster Scania (normal (0; 0,8; 0,6)), centrado entre os pivôs dos ponteiros Scania. Atrás dele fica uma placa escura (`g8dd_mb_fundo`) que tapa a abertura do painel.
+
+**Como cada chassi pega o seu** (`gen_jbeam.py`, seção CABINE, no fim do arquivo):
+- O volante e os ponteiros do Scania passaram do `g8dd_body` para a peça `g8dd_chassi_scania`, com as mesmas linhas. Nós e vigas não mudaram: as massas são as mesmas e o Scania fica igual.
+- A peça `g8dd_chassi_mercedes` traz o volante Mercedes, na mesma moldura de nós do Scania (`sw0/swx/swy`), com o mesmo giro e multiplicador: ±475° no desenho, como o Scania. Traz também os 4 ponteiros, que usam a moldura `gs0/gsx/gsy` com o pivô em `baseTranslationGlobal`, e o cluster e a placa como flexbodies.
+- O cluster Scania (material `g8dd_instrumental_scania_euro_6`: face, caixa e `g8dd_painel_tela`) fica fundido no `g8dd.dae`. No Mercedes ele some pelo `glowMap` da peça, que o troca pelo material invisível `g8dd_mb_oculto`. A electric `g8dd_chassi_mb` é ligada pelo `g8_painel.lua` quando a peça declara a seção `g8dd_painel_cfg`, e só a Mercedes declara. A moldura cinza (`g8dd_instrumentos_scania`), a coluna e as alavancas continuam as mesmas nos dois.
+- Materiais novos num arquivo próprio, `cabine_mb.materials.json` (gerado pelo mesmo script). O `gen_materials.py` não mudou.
+
+**Rodoviário, não urbano** (referência: manual de operação do O 500 RS/RSD, painel INS2010; ficha e notícias do O 500 RSD 2445 Euro 6):
+- **Conta-giros do OM 460 LA:** saíram as faixas do urbano (verde 1.100–1.700, vermelha acima de 2.400). Entraram a verde econômica de 1.050 a 1.500 rpm (torque máximo de 1.100 a 1.400), a amarela do freio-motor de 1.500 a 2.150, a amarela e vermelha sobrepostas de 2.150 a 2.400 (risco de sobrerrotação, como no manual) e a vermelha acima de 2.400.
+- **Indicador de combustível com ARLA 32** (o manual traz os dois no mesmo instrumento): 5 segmentos azuis, sempre cheios, porque o mod não simula ARLA.
+- **Display central** (`painel/painel_mb_tela.html`, à mão): relógio, temperatura externa e a marcha do ZF TraXon. O câmbio do O 500 RSD 2445 é o "ZF TraXon de 12 marchas" nas notícias e na ficha; "PowerShift" não aparece, então o display escreve "TraXon", com A/M/R/N e a marcha, em laranja na troca. Mostra ainda os estágios do Intarder, 4 telas no Alt+O (consumo; ar comprimido com os circuitos 1 e 2, como o manômetro duplo do real; viagem; motor e freio, com Intarder e Top Brake), hodômetro, trip e os avisos. Ao ligar, mostra a estrela, "Mercedes-Benz" e "O 500 RSD 2445". Nada de "SCANIA" ou "Opticruise".
+- **Luzes-espia** (`painel/painel_mb.html`, à mão), nas janelas da arte do mi5: setas, farol alto, freio de estacionamento, STOP, motor, freio auxiliar (retarder), pressão de ar baixa e ABS. Ao ligar a chave, todas acendem por 2 s.
+- Ponteiros: velocidade de 0 a 130 km/h, rotação de 0 a 3.000 rpm, ar de 0 a 10 bar (`mainAirTank_pressureRelative`) e combustível. As escalas são as da arte do mi5.
+- **O jogo lê textura HTML como linear**, sem decodificar sRGB. Na primeira tentativa, a face cinza-escura do mi5 saiu cinza-clara. O fundo agora é gravado já linearizado, e as cores desenhadas passam por um filtro sRGB → linear na própria página.
+- Armadilha: o `max` de um prop limita **valor × multiplicador**, em graus, e não o valor da electric. Com `max` = 1, o ponteiro do diesel não se mexia; com 36,1, o velocímetro parava em 21 km/h.
+
+**Testado no jogo isolado** (smallgrid):
+- `parado`: 0 vigas quebradas nas 4 configs. O jitter é igual ao de antes: Scania vazio 0,001 m/s, lotado 0,043; Mercedes vazio 0,001, lotado 0,042.
+- Captura da câmera do motorista no Scania: igual à de antes da mudança (volante, cluster e display).
+- Volante Mercedes: ±475° no desenho, girando para os dois lados (entrada ±0,5).
+- Andando, Mercedes a 63 km/h: velocímetro em 63, conta-giros em ~1.190 rpm, display em "A 10" e 67,9 l/100 km, combustível cheio e ar em 8,3 bar.
+- Alt+O troca as telas. Setas, farol alto, freio de estacionamento e o aviso "FREIO ESTACIONAMENTO" andando acendem.
+- `jbeam_check` com 0 erros e log do jogo sem erros. O gerador antigo reproduz o `g8dd.jbeam` do `main` byte a byte.
+
+**Pendente / não testado:**
+- A câmera do motorista não mudou. O aro do volante Mercedes (raio de 0,204 m, contra 0,219 do Scania) ainda cobre a parte de baixo do cluster, como no Scania.
+- A coluna de direção e as alavancas ainda são as do Scania. O `mi_v2` tem a coluna do O 500 (`mi5_mat_022`), mas ela é feita para o volante a 20° do mi5.
+- Econômetro (luzes de troca do manual) não foi feito. Não testei à noite de verdade (o `set_time_of_day` não escureceu o smallgrid), nem com volante ou gamepad de verdade.
+- O ARLA 32 é decorativo. O display mostra "Circuito 1" e "Circuito 2" com a pressão do mesmo tanque.
 
 ## Arquivos do projeto
 

@@ -1,0 +1,5 @@
+// GERADO por _conversao_scripts/gen_cabine_mb.py: mostradores do painel Mercedes no espaco da pagina
+// (1024 x 1024 = UV da arte). m = [ax, ex, dy, fy]: pagina = (ax * x + ex, dy * y + fy), com x, y em metros no
+// plano do mostrador (x para a direita do motorista, y para baixo). gauges: c = centro, len = ponteiro, a0 =
+// angulo do zero (graus, horario = crescente). lamps = janelas das luzes [x0, y0, x1, y1] em px da pagina.
+window.GEO = {"W": 1024, "H": 1024, "m": [2987.601, 512.056, 6438.591, 641.2], "gauges": {"vel": {"c": [-0.10537, 0.00017], "len": 0.0448, "a0": 162.93, "degPorUnidade": 6.0}, "rpm": {"c": [0.10537, -0.00017], "len": 0.0448, "a0": 162.93, "degPorUnidade": 0.065}, "ar": {"c": [0.13388, 0.04127], "len": 0.02475, "a0": 163.57, "degPorUnidade": 0.00016}, "gas": {"c": [-0.13379, 0.04198], "len": 0.02412, "a0": 159.66, "degPorUnidade": 80.0}}, "lamps": {"mi5_mat_050": [65.3, 809.3, 159.7, 927.3], "mi5_mat_052": [425.9, 896.7, 454.1, 944.2], "mi5_mat_053": [535.2, 896.7, 569.0, 944.2], "mi5_mat_055": [278.8, 306.8, 331.5, 342.6], "mi5_mat_056": [697.5, 303.4, 747.4, 343.9]}};
