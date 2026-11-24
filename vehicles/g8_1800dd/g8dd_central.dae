@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor><authoring_tool>G8 1800 DD _conversao_scripts/gen_central_dae.py</authoring_tool></contributor>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="g8dd_central_tela-effect">
+      <profile_COMMON>
+        <technique sid="common">
+          <lambert>
+            <diffuse><color sid="diffuse">0.1 0.1 0.1 1</color></diffuse>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_materials>
+    <material id="g8dd_central_tela-material" name="g8dd_central_tela">
+      <instance_effect url="#g8dd_central_tela-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="g8dd_central_tela-mesh" name="g8dd_central_tela">
+      <mesh>
+        <source id="g8dd_central_tela-mesh-positions">
+          <float_array id="g8dd_central_tela-mesh-positions-array" count="51">0.0854052 -5.42752 1.26965 -0.0246248 -5.43035 1.31892 -0.0223798 -5.4324 1.32115 -0.0250758 -5.42892 1.31691 0.0695632 -5.46078 1.32726 -0.0150658 -5.40391 1.27437 0.187117 -5.49883 1.33371 0.0008222 -5.36422 1.20684 0.190328 -5.49847 1.33184 0.0022972 -5.36266 1.20384 0.191696 -5.49761 1.32995 0.0055922 -5.36251 1.20227 0.201706 -5.4726 1.28741 0.0975352 -5.3909 1.20838 0.217595 -5.4329 1.21988 0.215089 -5.42895 1.21483 0.217556 -5.43087 1.21678</float_array>
+          <technique_common>
+            <accessor source="#g8dd_central_tela-mesh-positions-array" count="17" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="g8dd_central_tela-mesh-normals">
+          <float_array id="g8dd_central_tela-mesh-normals-array" count="51">0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716 0.226601 0.815393 0.532716</float_array>
+          <technique_common>
+            <accessor source="#g8dd_central_tela-mesh-normals-array" count="17" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="g8dd_central_tela-mesh-map">
+          <float_array id="g8dd_central_tela-mesh-map-array" count="34">0.549259 0.513975 0.99029 0.96685 0.977696 0.984056 0.994555 0.950626 0.556709 0.991893 0.996662 0.598488 0.0164699 1 1 0.0395341 0.0040741 0.983265 0.996685 0.0143465 0 0.96722 0.983587 0 0.00210682 0.615082 0.562587 0.00787204 0.00545394 0.0560924 0.0223477 0.0159784 0.00907382 0.030771</float_array>
+          <technique_common>
+            <accessor source="#g8dd_central_tela-mesh-map-array" count="17" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="g8dd_central_tela-mesh-vertices">
+          <input semantic="POSITION" source="#g8dd_central_tela-mesh-positions"/>
+        </vertices>
+        <triangles material="g8dd_central_tela-material" count="16">
+          <input semantic="VERTEX" source="#g8dd_central_tela-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#g8dd_central_tela-mesh-normals" offset="1"/>
+          <input semantic="TEXCOORD" source="#g8dd_central_tela-mesh-map" offset="2" set="0"/>
+          <p>0 0 0 1 1 1 2 2 2 0 0 0 3 3 3 1 1 1 0 0 0 2 2 2 4 4 4 0 0 0 5 5 5 3 3 3 0 0 0 4 4 4 6 6 6 0 0 0 7 7 7 5 5 5 0 0 0 6 6 6 8 8 8 0 0 0 9 9 9 7 7 7 0 0 0 8 8 8 10 10 10 0 0 0 11 11 11 9 9 9 0 0 0 10 10 10 12 12 12 0 0 0 13 13 13 11 11 11 0 0 0 12 12 12 14 14 14 0 0 0 15 15 15 13 13 13 0 0 0 14 14 14 16 16 16 0 0 0 16 16 16 15 15 15</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="g8dd_central_tela" name="g8dd_central_tela" type="NODE">
+        <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        <instance_geometry url="#g8dd_central_tela-mesh" name="g8dd_central_tela">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="g8dd_central_tela-material" target="#g8dd_central_tela-material">
+                <bind_vertex_input semantic="UVMap" input_semantic="TEXCOORD" input_set="0"/>
+              </instance_material>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>

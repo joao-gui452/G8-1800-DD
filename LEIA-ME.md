@@ -420,6 +420,23 @@ O `info_princesa_lotado.json` também foi corrigido: dizia "Automatic", 450 hp e
 - Não testei círculo, troca de faixa nem descida de serra com o Mercedes; não dirigi com volante ou gamepad de verdade; só no smallgrid.
 - O painel continua o do Scania (boot "SCANIA", "Opticruise") nas configs Mercedes.
 
+## 16/11/2026: mapa na central multimídia
+
+A tela escura à direita do painel (a central multimídia) agora mostra o mapa do jogo com a posição do ônibus, girando com ele, e a rota do GPS quando há um destino marcado.
+
+- **Malha nova, fora do `g8dd.dae`:** a tela apagada é o `_key_off_` do PBSU, que continua no `g8dd.dae`. A cópia acesa (`_emissive_key_stage1_`, 16 faces) era descartada pelo `build_mesh.py`. O script novo `_conversao_scripts/gen_central_dae.py` grava essa cópia 2 mm à frente, com um UV limpo de 0 a 1 projetado no plano da tela (0,229 × 0,143 m), em `vehicles/g8_1800dd/g8dd_central.dae` (malha `g8dd_central_tela`). O `gen_jbeam.py` a põe como flexbody da carroceria. O `g8dd.dae` não mudou.
+- **Material** `g8dd_central_tela` (`gen_materials.py`): fundo escuro e a imagem só como emissiva, com a textura HTML `@g8dd_central`, como as telas do Vivace e do ETK 800. Com a imagem também na cor base, a luz da cabine apagava o mapa.
+- **O mapa é o do próprio jogo.** `vehicles/g8_1800dd/central/central.html` (800×500, 15 qps) usa o `navigator-class.js` do jogo, o mesmo das telas de navegação do ETK 800 e do Vivace. O controlador `lua/controller/g8_central.lua` (parte `g8dd_body`, nome `central`) faz o mesmo que o `beamNavigator` do jogo: pede ao GE o mapa do nível (`ui_uinavi.requestVehicleDashboardMap`) e manda posição, rumo e velocidade 15 vezes por segundo. Uma vez por segundo, ele também pede ao GE a rota do GPS (`core_groundMarkers`, a linha azul do mapa grande, tecla M) e a distância que falta. Funciona em qualquer mapa que tenha rede de estradas. Os dois arquivos são editados à mão.
+- **Telas (Alt+G, ação `g8dd_central_tela`):** mapa perto (zoom 1,6), mapa longe (0,55) e início (relógio grande, data, temperatura externa, distância ao destino e velocidade). No mapa: hora e temperatura em cima, bússola, velocidade e "Destino x km ~n min" embaixo, ou "Sem rota" sem destino. Chave desligada: tela preta. Ao ligar a chave, aparece o logo G8 (a imagem `tela g8 on.png` do PBSU, em `central/g8_logo.png`) por 2,5 s.
+- A camada de rota do jogo só redesenha o trecho que mudou. Se a rota chega antes do mapa, o canvas é limpo quando o mapa chega, e ela não desenhava mais nada. A página redesenha a rota inteira quando o tamanho do mapa muda.
+
+Testado no jogo isolado em west_coast_usa, com capturas de perto e do olho do motorista olhando para a central. Parado e andando de 59 a 92 km/h pela rodovia, com o AI dirigindo pela rota: o mapa gira com o ônibus, a rota azul segue à frente e a distância cai (2,1 → 1,9 → 1,5 km). Também conferi o zoom longe, a tela de início, o logo ao ligar a chave e a tela sem rota. FPS: o jogo de teste rodava a ~21 qps, presos pela GPU (`FramePresent`), com e sem a central. O tempo de quadro ficou igual dentro do ruído (~48 ms nos dois casos), e o `UIpixelsToGPU` subiu ~0,1–0,2 ms. `parado` no smallgrid: princesa 0 vigas quebradas, jitter 0,001 m/s; lotado 0 e 0,043; Mercedes 0 e 0,001; Mercedes lotado 0 e 0,043. `jbeam_check` com 0 erros. No log, nenhum erro de HTML, JS, textura ou Lua.
+
+Pendente / não testado:
+- Na câmera padrão do motorista, a central aparece só em parte, no canto direito de baixo; para ler, é preciso virar a cabeça.
+- Não testei à noite nem em mapas de mod sem rede de estradas (aí só aparecem o terreno e a grade).
+- O traçado da rota é o centro da via do jogo, que pode ficar um pouco ao lado da seta em pistas largas.
+- Não há rádio nem música: a "multimídia" é só o mapa e a tela de início.
 ## 20/11/2026: térmica do motor e motor afogando na água
 
 Pedido do usuário: "o motor não para de funcionar na água e já aparece aquecido mesmo com isso desabilitado nas configs".
