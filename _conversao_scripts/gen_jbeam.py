@@ -537,8 +537,9 @@ body.d["controller"] = [["fileName"], ["g8_painel", {"name": "painel"}]]
 body.d["actionsEnabled"] = [["id"], ["g8dd_painel_tela"]]
 
 # --- prop frames (steering wheel + needles): local Z = tilted rotation axis
-props = body.sec("props", ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation",
-                           "min", "max", "offset", "multiplier"])
+PROPS_HDR = ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation",
+             "min", "max", "offset", "multiplier"]
+scania_props = []       # 20/11/2026: the Scania wheel and needles go to the part g8dd_chassi_scania (CABINE, below)
 ns.opt(collision=False)
 ns.opt(selfCollision=False)
 bs.opt(**BEAM_RESET)
@@ -582,9 +583,9 @@ for key, (func, nn, mn, mx, mult, off, tilt) in PROP_DEF.items():
     beam(body, nn + "0", nn + "x")
     beam(body, nn + "0", nn + "y")
     beam(body, nn + "x", nn + "y")
-    props.add(func, P + "_" + key, nn + "0", nn + "x", nn + "y", {"x": 0, "y": 0, "z": 0},
-              {"x": 0, "y": 0, "z": PROP_SPIN}, {"x": 0, "y": 0, "z": 0}, mn, mx, off, round(mult, 4),
-              {"baseTranslationGlobal": {"x": r3(c[0]), "y": r3(c[1] + lift * math.sin(t)), "z": r3(c[2] + lift * math.cos(t))}})
+    scania_props.append([func, P + "_" + key, nn + "0", nn + "x", nn + "y", {"x": 0, "y": 0, "z": 0},
+                         {"x": 0, "y": 0, "z": PROP_SPIN}, {"x": 0, "y": 0, "z": 0}, mn, mx, off, round(mult, 4),
+                         {"baseTranslationGlobal": {"x": r3(c[0]), "y": r3(c[1] + lift * math.sin(t)), "z": r3(c[2] + lift * math.cos(t))}}])
 ns.opt(collision=True)
 ns.opt(selfCollision=True)
 
@@ -1643,6 +1644,35 @@ if os.path.exists(_esp_path):
         mir.add(e["mesh"], ref, id1, id2, {"refBaseTranslation": off, "baseRotationGlobal": e["baseRotationGlobal"],
                                            "label": e["label"], "icon": e["icon"], "UiColumn": e["UiColumn"], "UiRow": 0})
 
+
+# ================================================================== CABINE: VOLANTE E PAINEL DE CADA CHASSI (20/11/2026)
+# Scania: o volante e os ponteiros de sempre, agora na peca g8dd_chassi_scania (mesmas linhas e nos sw/gs/gr do body).
+# Mercedes-Benz: volante e cluster do Millenium V O 500 U do usuario (mod mi_v2), copiados por gen_cabine_mb.py (rode
+# antes; grava g8dd_cabine_mb.dae, cabine_mb.materials.json e cabine_mb.json). O volante usa a moldura, o giro e o
+# multiplicador do volante Scania; os ponteiros usam a moldura gs0/gsx/gsy (mesma normal do mostrador) com o pivo em
+# baseTranslationGlobal: nenhum no ou viga novo. O cluster Scania (material g8dd_instrumental_scania_euro_6: face,
+# caixa e g8dd_painel_tela) e trocado por um material invisivel pelo glowMap desta peca, com a electric g8dd_chassi_mb
+# que o g8_painel.lua liga quando acha a secao "g8dd_painel_cfg" (so a peca Mercedes a declara).
+_sp = chassi_sc.sec("props", PROPS_HDR)
+for _r in scania_props:
+    _sp.add(*_r)
+_cab_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cabine_mb.json")
+if os.path.exists(_cab_path):
+    _cab = json.load(open(_cab_path, encoding="utf-8"))
+    _mp = chassi_mb.sec("props", PROPS_HDR)
+    _sw = [r for r in scania_props if r[0] == "steering"][0]
+    _mp.add(*([_sw[0], _cab["volante"]["mesh"]] + _sw[2:]))
+    for _p in _cab["ponteiros"]:
+        _mp.add(_p["func"], _p["mesh"], "gs0", "gsx", "gsy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": PROP_SPIN},
+                {"x": 0, "y": 0, "z": 0}, 0, _p["max"], 0, _p["mult"],
+                {"baseTranslationGlobal": dict(zip("xyz", _p["pivot"]))})
+    _mfb = chassi_mb.sec("flexbodies", ["mesh", "[group]:", "nonFlexMaterials"])
+    _mfb.add(_cab["painel"], [P + "_body"])
+    _mfb.add(_cab["fundo"], [P + "_body"])
+    chassi_mb.d["glowMap"] = {P + "_instrumental_scania_euro_6": {"simpleFunction": {"g8dd_chassi_mb": 1},
+                                                                   "off": P + "_instrumental_scania_euro_6",
+                                                                   "on": P + "_mb_oculto"}}
+    chassi_mb.d["g8dd_painel_cfg"] = {"marca": "mercedes", "modelo": "O 500 RSD 2445", "cambio": "TraXon"}
 
 # ================================================================== WRITE
 def write(fname, parts):

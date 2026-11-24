@@ -420,6 +420,46 @@ O `info_princesa_lotado.json` também foi corrigido: dizia "Automatic", 450 hp e
 - Não testei círculo, troca de faixa nem descida de serra com o Mercedes; não dirigi com volante ou gamepad de verdade; só no smallgrid.
 - O painel continua o do Scania (boot "SCANIA", "Opticruise") nas configs Mercedes.
 
+## 20/11/2026: volante e painel Mercedes-Benz no chassi O 500 RSD
+
+Pedido do usuário: "no mercedes, pega o volante do miV e o painel também, mas tenta deixar mais parecido com o chassi rodoviário da vida real". Até aqui, as configs Mercedes usavam o volante e o cluster do Scania.
+
+**O que veio do `mi_v2` (Millenium V O 500 U)**, pelo script novo `_conversao_scripts/gen_cabine_mb.py` (Blender; só lê o `mi_v2`):
+- volante Mercedes de 4 braços com os botões do multifuncional (`mi5_volante`, 4.995 faces) e a textura refeita no `mi_v2` (`volante_mi5` → `textures/mb_volante.color.png`);
+- o cluster INS2010: face com velocímetro, conta-giros, combustível e pressão do ar (`mi5_painel_instr`), as janelas das luzes-espia, o display central e os 4 ponteiros laranja;
+- a arte dos mostradores (`Painel_Instrumentos`, gerada no `mi_v2`), reduzida para 1024 px em `painel/painel_mb_fundo.png`.
+
+Tudo num `.dae` pequeno e novo, `vehicles/g8_1800dd/g8dd_cabine_mb.dae` (2,3 MB). O `g8dd.dae` não mudou. O cluster foi girado do plano do mi5 (62° da horizontal) para o plano do cluster Scania (normal (0; 0,8; 0,6)), centrado entre os pivôs dos ponteiros Scania. Atrás dele fica uma placa escura (`g8dd_mb_fundo`) que tapa a abertura do painel.
+
+**Como cada chassi pega o seu** (`gen_jbeam.py`, seção CABINE, no fim do arquivo):
+- O volante e os ponteiros do Scania passaram do `g8dd_body` para a peça `g8dd_chassi_scania`, com as mesmas linhas. Nós e vigas não mudaram: as massas são as mesmas e o Scania fica igual.
+- A peça `g8dd_chassi_mercedes` traz o volante Mercedes, na mesma moldura de nós do Scania (`sw0/swx/swy`), com o mesmo giro e multiplicador: ±475° no desenho, como o Scania. Traz também os 4 ponteiros, que usam a moldura `gs0/gsx/gsy` com o pivô em `baseTranslationGlobal`, e o cluster e a placa como flexbodies.
+- O cluster Scania (material `g8dd_instrumental_scania_euro_6`: face, caixa e `g8dd_painel_tela`) fica fundido no `g8dd.dae`. No Mercedes ele some pelo `glowMap` da peça, que o troca pelo material invisível `g8dd_mb_oculto`. A electric `g8dd_chassi_mb` é ligada pelo `g8_painel.lua` quando a peça declara a seção `g8dd_painel_cfg`, e só a Mercedes declara. A moldura cinza (`g8dd_instrumentos_scania`), a coluna e as alavancas continuam as mesmas nos dois.
+- Materiais novos num arquivo próprio, `cabine_mb.materials.json` (gerado pelo mesmo script). O `gen_materials.py` não mudou.
+
+**Rodoviário, não urbano** (referência: manual de operação do O 500 RS/RSD, painel INS2010; ficha e notícias do O 500 RSD 2445 Euro 6):
+- **Conta-giros do OM 460 LA:** saíram as faixas do urbano (verde 1.100–1.700, vermelha acima de 2.400). Entraram a verde econômica de 1.050 a 1.500 rpm (torque máximo de 1.100 a 1.400), a amarela do freio-motor de 1.500 a 2.150, a amarela e vermelha sobrepostas de 2.150 a 2.400 (risco de sobrerrotação, como no manual) e a vermelha acima de 2.400.
+- **Indicador de combustível com ARLA 32** (o manual traz os dois no mesmo instrumento): 5 segmentos azuis, sempre cheios, porque o mod não simula ARLA.
+- **Display central** (`painel/painel_mb_tela.html`, à mão): relógio, temperatura externa e a marcha do ZF TraXon. O câmbio do O 500 RSD 2445 é o "ZF TraXon de 12 marchas" nas notícias e na ficha; "PowerShift" não aparece, então o display escreve "TraXon", com A/M/R/N e a marcha, em laranja na troca. Mostra ainda os estágios do Intarder, 4 telas no Alt+O (consumo; ar comprimido com os circuitos 1 e 2, como o manômetro duplo do real; viagem; motor e freio, com Intarder e Top Brake), hodômetro, trip e os avisos. Ao ligar, mostra a estrela, "Mercedes-Benz" e "O 500 RSD 2445". Nada de "SCANIA" ou "Opticruise".
+- **Luzes-espia** (`painel/painel_mb.html`, à mão), nas janelas da arte do mi5: setas, farol alto, freio de estacionamento, STOP, motor, freio auxiliar (retarder), pressão de ar baixa e ABS. Ao ligar a chave, todas acendem por 2 s.
+- Ponteiros: velocidade de 0 a 130 km/h, rotação de 0 a 3.000 rpm, ar de 0 a 10 bar (`mainAirTank_pressureRelative`) e combustível. As escalas são as da arte do mi5.
+- **O jogo lê textura HTML como linear**, sem decodificar sRGB. Na primeira tentativa, a face cinza-escura do mi5 saiu cinza-clara. O fundo agora é gravado já linearizado, e as cores desenhadas passam por um filtro sRGB → linear na própria página.
+- Armadilha: o `max` de um prop limita **valor × multiplicador**, em graus, e não o valor da electric. Com `max` = 1, o ponteiro do diesel não se mexia; com 36,1, o velocímetro parava em 21 km/h.
+
+**Testado no jogo isolado** (smallgrid):
+- `parado`: 0 vigas quebradas nas 4 configs. O jitter é igual ao de antes: Scania vazio 0,001 m/s, lotado 0,043; Mercedes vazio 0,001, lotado 0,042.
+- Captura da câmera do motorista no Scania: igual à de antes da mudança (volante, cluster e display).
+- Volante Mercedes: ±475° no desenho, girando para os dois lados (entrada ±0,5).
+- Andando, Mercedes a 63 km/h: velocímetro em 63, conta-giros em ~1.190 rpm, display em "A 10" e 67,9 l/100 km, combustível cheio e ar em 8,3 bar.
+- Alt+O troca as telas. Setas, farol alto, freio de estacionamento e o aviso "FREIO ESTACIONAMENTO" andando acendem.
+- `jbeam_check` com 0 erros e log do jogo sem erros. O gerador antigo reproduz o `g8dd.jbeam` do `main` byte a byte.
+
+**Pendente / não testado:**
+- A câmera do motorista não mudou. O aro do volante Mercedes (raio de 0,204 m, contra 0,219 do Scania) ainda cobre a parte de baixo do cluster, como no Scania.
+- A coluna de direção e as alavancas ainda são as do Scania. O `mi_v2` tem a coluna do O 500 (`mi5_mat_022`), mas ela é feita para o volante a 20° do mi5.
+- Econômetro (luzes de troca do manual) não foi feito. Não testei à noite de verdade (o `set_time_of_day` não escureceu o smallgrid), nem com volante ou gamepad de verdade.
+- O ARLA 32 é decorativo. O display mostra "Circuito 1" e "Circuito 2" com a pressão do mesmo tanque.
+
 ## Arquivos do projeto
 
 - `vehicles/g8_1800dd/`: o veículo que o jogo carrega.
