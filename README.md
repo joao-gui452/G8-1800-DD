@@ -70,6 +70,7 @@ Quase tudo em `vehicles/g8_1800dd/` sai dos scripts de `_conversao_scripts/`. **
 | `textures/*_o.data.png` | `gen_opacity.py` (Blender) |
 | texturas fora de potência de 2 | `resize_pot.py` (Blender) |
 | `default.jpg`, `princesa.jpg` | `render_thumb.py` (Blender) |
+| `g8dd_cabine_mb.dae`, `cabine_mb.materials.json`, `painel/painel_mb_fundo.png`, `painel/painel_mb_geo.js`, `textures/mb_volante.color.png` (volante e painel do chassi Mercedes) | `gen_cabine_mb.py` (Blender, lê o mod `mi_v2`) |
 
 Gerar o jbeam de novo, a partir da raiz do repositório:
 
@@ -99,5 +100,7 @@ Do mod original do Proton Bus Simulator, *CDO Marcopolo Paradiso G8 1800 DD SCAN
 - Chassi (rodas, volante, botões etc.): **EdsonV12**
 - Sons: **Carlos Reis (CR3D)** e **Edson Antônio (EdsonV12)**
 - Pinturas: **Pedro Fernandes (Skins PBSU/R)**
+
+Volante e painel do chassi Mercedes-Benz: copiados do mod **Millenium V O 500 U** (`mi_v2`) do mesmo autor deste repositório. Naquele mod, o modelo veio de um `.blend` de terceiros cujos caminhos de textura citam **P3D Edits** e **LFD**; a textura do volante (com a estrela recortada de uma foto do volante Mercedes do OMSI) e a arte dos mostradores foram refeitas no projeto `mi_v2`.
 
 O modelo 3D, as texturas e as pinturas continuam sendo dos autores acima. Este repositório é uma conversão de fã, sem fins comerciais.

@@ -1,0 +1,151 @@
+{
+  "g8dd_mb_volante": {
+    "name": "g8dd_mb_volante",
+    "mapTo": "g8dd_mb_volante",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "/vehicles/g8_1800dd/textures/mb_volante.color.png",
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "doubleSided": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "dynamicCubemap": true
+  },
+  "g8dd_mb_ponteiro": {
+    "name": "g8dd_mb_ponteiro",
+    "mapTo": "g8dd_mb_ponteiro",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.9,
+          0.16,
+          0.04,
+          1
+        ],
+        "roughnessFactor": 0.5,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0.45,
+          0.08,
+          0.02
+        ]
+      },
+      {},
+      {},
+      {}
+    ],
+    "doubleSided": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_mb_painel": {
+    "name": "g8dd_mb_painel",
+    "mapTo": "g8dd_mb_painel",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "@g8dd_painel_mb",
+        "emissiveMap": "@g8dd_painel_mb",
+        "emissiveFactor": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "roughnessFactor": 0.9,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "doubleSided": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_mb_tela": {
+    "name": "g8dd_mb_tela",
+    "mapTo": "g8dd_mb_tela",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorMap": "@g8dd_painel_mb_tela",
+        "emissiveMap": "@g8dd_painel_mb_tela",
+        "emissiveFactor": [
+          0.9,
+          0.9,
+          0.9
+        ],
+        "roughnessFactor": 0.3,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "doubleSided": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_mb_fundo": {
+    "name": "g8dd_mb_fundo",
+    "mapTo": "g8dd_mb_fundo",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.025,
+          0.026,
+          0.028,
+          1
+        ],
+        "roughnessFactor": 0.8,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "doubleSided": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5
+  },
+  "g8dd_mb_oculto": {
+    "name": "g8dd_mb_oculto",
+    "mapTo": "g8dd_mb_oculto",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "opacityFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "doubleSided": true,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "version": 1.5,
+    "translucent": true,
+    "translucentBlendOp": "AddAlpha",
+    "castShadows": false
+  }
+}

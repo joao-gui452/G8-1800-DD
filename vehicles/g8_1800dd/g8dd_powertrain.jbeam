@@ -3,13 +3,34 @@
     "information": {"authors": "Possato Jr, DOIDIN MODS, LC3D Mods, EdsonV12 (modelo PBSU) / conversao BeamNG", "name": "Chassi Scania K 450 6x2", "value": 0},
     "slotType": "g8dd_chassi",
     "slots2": [["name", "allowTypes", "denyTypes", "default", "description"], ["g8dd_engine", ["g8dd_engine"], [], "g8dd_engine", "Motor", {"coreSlot": true}], ["g8dd_transmission", ["g8dd_transmission"], [], "g8dd_transmission", "Cambio", {"coreSlot": true}]],
-    "variables": [["name", "type", "unit", "category", "default", "min", "max", "title", "description"], ["$relDif", "range", ":1", "Differentials", 2.92, 2.4, 3.6, "Relacao do diferencial", "Reducao do eixo de tracao (padrao = a do chassi de fabrica)", {"stepDis": 0.001}]]
+    "variables": [["name", "type", "unit", "category", "default", "min", "max", "title", "description"], ["$relDif", "range", ":1", "Differentials", 2.92, 2.4, 3.6, "Relacao do diferencial", "Reducao do eixo de tracao (padrao = a do chassi de fabrica)", {"stepDis": 0.001}]],
+    "props": [
+        ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation", "min", "max", "offset", "multiplier"],
+        ["steering", "g8dd_steer", "sw0", "swx", "swy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -1}, {"x": 0, "y": 0, "z": 0}, -1000, 1000, 0, -1.0, {"baseTranslationGlobal": {"x": 0.6067, "y": -5.3205, "z": 1.1942}}],
+        ["wheelspeed", "g8dd_needle_speed", "gs0", "gsx", "gsy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -1}, {"x": 0, "y": 0, "z": 0}, 0, 270, -17.2, 7.2, {"baseTranslationGlobal": {"x": 0.7101, "y": -5.531, "z": 1.2745}}],
+        ["rpm", "g8dd_needle_rpm", "gr0", "grx", "gry", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -1}, {"x": 0, "y": 0, "z": 0}, 0, 268, -27.2, 0.0956, {"baseTranslationGlobal": {"x": 0.5112, "y": -5.5308, "z": 1.2724}}]
+    ]
 },
 "g8dd_chassi_mercedes": {
     "information": {"authors": "Possato Jr, DOIDIN MODS, LC3D Mods, EdsonV12 (modelo PBSU) / conversao BeamNG", "name": "Chassi Mercedes-Benz O 500 RSD 2445 6x2", "value": 0},
     "slotType": "g8dd_chassi",
     "slots2": [["name", "allowTypes", "denyTypes", "default", "description"], ["g8dd_engine_mb", ["g8dd_engine_mb"], [], "g8dd_engine_om460", "Motor", {"coreSlot": true}], ["g8dd_transmission_mb", ["g8dd_transmission_mb"], [], "g8dd_transmission_traxon", "Cambio", {"coreSlot": true}]],
-    "variables": [["name", "type", "unit", "category", "default", "min", "max", "title", "description"], ["$relDif", "range", ":1", "Differentials", 2.846, 2.4, 3.6, "Relacao do diferencial", "Reducao do eixo de tracao (padrao = a do chassi de fabrica)", {"stepDis": 0.001}]]
+    "variables": [["name", "type", "unit", "category", "default", "min", "max", "title", "description"], ["$relDif", "range", ":1", "Differentials", 2.846, 2.4, 3.6, "Relacao do diferencial", "Reducao do eixo de tracao (padrao = a do chassi de fabrica)", {"stepDis": 0.001}]],
+    "glowMap": {"g8dd_instrumental_scania_euro_6": {"simpleFunction": {"g8dd_chassi_mb": 1}, "off": "g8dd_instrumental_scania_euro_6", "on": "g8dd_mb_oculto"}},
+    "g8dd_painel_cfg": {"marca": "mercedes", "modelo": "O 500 RSD 2445", "cambio": "TraXon"},
+    "props": [
+        ["func", "mesh", "idRef:", "idX:", "idY:", "baseRotation", "rotation", "translation", "min", "max", "offset", "multiplier"],
+        ["steering", "g8dd_mb_volante", "sw0", "swx", "swy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -1}, {"x": 0, "y": 0, "z": 0}, -1000, 1000, 0, -1.0, {"baseTranslationGlobal": {"x": 0.6067, "y": -5.3205, "z": 1.1942}}],
+        ["wheelspeed", "g8dd_mb_ponteiro_vel", "gs0", "gsx", "gsy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -1}, {"x": 0, "y": 0, "z": 0}, 0, 216.7, 0, 6.0, {"baseTranslationGlobal": {"x": 0.716, "y": -5.5356, "z": 1.2697}}],
+        ["rpm", "g8dd_mb_ponteiro_rpm", "gs0", "gsx", "gsy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -1}, {"x": 0, "y": 0, "z": 0}, 0, 195.0, 0, 0.065, {"baseTranslationGlobal": {"x": 0.5053, "y": -5.5357, "z": 1.2701}}],
+        ["mainAirTank_pressureRelative", "g8dd_mb_ponteiro_ar", "gs0", "gsx", "gsy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -1}, {"x": 0, "y": 0, "z": 0}, 0, 160.0, 0, 0.00016, {"baseTranslationGlobal": {"x": 0.4768, "y": -5.5129, "z": 1.2354}}],
+        ["fuel", "g8dd_mb_ponteiro_gas", "gs0", "gsx", "gsy", {"x": 0, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -1}, {"x": 0, "y": 0, "z": 0}, 0, 80.0, 0, 80.0, {"baseTranslationGlobal": {"x": 0.7445, "y": -5.5119, "z": 1.2352}}]
+    ],
+    "flexbodies": [
+        ["mesh", "[group]:", "nonFlexMaterials"],
+        ["g8dd_mb_painel", ["g8dd_body"]],
+        ["g8dd_mb_fundo", ["g8dd_body"]]
+    ]
 },
 "g8dd_engine": {
     "information": {"authors": "Possato Jr, DOIDIN MODS, LC3D Mods, EdsonV12 (modelo PBSU) / conversao BeamNG", "name": "Scania DC13 450 cv Euro 6", "value": 60000},

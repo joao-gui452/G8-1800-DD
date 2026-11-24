@@ -1,0 +1,57 @@
+{
+ "volante": {
+  "mesh": "g8dd_mb_volante"
+ },
+ "ponteiros": [
+  {
+   "key": "vel",
+   "mesh": "g8dd_mb_ponteiro_vel",
+   "func": "wheelspeed",
+   "mult": 6.0,
+   "max": 216.7,
+   "pivot": [
+    0.716,
+    -5.5356,
+    1.2697
+   ]
+  },
+  {
+   "key": "rpm",
+   "mesh": "g8dd_mb_ponteiro_rpm",
+   "func": "rpm",
+   "mult": 0.065,
+   "max": 195.0,
+   "pivot": [
+    0.5053,
+    -5.5357,
+    1.2701
+   ]
+  },
+  {
+   "key": "ar",
+   "mesh": "g8dd_mb_ponteiro_ar",
+   "func": "mainAirTank_pressureRelative",
+   "mult": 0.00016,
+   "max": 160.0,
+   "pivot": [
+    0.4768,
+    -5.5129,
+    1.2354
+   ]
+  },
+  {
+   "key": "gas",
+   "mesh": "g8dd_mb_ponteiro_gas",
+   "func": "fuel",
+   "mult": 80.0,
+   "max": 80.0,
+   "pivot": [
+    0.7445,
+    -5.5119,
+    1.2352
+   ]
+  }
+ ],
+ "painel": "g8dd_mb_painel",
+ "fundo": "g8dd_mb_fundo"
+}
