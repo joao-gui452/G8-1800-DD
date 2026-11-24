@@ -1085,7 +1085,7 @@ n.opt(group=P + "_engine")
 for nm, x, y, z in (("en1l", 0.35, 7.40, 0.75), ("en1r", -0.35, 7.40, 0.75), ("en2l", 0.35, 6.55, 0.75),
                     ("en2r", -0.35, 6.55, 0.75), ("en3l", 0.35, 7.40, 1.55), ("en3r", -0.35, 7.40, 1.55),
                     ("en4l", 0.35, 6.55, 1.55), ("en4r", -0.35, 6.55, 1.55)):
-    node(eng, nm, x, y, z, 150, **({"isExhaust": "mainEngine"} if nm == "en4l" else {}))
+    node(eng, nm, x, y, z, 148.125, engineGroup="engine_block", **({"isExhaust": "mainEngine"} if nm == "en4l" else {}))
 n.opt(group=P + "_transmission")
 for nm, x, y, z in (("tra1", 0, 5.95, 0.95), ("tra2l", 0.20, 6.15, 0.68), ("tra2r", -0.20, 6.15, 0.68),
                     ("tra3l", 0.18, 6.20, 1.20), ("tra3r", -0.18, 6.20, 1.20)):
@@ -1114,6 +1114,40 @@ for e, ts_ in (("en1l", ["f13l", "f12ll", "f13ll"]), ("en1r", ["f13r", "f12rr", 
     attach(eng, e, ts_)
 for t, ts_ in (("tra2l", ["f11l", "f10l"]), ("tra2r", ["f11r", "f10r"]), ("tra1", ["f11l", "f11r"])):
     attach(eng, t, ts_)
+
+# ---- termica do motor e agua (20/11/2026): nos que o combustionEngineThermals e a deteccao de agua do jogo pedem.
+# Sem eles a termica ficava desligada (agua sempre a 80 graus, mesmo com "motor aquecido" desligado nas opcoes) e o
+# motor nunca afogava.  Nos leves, sem colisao, presos na carroceria (nao mudam a estrutura).
+#   en1..en4: engineGroup engine_block (massa termica do bloco, 1.185 kg: os 15 kg dos nos novos sairam daqui, para
+#             a massa e o centro de gravidade do onibus nao mudarem)
+#   in1: tomada de ar do motor, na lateral esquerda da traseira, ~2,6 m do chao (abaixo das janelas de cima), como
+#        nos DD de motor traseiro; o motor afoga quando ela fica submersa (waterDamage, como o citybus/us_semi)
+#   rad1/rad2: radiador na lateral esquerda do cofre, ao lado do motor
+#   ex0/ex1: escapamento saindo por baixo da traseira, lado direito; exhaustAudioMufflingCoef 0 mantem o som abafado
+#            como era (sem ponta de escape o jogo abafava o som do escape por inteiro)
+n = nodes_sec(eng)
+n.opt(collision=False)
+n.opt(selfCollision=False)
+n.opt(group="")
+node(eng, "in1", 1.20, 7.35, 2.60, 3, engineGroup="engine_intake")
+node(eng, "rad1", 1.10, 6.80, 0.85, 3, engineGroup="g8dd_radiator")
+node(eng, "rad2", 1.10, 6.80, 1.45, 3, engineGroup="g8dd_radiator")
+node(eng, "ex0", -0.75, 7.30, 0.45, 3)
+node(eng, "ex1", -0.75, 7.72, 0.45, 3, exhaustAudioMufflingCoef=0)
+n.opt(collision=True)
+n.opt(selfCollision=True)
+b = beams_sec(eng)
+b.opt(beamSpring=2001000, beamDamp=100, beamDeform=40000, beamStrength="FLT_MAX")
+attach(eng, "in1", ["m12l", "u12l", "m13l", "u13l"])
+attach(eng, "rad1", ["k11all", "k12ll", "b11al", "b12l"])
+attach(eng, "rad2", ["b11al", "b12l", "m11al", "m12l"])
+beam(eng, "rad1", "rad2")
+attach(eng, "ex0", ["f12r", "f12rr", "f13r"])
+attach(eng, "ex1", ["f13r", "f13rr", "f12rr"])
+b.opt(isExhaust="mainEngine")
+beam(eng, "en4l", "ex0")
+beam(eng, "ex0", "ex1")
+b.opt(isExhaust=False)
 
 # ---- Scania K 450 6x2 Euro 6: DC13 164 (450 cv) + Opticruise GRS895R + retarder R4100 (pesquisa 12/11/2026)
 # Curva liquida no volante (Nm), oficial de 900 a 1800 rpm (grafico Scania K-chassis HF Travel), resto estimado.
@@ -1166,7 +1200,7 @@ eng.d["mainEngine"] = {
     "burnEfficiency": [[0, 0.20], [0.1, 0.25], [0.3, 0.32], [0.4, 0.46], [0.7, 0.44], [1, 0.42]],
     "energyStorage": "mainTank", "requiredEnergyType": "diesel",
     "particulates": 0.05, "instantAfterFireCoef": 0, "sustainedAfterFireCoef": 0,
-    "thermalsEnabled": False, "maxTorqueRating": 4000, "maxOverTorqueDamage": 1500,
+    "thermalsEnabled": True, "maxTorqueRating": 4000, "maxOverTorqueDamage": 1500,
     "torqueReactionNodes:": ["en1l", "en1r", "en3l"], "breakTriggerBeam": "engine", "uiName": "Scania DC13",
     "soundConfig": "soundConfig", "soundConfigExhaust": "soundConfigExhaust",
     "starterSample": "event:>Engine>Starter>i6dt_12800cc_stock_2014_01_mn_eng",
@@ -1177,6 +1211,19 @@ eng.d["mainEngine"] = {
     "starterThrottleKillTime": 0.8, "idleRPMStartRate": 0.7, "idleRPMStartCoef": 0.8,
     "turbocharger": "turbocharger",
 }
+# termica (20/11/2026), valores do us_semi/citybus de fabrica ajustados para o DC13/OM 460 de onibus: radiador traseiro
+# grande com ventoinha mecanica (viscosa), 50 L de liquido de arrefecimento, 37 L de oleo, termostato a 90 graus.
+# A temperatura de partida segue a opcao do jogo (Opcoes > Jogabilidade, "motor ja aquecido": startThermalsPreHeated).
+# O retarder (coolantEnergyCoef 1) joga o calor da frenagem na agua, como no real; o g8_retarder corta a forca com a agua quente.
+eng.d["mainEngine"].update({
+    "engineBlockMaterial": "iron", "oilVolume": 37, "coolantVolume": 50, "engineBlockAirCoolingEfficiency": 70,
+    "radiatorArea": 1.0, "radiatorEffectiveness": 12000, "radiatorFanType": "mechanical", "radiatorFanMaxAirSpeed": 5,
+    "thermostatTemperature": 90, "oilRadiatorArea": 0.4, "oilRadiatorEffectiveness": 2000, "oilThermostatTemperature": 95,
+    "radiatorFanLoopEvent": "event:>Vehicle>Cooling Fan>Mechanical_01", "radiatorFanVolume": 0.75,
+    "waterDamage": {"[engineGroup]:": ["engine_intake"]},
+    "radiator": {"[engineGroup]:": ["g8dd_radiator"]},
+    "engineBlock": {"[engineGroup]:": ["engine_block"]},
+})
 eng.d["turbocharger"] = {
     "hissLoopEvent": "event:>Vehicle>Forced_Induction>Turbo_04>turbo_hiss",
     "whineLoopEvent": "event:>Vehicle>Forced_Induction>turbo_semi_01>turbo_spin",
